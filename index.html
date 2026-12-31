@@ -280,18 +280,130 @@
       font-size: 0.75rem;
     }
 
-    tbody td {
+    tbody tr.drug-row {
+      cursor: pointer;
+      transition: background-color 0.12s;
+    }
+
+    tbody tr.drug-row td {
       padding: 9px 14px;
       border-bottom: 1px solid #e5e7eb;
       vertical-align: top;
     }
 
-    tbody tr:nth-child(even) {
+    tbody tr.drug-row:hover {
+      background-color: var(--soft-green);
+    }
+
+    tbody tr.drug-row.expanded {
+      background-color: #ecfdf5;
+    }
+
+    tbody tr.drug-row.expanded td {
+      border-bottom-color: #bbf7d0;
+    }
+
+    .rank-cell {
+      white-space: nowrap;
+    }
+
+    .chevron {
+      display: inline-block;
+      width: 14px;
+      margin-right: 4px;
+      color: var(--dark-green);
+      font-size: 0.78rem;
+      transition: transform 0.15s ease;
+    }
+
+    tr.drug-row.expanded .chevron {
+      transform: rotate(90deg);
+    }
+
+    /* Accordion detail row */
+    tr.accordion-row td {
+      padding: 0;
+      background: #f4fbf6;
+      border-bottom: 2px solid #bbf7d0;
+    }
+
+    .accordion-wrap {
+      padding: 12px 20px 14px 44px;
+      border-left: 4px solid var(--dark-green);
+    }
+
+    .accordion-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--dark-green);
+      margin-bottom: 8px;
+    }
+
+    .sub-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border: 1px solid #bbf7d0;
+      border-radius: 6px;
+      overflow: hidden;
+      font-size: 0.84rem;
+    }
+
+    .sub-table th {
+      position: static;
+      background-color: #166534;
+      color: #ffffff;
+      font-weight: 600;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      border-bottom: 1px solid #14532d;
+      cursor: default;
+    }
+
+    .sub-table th:hover {
+      background-color: #166534;
+    }
+
+    .sub-table td {
+      padding: 7px 12px;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: middle;
+    }
+
+    .sub-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .sub-table tbody tr:nth-child(even) {
       background-color: #f9fafb;
     }
 
-    tbody tr:hover {
-      background-color: var(--soft-green);
+    .sub-table tbody tr:hover {
+      background-color: #f0fdf4;
+    }
+
+    .share-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      justify-content: flex-end;
+    }
+
+    .share-bar-bg {
+      width: 56px;
+      height: 6px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+    }
+
+    .share-bar-fill {
+      height: 100%;
+      background: var(--accent-green);
+      border-radius: 999px;
     }
 
     .remark-cell {
@@ -517,7 +629,7 @@
     </section>
 
     <footer>
-      <span>Click any column header to sort. Remarks are auto-saved in your browser and included in CSV export.</span>
+      <span>Click any row to expand company-wise breakdown. Click column headers to sort. Remarks auto-save locally.</span>
       <span id="filterSummary"></span>
     </footer>
   </div>
@@ -610,7 +722,702 @@
       "WONSET HEALTHCARE",
       "ZYDUS CADILA*"
     ],
-    "latestDol": "2026-10"
+    "latestDol": "2026-10",
+    "companyDetails": [
+      {
+        "company": "IPCA LABS",
+        "skuCount": 11,
+        "matValCr": 99.3,
+        "monthValCr": 7.03,
+        "sharePct": 21.3,
+        "growth": 31.4,
+        "latestDol": "2026-04"
+      },
+      {
+        "company": "INTAS PHARMA*",
+        "skuCount": 14,
+        "matValCr": 62.93,
+        "monthValCr": 5.46,
+        "sharePct": 13.5,
+        "growth": 19.0,
+        "latestDol": "2026-08"
+      },
+      {
+        "company": "ALKEM*",
+        "skuCount": 11,
+        "matValCr": 53.18,
+        "monthValCr": 4.84,
+        "sharePct": 11.4,
+        "growth": 11.9,
+        "latestDol": "2026-10"
+      },
+      {
+        "company": "PFIZER*",
+        "skuCount": 2,
+        "matValCr": 39.17,
+        "monthValCr": 2.06,
+        "sharePct": 8.4,
+        "growth": -19.5,
+        "latestDol": "2023-07"
+      },
+      {
+        "company": "CIPLA*",
+        "skuCount": 8,
+        "matValCr": 23.6,
+        "monthValCr": 1.85,
+        "sharePct": 5.1,
+        "growth": 17.4,
+        "latestDol": "2024-04"
+      },
+      {
+        "company": "SUN*",
+        "skuCount": 8,
+        "matValCr": 21.12,
+        "monthValCr": 1.73,
+        "sharePct": 4.5,
+        "growth": -10.9,
+        "latestDol": "2025-04"
+      },
+      {
+        "company": "MSN LABS",
+        "skuCount": 9,
+        "matValCr": 18.58,
+        "monthValCr": 1.59,
+        "sharePct": 4.0,
+        "growth": -27.3,
+        "latestDol": "2025-07"
+      },
+      {
+        "company": "OVERSEAS",
+        "skuCount": 2,
+        "matValCr": 18.56,
+        "monthValCr": 1.73,
+        "sharePct": 4.0,
+        "growth": 44.4,
+        "latestDol": "2022-11"
+      },
+      {
+        "company": "ERIS LIFESCIENCES*",
+        "skuCount": 10,
+        "matValCr": 14.66,
+        "monthValCr": 1.13,
+        "sharePct": 3.1,
+        "growth": 19.1,
+        "latestDol": "2026-08"
+      },
+      {
+        "company": "HETERO HEALTHCARE*",
+        "skuCount": 6,
+        "matValCr": 13.16,
+        "monthValCr": 1.15,
+        "sharePct": 2.8,
+        "growth": 6.9,
+        "latestDol": "2026-01"
+      },
+      {
+        "company": "MACLEODS PHARMA",
+        "skuCount": 2,
+        "matValCr": 9.86,
+        "monthValCr": 0.82,
+        "sharePct": 2.1,
+        "growth": 3.8,
+        "latestDol": "2023-05"
+      },
+      {
+        "company": "WALLACE*",
+        "skuCount": 2,
+        "matValCr": 8.64,
+        "monthValCr": 0.74,
+        "sharePct": 1.9,
+        "growth": -2.3,
+        "latestDol": "2023-01"
+      },
+      {
+        "company": "MICRO LABS*",
+        "skuCount": 2,
+        "matValCr": 7.99,
+        "monthValCr": 0.62,
+        "sharePct": 1.7,
+        "growth": -10.7,
+        "latestDol": "2022-12"
+      },
+      {
+        "company": "CANIXA LIFESCIENCE",
+        "skuCount": 7,
+        "matValCr": 7.78,
+        "monthValCr": 0.66,
+        "sharePct": 1.7,
+        "growth": 53.4,
+        "latestDol": "2025-04"
+      },
+      {
+        "company": "NATCO PHARMA",
+        "skuCount": 3,
+        "matValCr": 5.93,
+        "monthValCr": 0.54,
+        "sharePct": 1.3,
+        "growth": 5.6,
+        "latestDol": "2023-01"
+      },
+      {
+        "company": "GLENMARK PHARMA",
+        "skuCount": 3,
+        "matValCr": 5.65,
+        "monthValCr": 0.43,
+        "sharePct": 1.2,
+        "growth": 12.9,
+        "latestDol": "2024-02"
+      },
+      {
+        "company": "RPG LIFE SCIENCES",
+        "skuCount": 8,
+        "matValCr": 5.62,
+        "monthValCr": 0.45,
+        "sharePct": 1.2,
+        "growth": 11.3,
+        "latestDol": "2025-02"
+      },
+      {
+        "company": "GODDRES PHARMA",
+        "skuCount": 2,
+        "matValCr": 4.88,
+        "monthValCr": 0.4,
+        "sharePct": 1.0,
+        "growth": 21.7,
+        "latestDol": "2023-09"
+      },
+      {
+        "company": "AJANTA PHARMA",
+        "skuCount": 2,
+        "matValCr": 4.62,
+        "monthValCr": 0.35,
+        "sharePct": 1.0,
+        "growth": 3.5,
+        "latestDol": "2022-11"
+      },
+      {
+        "company": "ALEMBIC",
+        "skuCount": 11,
+        "matValCr": 4.54,
+        "monthValCr": 0.34,
+        "sharePct": 1.0,
+        "growth": -5.3,
+        "latestDol": "2025-01"
+      },
+      {
+        "company": "TORRENT PHARMA*",
+        "skuCount": 3,
+        "matValCr": 3.14,
+        "monthValCr": 0.28,
+        "sharePct": 0.7,
+        "growth": -39.4,
+        "latestDol": "2023-07"
+      },
+      {
+        "company": "KLM LABS",
+        "skuCount": 2,
+        "matValCr": 3.01,
+        "monthValCr": 0.25,
+        "sharePct": 0.6,
+        "growth": 64.3,
+        "latestDol": "2024-01"
+      },
+      {
+        "company": "EAST WEST PHARMA",
+        "skuCount": 2,
+        "matValCr": 2.94,
+        "monthValCr": 0.38,
+        "sharePct": 0.6,
+        "growth": 124.5,
+        "latestDol": "2024-08"
+      },
+      {
+        "company": "ABBOTT*",
+        "skuCount": 5,
+        "matValCr": 2.85,
+        "monthValCr": 0.15,
+        "sharePct": 0.6,
+        "growth": -7.1,
+        "latestDol": "2025-02"
+      },
+      {
+        "company": "BDR PHARMA",
+        "skuCount": 3,
+        "matValCr": 2.31,
+        "monthValCr": 0.24,
+        "sharePct": 0.5,
+        "growth": 25.4,
+        "latestDol": "2025-03"
+      },
+      {
+        "company": "LA RENON HEALTHCA.",
+        "skuCount": 1,
+        "matValCr": 2.04,
+        "monthValCr": 0.13,
+        "sharePct": 0.4,
+        "growth": 16.6,
+        "latestDol": "2021-08"
+      },
+      {
+        "company": "EMCURE*",
+        "skuCount": 7,
+        "matValCr": 1.77,
+        "monthValCr": 0.09,
+        "sharePct": 0.4,
+        "growth": 16.6,
+        "latestDol": "2026-03"
+      },
+      {
+        "company": "ZYDUS CADILA*",
+        "skuCount": 2,
+        "matValCr": 1.77,
+        "monthValCr": 0.1,
+        "sharePct": 0.4,
+        "growth": -9.5,
+        "latestDol": "2022-11"
+      },
+      {
+        "company": "LUPIN LIMITED",
+        "skuCount": 2,
+        "matValCr": 1.74,
+        "monthValCr": 0.15,
+        "sharePct": 0.4,
+        "growth": -27.1,
+        "latestDol": "2022-11"
+      },
+      {
+        "company": "AAREEN HEALTHCARE",
+        "skuCount": 2,
+        "matValCr": 1.33,
+        "monthValCr": 0.1,
+        "sharePct": 0.3,
+        "growth": 87.2,
+        "latestDol": "2024-10"
+      },
+      {
+        "company": "BRINTON PHARMA",
+        "skuCount": 2,
+        "matValCr": 1.25,
+        "monthValCr": 0.14,
+        "sharePct": 0.3,
+        "growth": 43.3,
+        "latestDol": "2024-08"
+      },
+      {
+        "company": "GLOWDERMA LABS",
+        "skuCount": 4,
+        "matValCr": 1.21,
+        "monthValCr": 0.1,
+        "sharePct": 0.3,
+        "growth": 29.9,
+        "latestDol": "2025-11"
+      },
+      {
+        "company": "MEDSOL INDIA OVERS",
+        "skuCount": 2,
+        "matValCr": 1.07,
+        "monthValCr": 0.08,
+        "sharePct": 0.2,
+        "growth": 18.4,
+        "latestDol": "2023-03"
+      },
+      {
+        "company": "KEPLER HEALTHCARE",
+        "skuCount": 2,
+        "matValCr": 0.91,
+        "monthValCr": 0.1,
+        "sharePct": 0.2,
+        "growth": 147.8,
+        "latestDol": "2025-06"
+      },
+      {
+        "company": "VASU ORGANICS",
+        "skuCount": 2,
+        "matValCr": 0.78,
+        "monthValCr": 0.07,
+        "sharePct": 0.2,
+        "growth": -19.7,
+        "latestDol": "2022-12"
+      },
+      {
+        "company": "MEYER ORGANICS",
+        "skuCount": 2,
+        "matValCr": 0.75,
+        "monthValCr": 0.05,
+        "sharePct": 0.2,
+        "growth": 2102.3,
+        "latestDol": "2025-11"
+      },
+      {
+        "company": "AKUMENTIS HEALTH",
+        "skuCount": 3,
+        "matValCr": 0.67,
+        "monthValCr": 0.03,
+        "sharePct": 0.1,
+        "growth": -7.4,
+        "latestDol": "2023-10"
+      },
+      {
+        "company": "ENCORE HEALTH.",
+        "skuCount": 3,
+        "matValCr": 0.66,
+        "monthValCr": 0.05,
+        "sharePct": 0.1,
+        "growth": 174.9,
+        "latestDol": "2025-07"
+      },
+      {
+        "company": "ALTEUS BIOGENICS",
+        "skuCount": 2,
+        "matValCr": 0.52,
+        "monthValCr": 0.07,
+        "sharePct": 0.1,
+        "growth": 2925.4,
+        "latestDol": "2025-12"
+      },
+      {
+        "company": "TROIKAA PHARMA",
+        "skuCount": 2,
+        "matValCr": 0.5,
+        "monthValCr": 0.05,
+        "sharePct": 0.1,
+        "growth": null,
+        "latestDol": "2025-12"
+      },
+      {
+        "company": "LINCOLN PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.45,
+        "monthValCr": 0.05,
+        "sharePct": 0.1,
+        "growth": 3.0,
+        "latestDol": "2022-07"
+      },
+      {
+        "company": "SAI MIRRA INNOPHA.",
+        "skuCount": 3,
+        "matValCr": 0.44,
+        "monthValCr": 0.02,
+        "sharePct": 0.1,
+        "growth": -35.7,
+        "latestDol": "2024-03"
+      },
+      {
+        "company": "UNIMARCK PHARMA",
+        "skuCount": 2,
+        "matValCr": 0.43,
+        "monthValCr": 0.04,
+        "sharePct": 0.1,
+        "growth": null,
+        "latestDol": "2026-04"
+      },
+      {
+        "company": "ENTOD",
+        "skuCount": 1,
+        "matValCr": 0.42,
+        "monthValCr": 0.03,
+        "sharePct": 0.1,
+        "growth": 56.1,
+        "latestDol": "2024-08"
+      },
+      {
+        "company": "FOREGEN HEALTHCARE",
+        "skuCount": 2,
+        "matValCr": 0.38,
+        "monthValCr": 0.03,
+        "sharePct": 0.1,
+        "growth": 41.0,
+        "latestDol": "2025-06"
+      },
+      {
+        "company": "SOL DERMA PHARMA",
+        "skuCount": 3,
+        "matValCr": 0.25,
+        "monthValCr": 0.02,
+        "sharePct": 0.1,
+        "growth": null,
+        "latestDol": "2026-04"
+      },
+      {
+        "company": "ETHICARE REMEDIES",
+        "skuCount": 1,
+        "matValCr": 0.22,
+        "monthValCr": 0.02,
+        "sharePct": 0.0,
+        "growth": 7.7,
+        "latestDol": "2023-11"
+      },
+      {
+        "company": "ROCKMED PHARMA",
+        "skuCount": 2,
+        "matValCr": 0.21,
+        "monthValCr": 0.01,
+        "sharePct": 0.0,
+        "growth": -17.1,
+        "latestDol": "2024-07"
+      },
+      {
+        "company": "JUPITER BIOLABS",
+        "skuCount": 1,
+        "matValCr": 0.2,
+        "monthValCr": 0.02,
+        "sharePct": 0.0,
+        "growth": 4.3,
+        "latestDol": "2023-09"
+      },
+      {
+        "company": "CNX HEALTHCARE",
+        "skuCount": 2,
+        "matValCr": 0.19,
+        "monthValCr": 0.02,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2026-01"
+      },
+      {
+        "company": "TAS MED",
+        "skuCount": 2,
+        "matValCr": 0.19,
+        "monthValCr": 0.01,
+        "sharePct": 0.0,
+        "growth": 35.3,
+        "latestDol": "2025-09"
+      },
+      {
+        "company": "SYSTOPIC",
+        "skuCount": 2,
+        "matValCr": 0.17,
+        "monthValCr": 0.11,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2026-10"
+      },
+      {
+        "company": "ANTHEM BIOPHARMA",
+        "skuCount": 2,
+        "matValCr": 0.16,
+        "monthValCr": 0.01,
+        "sharePct": 0.0,
+        "growth": -58.9,
+        "latestDol": "2024-09"
+      },
+      {
+        "company": "MATTEO HEALTHCARE.",
+        "skuCount": 1,
+        "matValCr": 0.13,
+        "monthValCr": 0.01,
+        "sharePct": 0.0,
+        "growth": 16.4,
+        "latestDol": "2024-11"
+      },
+      {
+        "company": "QUREWELL HEALTH.",
+        "skuCount": 1,
+        "matValCr": 0.13,
+        "monthValCr": 0.01,
+        "sharePct": 0.0,
+        "growth": 57.3,
+        "latestDol": "2024-09"
+      },
+      {
+        "company": "APELLON BIOTECH",
+        "skuCount": 2,
+        "matValCr": 0.11,
+        "monthValCr": 0.01,
+        "sharePct": 0.0,
+        "growth": 17.1,
+        "latestDol": "2024-09"
+      },
+      {
+        "company": "GALCARE PHARMA",
+        "skuCount": 2,
+        "matValCr": 0.11,
+        "monthValCr": 0.01,
+        "sharePct": 0.0,
+        "growth": 2305.0,
+        "latestDol": "2025-10"
+      },
+      {
+        "company": "NEXINA LIFE SCIEN.",
+        "skuCount": 1,
+        "matValCr": 0.11,
+        "monthValCr": 0.01,
+        "sharePct": 0.0,
+        "growth": 179.5,
+        "latestDol": "2024-07"
+      },
+      {
+        "company": "VTS LIFE SCIENCE",
+        "skuCount": 1,
+        "matValCr": 0.11,
+        "monthValCr": 0.02,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2026-04"
+      },
+      {
+        "company": "AGLOWMED",
+        "skuCount": 1,
+        "matValCr": 0.09,
+        "monthValCr": 0.01,
+        "sharePct": 0.0,
+        "growth": 432.6,
+        "latestDol": "2024-01"
+      },
+      {
+        "company": "CRESCENT PHARMA",
+        "skuCount": 2,
+        "matValCr": 0.07,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": 196.9,
+        "latestDol": "2025-05"
+      },
+      {
+        "company": "WILBURT REMEDIES",
+        "skuCount": 1,
+        "matValCr": 0.06,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": 122.0,
+        "latestDol": "2025-01"
+      },
+      {
+        "company": "KIVI LABS LIMITED",
+        "skuCount": 1,
+        "matValCr": 0.05,
+        "monthValCr": 0.01,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2026-06"
+      },
+      {
+        "company": "WONSET HEALTHCARE",
+        "skuCount": 1,
+        "matValCr": 0.05,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2025-12"
+      },
+      {
+        "company": "GARY PHARMA",
+        "skuCount": 2,
+        "matValCr": 0.04,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": 22.7,
+        "latestDol": "2024-04"
+      },
+      {
+        "company": "OMNI LIFESCIENCES",
+        "skuCount": 1,
+        "matValCr": 0.04,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": 121.4,
+        "latestDol": "2025-03"
+      },
+      {
+        "company": "ADLEY LABS",
+        "skuCount": 1,
+        "matValCr": 0.03,
+        "monthValCr": 0.01,
+        "sharePct": 0.0,
+        "growth": 722.0,
+        "latestDol": "2025-07"
+      },
+      {
+        "company": "NEXKEM PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.03,
+        "monthValCr": 0.01,
+        "sharePct": 0.0,
+        "growth": -0.8,
+        "latestDol": "2023-06"
+      },
+      {
+        "company": "BLISSON MEDIPLUS",
+        "skuCount": 1,
+        "matValCr": 0.02,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -82.7,
+        "latestDol": "2024-09"
+      },
+      {
+        "company": "KOYE PHARMA",
+        "skuCount": 2,
+        "matValCr": 0.01,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -96.2,
+        "latestDol": "2024-05"
+      },
+      {
+        "company": "VIBCARE PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.01,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": 124.8,
+        "latestDol": "2023-04"
+      },
+      {
+        "company": "GENESIS BIOTEC.",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2024-01"
+      },
+      {
+        "company": "LA PRISTINE BIO",
+        "skuCount": 2,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2024-03"
+      },
+      {
+        "company": "MACMILLON",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": 122.0,
+        "latestDol": "2024-12"
+      },
+      {
+        "company": "PERCOS INDIA",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -97.0,
+        "latestDol": "2023-09"
+      },
+      {
+        "company": "PULSE PHARMA",
+        "skuCount": 3,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2024-05"
+      },
+      {
+        "company": "UNIMARCK HEALTHCAR",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2026-10"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -668,7 +1475,432 @@
       "WILBURT REMEDIES",
       "ZYDUS CADILA*"
     ],
-    "latestDol": "2026-10"
+    "latestDol": "2026-10",
+    "companyDetails": [
+      {
+        "company": "TORRENT PHARMA*",
+        "skuCount": 1,
+        "matValCr": 51.55,
+        "monthValCr": 4.32,
+        "sharePct": 38.8,
+        "growth": 12.5,
+        "latestDol": "2011-11"
+      },
+      {
+        "company": "IPCA LABS",
+        "skuCount": 1,
+        "matValCr": 22.99,
+        "monthValCr": 2.17,
+        "sharePct": 17.3,
+        "growth": 1.7,
+        "latestDol": "2023-04"
+      },
+      {
+        "company": "DR.REDDYS LABS*",
+        "skuCount": 1,
+        "matValCr": 10.36,
+        "monthValCr": 1.08,
+        "sharePct": 7.8,
+        "growth": 941.9,
+        "latestDol": "2025-09"
+      },
+      {
+        "company": "ZYDUS CADILA*",
+        "skuCount": 1,
+        "matValCr": 7.86,
+        "monthValCr": 0.6,
+        "sharePct": 5.9,
+        "growth": 0.9,
+        "latestDol": "2017-02"
+      },
+      {
+        "company": "WANBURY",
+        "skuCount": 1,
+        "matValCr": 7.61,
+        "monthValCr": 0.64,
+        "sharePct": 5.7,
+        "growth": -3.0,
+        "latestDol": "2010-02"
+      },
+      {
+        "company": "JENBURKT",
+        "skuCount": 2,
+        "matValCr": 6.93,
+        "monthValCr": 0.57,
+        "sharePct": 5.2,
+        "growth": 30.5,
+        "latestDol": "2025-03"
+      },
+      {
+        "company": "AGLOWMED",
+        "skuCount": 1,
+        "matValCr": 5.95,
+        "monthValCr": 0.63,
+        "sharePct": 4.5,
+        "growth": 39.3,
+        "latestDol": "2022-11"
+      },
+      {
+        "company": "CADILA PHARMA",
+        "skuCount": 2,
+        "matValCr": 3.56,
+        "monthValCr": 0.27,
+        "sharePct": 2.7,
+        "growth": -24.5,
+        "latestDol": "2025-06"
+      },
+      {
+        "company": "ALKEM*",
+        "skuCount": 1,
+        "matValCr": 2.51,
+        "monthValCr": 0.18,
+        "sharePct": 1.9,
+        "growth": null,
+        "latestDol": "2025-12"
+      },
+      {
+        "company": "TROIKAA PHARMA",
+        "skuCount": 1,
+        "matValCr": 2.29,
+        "monthValCr": 0.2,
+        "sharePct": 1.7,
+        "growth": 46.3,
+        "latestDol": "2024-05"
+      },
+      {
+        "company": "SALUD CARE",
+        "skuCount": 1,
+        "matValCr": 1.69,
+        "monthValCr": 0.11,
+        "sharePct": 1.3,
+        "growth": -17.3,
+        "latestDol": "2017-08"
+      },
+      {
+        "company": "LINCOLN PHARMA",
+        "skuCount": 1,
+        "matValCr": 1.43,
+        "monthValCr": 0.13,
+        "sharePct": 1.1,
+        "growth": 43.9,
+        "latestDol": "2024-06"
+      },
+      {
+        "company": "OBSURGE BIOTECH",
+        "skuCount": 1,
+        "matValCr": 1.4,
+        "monthValCr": 0.08,
+        "sharePct": 1.1,
+        "growth": 38.4,
+        "latestDol": "2024-01"
+      },
+      {
+        "company": "BESTOCHEM",
+        "skuCount": 1,
+        "matValCr": 1.38,
+        "monthValCr": 0.1,
+        "sharePct": 1.0,
+        "growth": -6.4,
+        "latestDol": "2012-08"
+      },
+      {
+        "company": "MACMILLON",
+        "skuCount": 2,
+        "matValCr": 1.1,
+        "monthValCr": 0.08,
+        "sharePct": 0.8,
+        "growth": 193.6,
+        "latestDol": "2023-03"
+      },
+      {
+        "company": "LUPIN LIMITED",
+        "skuCount": 1,
+        "matValCr": 0.9,
+        "monthValCr": 0.46,
+        "sharePct": 0.7,
+        "growth": null,
+        "latestDol": "2026-10"
+      },
+      {
+        "company": "WILBURT REMEDIES",
+        "skuCount": 1,
+        "matValCr": 0.74,
+        "monthValCr": 0.07,
+        "sharePct": 0.6,
+        "growth": 15.2,
+        "latestDol": "2020-11"
+      },
+      {
+        "company": "QUREWELL HEALTH.",
+        "skuCount": 1,
+        "matValCr": 0.4,
+        "monthValCr": 0.03,
+        "sharePct": 0.3,
+        "growth": 6.5,
+        "latestDol": "2024-03"
+      },
+      {
+        "company": "ASTRA-IDL",
+        "skuCount": 1,
+        "matValCr": 0.29,
+        "monthValCr": 0.02,
+        "sharePct": 0.2,
+        "growth": -16.1,
+        "latestDol": "2023-04"
+      },
+      {
+        "company": "MATTEO HEALTHCARE.",
+        "skuCount": 1,
+        "matValCr": 0.27,
+        "monthValCr": 0.02,
+        "sharePct": 0.2,
+        "growth": 5.7,
+        "latestDol": "2021-08"
+      },
+      {
+        "company": "NEXINA LIFE SCIEN.",
+        "skuCount": 1,
+        "matValCr": 0.22,
+        "monthValCr": 0.02,
+        "sharePct": 0.2,
+        "growth": 40.4,
+        "latestDol": "2023-10"
+      },
+      {
+        "company": "JUPITER BIOLABS",
+        "skuCount": 1,
+        "matValCr": 0.2,
+        "monthValCr": 0.02,
+        "sharePct": 0.2,
+        "growth": -7.4,
+        "latestDol": "2024-06"
+      },
+      {
+        "company": "UNISON PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.17,
+        "monthValCr": 0.03,
+        "sharePct": 0.1,
+        "growth": null,
+        "latestDol": "2026-06"
+      },
+      {
+        "company": "ENTOD",
+        "skuCount": 2,
+        "matValCr": 0.16,
+        "monthValCr": 0.0,
+        "sharePct": 0.1,
+        "growth": -46.9,
+        "latestDol": "2024-03"
+      },
+      {
+        "company": "SKYMAX LABS",
+        "skuCount": 1,
+        "matValCr": 0.13,
+        "monthValCr": 0.0,
+        "sharePct": 0.1,
+        "growth": 35.1,
+        "latestDol": "2023-04"
+      },
+      {
+        "company": "VASU ORGANICS",
+        "skuCount": 3,
+        "matValCr": 0.11,
+        "monthValCr": 0.01,
+        "sharePct": 0.1,
+        "growth": 1073.9,
+        "latestDol": "2025-12"
+      },
+      {
+        "company": "APELLON BIOTECH",
+        "skuCount": 1,
+        "matValCr": 0.08,
+        "monthValCr": 0.01,
+        "sharePct": 0.1,
+        "growth": 13.4,
+        "latestDol": "2022-10"
+      },
+      {
+        "company": "LUCEVIDA PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.07,
+        "monthValCr": 0.01,
+        "sharePct": 0.1,
+        "growth": -18.5,
+        "latestDol": "2022-10"
+      },
+      {
+        "company": "CUROSIS HEALTHCARE",
+        "skuCount": 1,
+        "matValCr": 0.06,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": 38.6,
+        "latestDol": "2025-01"
+      },
+      {
+        "company": "MERIDIAN MEDICARE",
+        "skuCount": 1,
+        "matValCr": 0.06,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": 6.3,
+        "latestDol": "2024-06"
+      },
+      {
+        "company": "MEDLEY PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.05,
+        "monthValCr": 0.05,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2026-10"
+      },
+      {
+        "company": "BIOQEM PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.04,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -55.5,
+        "latestDol": "2022-12"
+      },
+      {
+        "company": "LIFECOM PHARMACEU.",
+        "skuCount": 1,
+        "matValCr": 0.04,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -4.6,
+        "latestDol": "2024-02"
+      },
+      {
+        "company": "OLCARE LAB",
+        "skuCount": 1,
+        "matValCr": 0.04,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": 151.0,
+        "latestDol": "2019-06"
+      },
+      {
+        "company": "ASPIRE REMEDIES",
+        "skuCount": 1,
+        "matValCr": 0.03,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": 7.0,
+        "latestDol": "2024-04"
+      },
+      {
+        "company": "LEO FORMULATIONS",
+        "skuCount": 1,
+        "matValCr": 0.01,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -39.8,
+        "latestDol": "2022-10"
+      },
+      {
+        "company": "LUCROSE PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.01,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -17.3,
+        "latestDol": "2023-10"
+      },
+      {
+        "company": "AISHIKA PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -44.2,
+        "latestDol": "2024-11"
+      },
+      {
+        "company": "CARE FORMULATION",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2025-05"
+      },
+      {
+        "company": "CURADOR HEALTHCARE",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": 182.6,
+        "latestDol": "2023-11"
+      },
+      {
+        "company": "ERIS LIFESCIENCES*",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": 200.0,
+        "latestDol": "2013-10"
+      },
+      {
+        "company": "GENESIS BIOTEC.",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2022-07"
+      },
+      {
+        "company": "INNOVATIVE PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2024-02"
+      },
+      {
+        "company": "KONVERGE HEALTHCA.",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -70.2,
+        "latestDol": "2016-08"
+      },
+      {
+        "company": "OXPRO PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -29.2,
+        "latestDol": "2017-12"
+      },
+      {
+        "company": "VENTUS PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2025-04"
+      },
+      {
+        "company": "WENS DRUGS",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -20.2,
+        "latestDol": "2019-10"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -682,7 +1914,36 @@
       "JUPITER BIOLABS",
       "LA RENON HEALTHCA."
     ],
-    "latestDol": "2026-01"
+    "latestDol": "2026-01",
+    "companyDetails": [
+      {
+        "company": "LA RENON HEALTHCA.",
+        "skuCount": 5,
+        "matValCr": 99.29,
+        "monthValCr": 8.99,
+        "sharePct": 99.5,
+        "growth": 54.4,
+        "latestDol": "2025-03"
+      },
+      {
+        "company": "JUPITER BIOLABS",
+        "skuCount": 1,
+        "matValCr": 0.38,
+        "monthValCr": 0.04,
+        "sharePct": 0.4,
+        "growth": 1279.5,
+        "latestDol": "2025-05"
+      },
+      {
+        "company": "ACCOSTS REMEDIES",
+        "skuCount": 1,
+        "matValCr": 0.09,
+        "monthValCr": 0.01,
+        "sharePct": 0.1,
+        "growth": null,
+        "latestDol": "2026-01"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -708,7 +1969,144 @@
       "SUN*",
       "ZYDUS CADILA*"
     ],
-    "latestDol": "2026-09"
+    "latestDol": "2026-09",
+    "companyDetails": [
+      {
+        "company": "NATCO PHARMA",
+        "skuCount": 2,
+        "matValCr": 26.87,
+        "monthValCr": 1.78,
+        "sharePct": 31.1,
+        "growth": 80.2,
+        "latestDol": "2023-01"
+      },
+      {
+        "company": "SAMARTH PHARMA",
+        "skuCount": 1,
+        "matValCr": 9.76,
+        "monthValCr": 0.7,
+        "sharePct": 11.3,
+        "growth": 70.9,
+        "latestDol": "2024-03"
+      },
+      {
+        "company": "ASTRAZENECA",
+        "skuCount": 2,
+        "matValCr": 9.52,
+        "monthValCr": 1.98,
+        "sharePct": 11.0,
+        "growth": 58.3,
+        "latestDol": "2019-02"
+      },
+      {
+        "company": "DR.REDDYS LABS*",
+        "skuCount": 5,
+        "matValCr": 9.38,
+        "monthValCr": 0.62,
+        "sharePct": 10.9,
+        "growth": 25.7,
+        "latestDol": "2026-09"
+      },
+      {
+        "company": "ZYDUS CADILA*",
+        "skuCount": 2,
+        "matValCr": 9.08,
+        "monthValCr": 0.81,
+        "sharePct": 10.5,
+        "growth": 60.4,
+        "latestDol": "2024-03"
+      },
+      {
+        "company": "BDR PHARMA",
+        "skuCount": 2,
+        "matValCr": 6.02,
+        "monthValCr": 0.61,
+        "sharePct": 7.0,
+        "growth": -26.7,
+        "latestDol": "2024-01"
+      },
+      {
+        "company": "HETERO HEALTHCARE*",
+        "skuCount": 2,
+        "matValCr": 5.58,
+        "monthValCr": 0.43,
+        "sharePct": 6.5,
+        "growth": -2.6,
+        "latestDol": "2026-05"
+      },
+      {
+        "company": "CIPLA*",
+        "skuCount": 2,
+        "matValCr": 4.61,
+        "monthValCr": 0.48,
+        "sharePct": 5.3,
+        "growth": 105.7,
+        "latestDol": "2024-04"
+      },
+      {
+        "company": "INTAS PHARMA*",
+        "skuCount": 2,
+        "matValCr": 2.48,
+        "monthValCr": 0.17,
+        "sharePct": 2.9,
+        "growth": 55.4,
+        "latestDol": "2025-03"
+      },
+      {
+        "company": "GLENMARK PHARMA",
+        "skuCount": 1,
+        "matValCr": 1.4,
+        "monthValCr": 0.08,
+        "sharePct": 1.6,
+        "growth": 12.1,
+        "latestDol": "2024-10"
+      },
+      {
+        "company": "EMCURE*",
+        "skuCount": 2,
+        "matValCr": 0.76,
+        "monthValCr": 0.0,
+        "sharePct": 0.9,
+        "growth": -65.3,
+        "latestDol": "2026-03"
+      },
+      {
+        "company": "ERIS LIFESCIENCES*",
+        "skuCount": 2,
+        "matValCr": 0.55,
+        "monthValCr": 0.02,
+        "sharePct": 0.6,
+        "growth": 119.5,
+        "latestDol": "2024-11"
+      },
+      {
+        "company": "SUN*",
+        "skuCount": 1,
+        "matValCr": 0.18,
+        "monthValCr": 0.0,
+        "sharePct": 0.2,
+        "growth": 0.0,
+        "latestDol": "2024-07"
+      },
+      {
+        "company": "ABBOTT*",
+        "skuCount": 2,
+        "matValCr": 0.15,
+        "monthValCr": 0.0,
+        "sharePct": 0.2,
+        "growth": 520.0,
+        "latestDol": "2024-03"
+      },
+      {
+        "company": "MYLAN PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.06,
+        "monthValCr": 0.02,
+        "sharePct": 0.1,
+        "growth": null,
+        "latestDol": "2026-08"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -742,7 +2140,216 @@
       "TROIKAA PHARMA",
       "ZYDUS CADILA*"
     ],
-    "latestDol": "2026-10"
+    "latestDol": "2026-10",
+    "companyDetails": [
+      {
+        "company": "CIPLA*",
+        "skuCount": 3,
+        "matValCr": 25.96,
+        "monthValCr": 2.48,
+        "sharePct": 37.7,
+        "growth": -1.5,
+        "latestDol": "2023-09"
+      },
+      {
+        "company": "MANKIND",
+        "skuCount": 2,
+        "matValCr": 7.39,
+        "monthValCr": 0.72,
+        "sharePct": 10.7,
+        "growth": 10.5,
+        "latestDol": "2021-12"
+      },
+      {
+        "company": "LUPIN LIMITED",
+        "skuCount": 1,
+        "matValCr": 7.26,
+        "monthValCr": 0.82,
+        "sharePct": 10.6,
+        "growth": 13.4,
+        "latestDol": "2019-04"
+      },
+      {
+        "company": "SANOFI*",
+        "skuCount": 1,
+        "matValCr": 5.72,
+        "monthValCr": 0.55,
+        "sharePct": 8.3,
+        "growth": -1.5,
+        "latestDol": "2021-07"
+      },
+      {
+        "company": "ZYDUS CADILA*",
+        "skuCount": 2,
+        "matValCr": 4.45,
+        "monthValCr": 0.44,
+        "sharePct": 6.5,
+        "growth": -6.0,
+        "latestDol": "2026-09"
+      },
+      {
+        "company": "SUN*",
+        "skuCount": 2,
+        "matValCr": 3.66,
+        "monthValCr": 0.47,
+        "sharePct": 5.3,
+        "growth": 1264.5,
+        "latestDol": "2026-10"
+      },
+      {
+        "company": "EMCURE*",
+        "skuCount": 1,
+        "matValCr": 3.12,
+        "monthValCr": 0.3,
+        "sharePct": 4.5,
+        "growth": -15.5,
+        "latestDol": "2023-01"
+      },
+      {
+        "company": "ALKEM*",
+        "skuCount": 1,
+        "matValCr": 2.9,
+        "monthValCr": 0.28,
+        "sharePct": 4.2,
+        "growth": -22.1,
+        "latestDol": "2022-01"
+      },
+      {
+        "company": "ARISTO PHARMA*",
+        "skuCount": 1,
+        "matValCr": 2.56,
+        "monthValCr": 0.26,
+        "sharePct": 3.7,
+        "growth": 122.0,
+        "latestDol": "2025-03"
+      },
+      {
+        "company": "HEGDE & HEGDE",
+        "skuCount": 1,
+        "matValCr": 1.29,
+        "monthValCr": 0.14,
+        "sharePct": 1.9,
+        "growth": 66.9,
+        "latestDol": "2024-08"
+      },
+      {
+        "company": "MACLEODS PHARMA",
+        "skuCount": 2,
+        "matValCr": 1.16,
+        "monthValCr": 0.13,
+        "sharePct": 1.7,
+        "growth": -8.6,
+        "latestDol": "2020-11"
+      },
+      {
+        "company": "MICRO LABS*",
+        "skuCount": 1,
+        "matValCr": 1.13,
+        "monthValCr": 0.14,
+        "sharePct": 1.6,
+        "growth": 3289.6,
+        "latestDol": "2025-10"
+      },
+      {
+        "company": "KOYE PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.54,
+        "monthValCr": 0.04,
+        "sharePct": 0.8,
+        "growth": -34.5,
+        "latestDol": "2017-08"
+      },
+      {
+        "company": "JUPITER BIOLABS",
+        "skuCount": 1,
+        "matValCr": 0.41,
+        "monthValCr": 0.02,
+        "sharePct": 0.6,
+        "growth": 114.0,
+        "latestDol": "2023-01"
+      },
+      {
+        "company": "SYSTOPIC",
+        "skuCount": 1,
+        "matValCr": 0.35,
+        "monthValCr": 0.04,
+        "sharePct": 0.5,
+        "growth": 4296.6,
+        "latestDol": "2025-11"
+      },
+      {
+        "company": "SAFFRON FORMULAT.",
+        "skuCount": 1,
+        "matValCr": 0.29,
+        "monthValCr": 0.03,
+        "sharePct": 0.4,
+        "growth": 23.0,
+        "latestDol": "2024-12"
+      },
+      {
+        "company": "ENTOD",
+        "skuCount": 1,
+        "matValCr": 0.23,
+        "monthValCr": 0.03,
+        "sharePct": 0.3,
+        "growth": 40.5,
+        "latestDol": "2024-08"
+      },
+      {
+        "company": "TROIKAA PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.2,
+        "monthValCr": 0.02,
+        "sharePct": 0.3,
+        "growth": 12.1,
+        "latestDol": "2024-07"
+      },
+      {
+        "company": "MEDLEY PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.11,
+        "monthValCr": 0.01,
+        "sharePct": 0.2,
+        "growth": -5.0,
+        "latestDol": "2023-11"
+      },
+      {
+        "company": "HETERO HEALTHCARE*",
+        "skuCount": 1,
+        "matValCr": 0.02,
+        "monthValCr": 0.01,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2026-10"
+      },
+      {
+        "company": "SIGNOVA PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.01,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": 492.3,
+        "latestDol": "2019-07"
+      },
+      {
+        "company": "ASPIRE REMEDIES",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -57.4,
+        "latestDol": "2024-04"
+      },
+      {
+        "company": "OPTHO LIFESCIENCES",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2020-05"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -780,7 +2387,252 @@
       "TORRENT PHARMA*",
       "ZYDUS CADILA*"
     ],
-    "latestDol": "2026-05"
+    "latestDol": "2026-05",
+    "companyDetails": [
+      {
+        "company": "INDOCO*",
+        "skuCount": 2,
+        "matValCr": 12.31,
+        "monthValCr": 0.96,
+        "sharePct": 24.2,
+        "growth": -1.1,
+        "latestDol": "2022-04"
+      },
+      {
+        "company": "SUN*",
+        "skuCount": 4,
+        "matValCr": 10.94,
+        "monthValCr": 0.9,
+        "sharePct": 21.5,
+        "growth": -11.5,
+        "latestDol": "2023-04"
+      },
+      {
+        "company": "ALKEM*",
+        "skuCount": 4,
+        "matValCr": 6.09,
+        "monthValCr": 0.55,
+        "sharePct": 12.0,
+        "growth": -6.5,
+        "latestDol": "2026-01"
+      },
+      {
+        "company": "ABBOTT*",
+        "skuCount": 3,
+        "matValCr": 6.05,
+        "monthValCr": 0.45,
+        "sharePct": 11.9,
+        "growth": -8.2,
+        "latestDol": "2023-04"
+      },
+      {
+        "company": "GLOWDERMA LABS",
+        "skuCount": 3,
+        "matValCr": 3.71,
+        "monthValCr": 0.31,
+        "sharePct": 7.3,
+        "growth": -2.5,
+        "latestDol": "2022-11"
+      },
+      {
+        "company": "MEDLEY PHARMA",
+        "skuCount": 1,
+        "matValCr": 3.27,
+        "monthValCr": 0.27,
+        "sharePct": 6.4,
+        "growth": 2.7,
+        "latestDol": "2021-10"
+      },
+      {
+        "company": "INTAS PHARMA*",
+        "skuCount": 2,
+        "matValCr": 1.85,
+        "monthValCr": 0.17,
+        "sharePct": 3.6,
+        "growth": 54.9,
+        "latestDol": "2022-06"
+      },
+      {
+        "company": "MARTIN HARRIS",
+        "skuCount": 2,
+        "matValCr": 1.81,
+        "monthValCr": 0.13,
+        "sharePct": 3.6,
+        "growth": 4.6,
+        "latestDol": "2024-12"
+      },
+      {
+        "company": "ZYDUS CADILA*",
+        "skuCount": 3,
+        "matValCr": 1.36,
+        "monthValCr": 0.04,
+        "sharePct": 2.7,
+        "growth": -34.1,
+        "latestDol": "2023-03"
+      },
+      {
+        "company": "HETERO HEALTHCARE*",
+        "skuCount": 2,
+        "matValCr": 1.05,
+        "monthValCr": 0.08,
+        "sharePct": 2.1,
+        "growth": -54.9,
+        "latestDol": "2022-05"
+      },
+      {
+        "company": "TALENT",
+        "skuCount": 2,
+        "matValCr": 0.89,
+        "monthValCr": 0.08,
+        "sharePct": 1.7,
+        "growth": 12.4,
+        "latestDol": "2022-07"
+      },
+      {
+        "company": "KLM LABS",
+        "skuCount": 3,
+        "matValCr": 0.73,
+        "monthValCr": 0.07,
+        "sharePct": 1.4,
+        "growth": 59.5,
+        "latestDol": "2022-03"
+      },
+      {
+        "company": "TORRENT PHARMA*",
+        "skuCount": 1,
+        "matValCr": 0.48,
+        "monthValCr": 0.03,
+        "sharePct": 0.9,
+        "growth": -24.4,
+        "latestDol": "2021-06"
+      },
+      {
+        "company": "GLADSTONE PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.21,
+        "monthValCr": 0.02,
+        "sharePct": 0.4,
+        "growth": null,
+        "latestDol": "2025-12"
+      },
+      {
+        "company": "MED MANOR ORGANICS",
+        "skuCount": 1,
+        "matValCr": 0.06,
+        "monthValCr": 0.01,
+        "sharePct": 0.1,
+        "growth": -28.2,
+        "latestDol": "2023-12"
+      },
+      {
+        "company": "MANKIND",
+        "skuCount": 2,
+        "matValCr": 0.05,
+        "monthValCr": 0.0,
+        "sharePct": 0.1,
+        "growth": -71.9,
+        "latestDol": "2021-08"
+      },
+      {
+        "company": "GLENMARK PHARMA",
+        "skuCount": 4,
+        "matValCr": 0.04,
+        "monthValCr": 0.0,
+        "sharePct": 0.1,
+        "growth": -90.6,
+        "latestDol": "2023-07"
+      },
+      {
+        "company": "LINCOLN PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.04,
+        "monthValCr": 0.0,
+        "sharePct": 0.1,
+        "growth": null,
+        "latestDol": "2026-05"
+      },
+      {
+        "company": "MACLEODS PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.02,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": 4.0,
+        "latestDol": "2021-09"
+      },
+      {
+        "company": "MICRO LABS*",
+        "skuCount": 2,
+        "matValCr": 0.01,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -26.2,
+        "latestDol": "2021-09"
+      },
+      {
+        "company": "AJANTA PHARMA",
+        "skuCount": 2,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2021-08"
+      },
+      {
+        "company": "CIPLA*",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2021-06"
+      },
+      {
+        "company": "ENCORE HEALTH.",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2023-05"
+      },
+      {
+        "company": "ERIS LIFESCIENCES*",
+        "skuCount": 2,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -91.7,
+        "latestDol": "2021-07"
+      },
+      {
+        "company": "LA PRISTINE BIO",
+        "skuCount": 2,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": 0.0,
+        "latestDol": "2022-02"
+      },
+      {
+        "company": "OLCARE LAB",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -64.3,
+        "latestDol": "2023-02"
+      },
+      {
+        "company": "PREMIER NUTRACEUT.",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2024-04"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -793,7 +2645,27 @@
       "ASTRAZENECA",
       "SUN*"
     ],
-    "latestDol": "2026-09"
+    "latestDol": "2026-09",
+    "companyDetails": [
+      {
+        "company": "ASTRAZENECA",
+        "skuCount": 1,
+        "matValCr": 46.13,
+        "monthValCr": 5.76,
+        "sharePct": 96.6,
+        "growth": null,
+        "latestDol": "2025-12"
+      },
+      {
+        "company": "SUN*",
+        "skuCount": 1,
+        "matValCr": 1.63,
+        "monthValCr": 0.92,
+        "sharePct": 3.4,
+        "growth": null,
+        "latestDol": "2026-09"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -831,7 +2703,252 @@
       "THEMIS MEDICARE",
       "WOCKHARDT LTD*"
     ],
-    "latestDol": "2026-05"
+    "latestDol": "2026-05",
+    "companyDetails": [
+      {
+        "company": "ENTOD",
+        "skuCount": 4,
+        "matValCr": 26.75,
+        "monthValCr": 2.44,
+        "sharePct": 60.9,
+        "growth": 33.5,
+        "latestDol": "2025-10"
+      },
+      {
+        "company": "SUN*",
+        "skuCount": 2,
+        "matValCr": 7.97,
+        "monthValCr": 0.43,
+        "sharePct": 18.1,
+        "growth": 1.7,
+        "latestDol": "2025-08"
+      },
+      {
+        "company": "JAWA",
+        "skuCount": 5,
+        "matValCr": 3.08,
+        "monthValCr": 0.25,
+        "sharePct": 7.0,
+        "growth": 6.4,
+        "latestDol": "2020-01"
+      },
+      {
+        "company": "NEON LABS",
+        "skuCount": 2,
+        "matValCr": 2.15,
+        "monthValCr": 0.18,
+        "sharePct": 4.9,
+        "growth": 10.2,
+        "latestDol": "2001-01"
+      },
+      {
+        "company": "EXELTIS",
+        "skuCount": 3,
+        "matValCr": 0.85,
+        "monthValCr": 0.08,
+        "sharePct": 1.9,
+        "growth": -6.8,
+        "latestDol": "2026-05"
+      },
+      {
+        "company": "BELL PHARMA",
+        "skuCount": 5,
+        "matValCr": 0.38,
+        "monthValCr": 0.01,
+        "sharePct": 0.9,
+        "growth": -34.1,
+        "latestDol": "2018-11"
+      },
+      {
+        "company": "MICRO LABS*",
+        "skuCount": 1,
+        "matValCr": 0.38,
+        "monthValCr": 0.01,
+        "sharePct": 0.9,
+        "growth": 18.3,
+        "latestDol": "2022-10"
+      },
+      {
+        "company": "SUNWAYS",
+        "skuCount": 3,
+        "matValCr": 0.34,
+        "monthValCr": 0.04,
+        "sharePct": 0.8,
+        "growth": -3.5,
+        "latestDol": "2018-05"
+      },
+      {
+        "company": "NEOMEDIX HEALTHCAR",
+        "skuCount": 1,
+        "matValCr": 0.33,
+        "monthValCr": 0.03,
+        "sharePct": 0.8,
+        "growth": 60.6,
+        "latestDol": "2022-03"
+      },
+      {
+        "company": "PHARMATAK OPHTHAL.",
+        "skuCount": 2,
+        "matValCr": 0.32,
+        "monthValCr": 0.02,
+        "sharePct": 0.7,
+        "growth": -0.7,
+        "latestDol": "2022-03"
+      },
+      {
+        "company": "RAYMED PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.32,
+        "monthValCr": 0.03,
+        "sharePct": 0.7,
+        "growth": -10.0,
+        "latestDol": "2018-09"
+      },
+      {
+        "company": "NRI VISION CARE",
+        "skuCount": 1,
+        "matValCr": 0.25,
+        "monthValCr": 0.03,
+        "sharePct": 0.6,
+        "growth": 56.7,
+        "latestDol": "2019-06"
+      },
+      {
+        "company": "SYNTHO PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.2,
+        "monthValCr": 0.02,
+        "sharePct": 0.5,
+        "growth": 42.5,
+        "latestDol": "2024-10"
+      },
+      {
+        "company": "AROMED PHARMA",
+        "skuCount": 2,
+        "matValCr": 0.15,
+        "monthValCr": 0.02,
+        "sharePct": 0.3,
+        "growth": 112.2,
+        "latestDol": "2025-10"
+      },
+      {
+        "company": "SENTISS PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.13,
+        "monthValCr": 0.01,
+        "sharePct": 0.3,
+        "growth": 428.8,
+        "latestDol": "2025-10"
+      },
+      {
+        "company": "LUPIN LIMITED",
+        "skuCount": 1,
+        "matValCr": 0.12,
+        "monthValCr": 0.0,
+        "sharePct": 0.3,
+        "growth": -51.2,
+        "latestDol": "2024-10"
+      },
+      {
+        "company": "SAPIENT LAB",
+        "skuCount": 1,
+        "matValCr": 0.09,
+        "monthValCr": 0.01,
+        "sharePct": 0.2,
+        "growth": 19.8,
+        "latestDol": "2021-10"
+      },
+      {
+        "company": "OPTHO PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.06,
+        "monthValCr": 0.01,
+        "sharePct": 0.1,
+        "growth": 56.8,
+        "latestDol": "2021-11"
+      },
+      {
+        "company": "KAIZEN DRUGS",
+        "skuCount": 1,
+        "matValCr": 0.04,
+        "monthValCr": 0.0,
+        "sharePct": 0.1,
+        "growth": 24.2,
+        "latestDol": "2021-07"
+      },
+      {
+        "company": "AUROLAB",
+        "skuCount": 2,
+        "matValCr": 0.03,
+        "monthValCr": 0.0,
+        "sharePct": 0.1,
+        "growth": 1287.9,
+        "latestDol": "2025-11"
+      },
+      {
+        "company": "BENNET PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -69.6,
+        "latestDol": "2019-07"
+      },
+      {
+        "company": "GREENCO",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -50.7,
+        "latestDol": "2025-05"
+      },
+      {
+        "company": "INTAS PHARMA*",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2001-01"
+      },
+      {
+        "company": "LIFE PHARMA",
+        "skuCount": 2,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -43.1,
+        "latestDol": "2000-06"
+      },
+      {
+        "company": "OPTHO LIFESCIENCES",
+        "skuCount": 2,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -94.2,
+        "latestDol": "2024-08"
+      },
+      {
+        "company": "THEMIS MEDICARE",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -86.6,
+        "latestDol": "2021-07"
+      },
+      {
+        "company": "WOCKHARDT LTD*",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": 39.0,
+        "latestDol": "2000-07"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -863,7 +2980,198 @@
       "TRITON HEALTHCARE",
       "WEST COAST PHARMA"
     ],
-    "latestDol": "2026-01"
+    "latestDol": "2026-01",
+    "companyDetails": [
+      {
+        "company": "MEYER ORGANICS",
+        "skuCount": 1,
+        "matValCr": 16.59,
+        "monthValCr": 1.32,
+        "sharePct": 45.3,
+        "growth": 39.8,
+        "latestDol": "2017-07"
+      },
+      {
+        "company": "DEY S",
+        "skuCount": 4,
+        "matValCr": 9.9,
+        "monthValCr": 0.77,
+        "sharePct": 27.0,
+        "growth": 8.5,
+        "latestDol": "2020-02"
+      },
+      {
+        "company": "NEON LABS",
+        "skuCount": 1,
+        "matValCr": 2.58,
+        "monthValCr": 0.23,
+        "sharePct": 7.0,
+        "growth": 10.6,
+        "latestDol": "2007-05"
+      },
+      {
+        "company": "JAGSON PAL",
+        "skuCount": 1,
+        "matValCr": 2.53,
+        "monthValCr": 0.17,
+        "sharePct": 6.9,
+        "growth": 53.5,
+        "latestDol": "2017-04"
+      },
+      {
+        "company": "STEADFAST MEDISHIE",
+        "skuCount": 1,
+        "matValCr": 1.34,
+        "monthValCr": 0.1,
+        "sharePct": 3.7,
+        "growth": 26.2,
+        "latestDol": "2019-05"
+      },
+      {
+        "company": "ERIS LIFESCIENCES*",
+        "skuCount": 1,
+        "matValCr": 0.9,
+        "monthValCr": 0.09,
+        "sharePct": 2.5,
+        "growth": 1059.6,
+        "latestDol": "2025-10"
+      },
+      {
+        "company": "TRITON HEALTHCARE",
+        "skuCount": 2,
+        "matValCr": 0.68,
+        "monthValCr": 0.08,
+        "sharePct": 1.9,
+        "growth": 309.2,
+        "latestDol": "2025-12"
+      },
+      {
+        "company": "INTAS PHARMA*",
+        "skuCount": 1,
+        "matValCr": 0.54,
+        "monthValCr": 0.04,
+        "sharePct": 1.5,
+        "growth": 214.1,
+        "latestDol": "2025-07"
+      },
+      {
+        "company": "TAS MED",
+        "skuCount": 1,
+        "matValCr": 0.33,
+        "monthValCr": 0.04,
+        "sharePct": 0.9,
+        "growth": 53.3,
+        "latestDol": "2024-06"
+      },
+      {
+        "company": "BLISSON MEDIPLUS",
+        "skuCount": 1,
+        "matValCr": 0.3,
+        "monthValCr": 0.02,
+        "sharePct": 0.8,
+        "growth": 1.9,
+        "latestDol": "2023-01"
+      },
+      {
+        "company": "CUREWIN HYLICO.",
+        "skuCount": 1,
+        "matValCr": 0.27,
+        "monthValCr": 0.03,
+        "sharePct": 0.7,
+        "growth": 16.5,
+        "latestDol": "2021-05"
+      },
+      {
+        "company": "SAI MIRRA INNOPHA.",
+        "skuCount": 1,
+        "matValCr": 0.24,
+        "monthValCr": 0.01,
+        "sharePct": 0.7,
+        "growth": 136.0,
+        "latestDol": "2025-06"
+      },
+      {
+        "company": "ELBRIT LIFE SCIEN.",
+        "skuCount": 1,
+        "matValCr": 0.11,
+        "monthValCr": 0.01,
+        "sharePct": 0.3,
+        "growth": 86.7,
+        "latestDol": "2024-11"
+      },
+      {
+        "company": "MATTEO HEALTHCARE.",
+        "skuCount": 1,
+        "matValCr": 0.1,
+        "monthValCr": 0.01,
+        "sharePct": 0.3,
+        "growth": -2.7,
+        "latestDol": "2021-08"
+      },
+      {
+        "company": "ALNICHE*",
+        "skuCount": 1,
+        "matValCr": 0.08,
+        "monthValCr": 0.0,
+        "sharePct": 0.2,
+        "growth": null,
+        "latestDol": "2026-01"
+      },
+      {
+        "company": "WEST COAST PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.05,
+        "monthValCr": 0.0,
+        "sharePct": 0.1,
+        "growth": 118.6,
+        "latestDol": "2022-08"
+      },
+      {
+        "company": "K C LABS",
+        "skuCount": 1,
+        "matValCr": 0.04,
+        "monthValCr": 0.01,
+        "sharePct": 0.1,
+        "growth": 203.0,
+        "latestDol": "2021-07"
+      },
+      {
+        "company": "THEMIS MEDICARE",
+        "skuCount": 1,
+        "matValCr": 0.02,
+        "monthValCr": 0.0,
+        "sharePct": 0.1,
+        "growth": -80.7,
+        "latestDol": "2024-02"
+      },
+      {
+        "company": "ANTHEM BIOPHARMA",
+        "skuCount": 1,
+        "matValCr": 0.01,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -23.9,
+        "latestDol": "2018-12"
+      },
+      {
+        "company": "INDO-FRENCH LABS",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2021-06"
+      },
+      {
+        "company": "SIRI",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -97.5,
+        "latestDol": "1995-09"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -882,7 +3190,81 @@
       "UNITED BIOTECH",
       "WIN MEDICARE"
     ],
-    "latestDol": "2026-01"
+    "latestDol": "2026-01",
+    "companyDetails": [
+      {
+        "company": "CIPLA*",
+        "skuCount": 3,
+        "matValCr": 20.52,
+        "monthValCr": 1.36,
+        "sharePct": 56.2,
+        "growth": -24.3,
+        "latestDol": "1997-03"
+      },
+      {
+        "company": "WIN MEDICARE",
+        "skuCount": 3,
+        "matValCr": 5.08,
+        "monthValCr": 0.38,
+        "sharePct": 13.9,
+        "growth": -14.1,
+        "latestDol": "1996-05"
+      },
+      {
+        "company": "SERUM INSTITUTE",
+        "skuCount": 3,
+        "matValCr": 4.2,
+        "monthValCr": 0.31,
+        "sharePct": 11.5,
+        "growth": -8.7,
+        "latestDol": "1997-03"
+      },
+      {
+        "company": "SUN*",
+        "skuCount": 3,
+        "matValCr": 4.06,
+        "monthValCr": 0.33,
+        "sharePct": 11.1,
+        "growth": -14.7,
+        "latestDol": "1991-06"
+      },
+      {
+        "company": "AR EX",
+        "skuCount": 4,
+        "matValCr": 1.39,
+        "monthValCr": 0.07,
+        "sharePct": 3.8,
+        "growth": -12.5,
+        "latestDol": "2013-10"
+      },
+      {
+        "company": "UNITED BIOTECH",
+        "skuCount": 2,
+        "matValCr": 0.62,
+        "monthValCr": 0.05,
+        "sharePct": 1.7,
+        "growth": 23.9,
+        "latestDol": "2014-03"
+      },
+      {
+        "company": "MSN LABS",
+        "skuCount": 2,
+        "matValCr": 0.59,
+        "monthValCr": 0.11,
+        "sharePct": 1.6,
+        "growth": 1494.8,
+        "latestDol": "2026-01"
+      },
+      {
+        "company": "EAST WEST PHARMA",
+        "skuCount": 2,
+        "matValCr": 0.02,
+        "monthValCr": 0.0,
+        "sharePct": 0.1,
+        "growth": 156.7,
+        "latestDol": "2015-08"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -900,7 +3282,72 @@
       "TORRENT PHARMA*",
       "U S V"
     ],
-    "latestDol": "2026-09"
+    "latestDol": "2026-09",
+    "companyDetails": [
+      {
+        "company": "DR.REDDYS LABS*",
+        "skuCount": 3,
+        "matValCr": 8.57,
+        "monthValCr": 1.33,
+        "sharePct": 35.1,
+        "growth": null,
+        "latestDol": "2025-12"
+      },
+      {
+        "company": "LUPIN LIMITED",
+        "skuCount": 3,
+        "matValCr": 6.28,
+        "monthValCr": 0.83,
+        "sharePct": 25.7,
+        "growth": null,
+        "latestDol": "2025-12"
+      },
+      {
+        "company": "MANKIND",
+        "skuCount": 4,
+        "matValCr": 3.95,
+        "monthValCr": 0.51,
+        "sharePct": 16.2,
+        "growth": null,
+        "latestDol": "2026-09"
+      },
+      {
+        "company": "ALKEM*",
+        "skuCount": 6,
+        "matValCr": 2.47,
+        "monthValCr": 0.33,
+        "sharePct": 10.1,
+        "growth": null,
+        "latestDol": "2026-07"
+      },
+      {
+        "company": "U S V",
+        "skuCount": 1,
+        "matValCr": 1.5,
+        "monthValCr": 0.19,
+        "sharePct": 6.1,
+        "growth": null,
+        "latestDol": "2026-01"
+      },
+      {
+        "company": "TORRENT PHARMA*",
+        "skuCount": 3,
+        "matValCr": 1.1,
+        "monthValCr": 0.11,
+        "sharePct": 4.5,
+        "growth": null,
+        "latestDol": "2026-01"
+      },
+      {
+        "company": "CIPLA*",
+        "skuCount": 2,
+        "matValCr": 0.54,
+        "monthValCr": 0.07,
+        "sharePct": 2.2,
+        "growth": null,
+        "latestDol": "2026-01"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -917,7 +3364,63 @@
       "NATCO PHARMA",
       "ZYDUS CADILA*"
     ],
-    "latestDol": "2026-06"
+    "latestDol": "2026-06",
+    "companyDetails": [
+      {
+        "company": "ZYDUS CADILA*",
+        "skuCount": 2,
+        "matValCr": 7.96,
+        "monthValCr": 0.7,
+        "sharePct": 34.6,
+        "growth": 272.4,
+        "latestDol": "2025-07"
+      },
+      {
+        "company": "NATCO PHARMA",
+        "skuCount": 1,
+        "matValCr": 6.81,
+        "monthValCr": 0.63,
+        "sharePct": 29.6,
+        "growth": 284.8,
+        "latestDol": "2025-07"
+      },
+      {
+        "company": "MSN LABS",
+        "skuCount": 2,
+        "matValCr": 3.35,
+        "monthValCr": 0.55,
+        "sharePct": 14.6,
+        "growth": 293.7,
+        "latestDol": "2026-06"
+      },
+      {
+        "company": "HETERO HEALTHCARE*",
+        "skuCount": 1,
+        "matValCr": 2.41,
+        "monthValCr": 0.34,
+        "sharePct": 10.5,
+        "growth": null,
+        "latestDol": "2026-01"
+      },
+      {
+        "company": "BDR PHARMA",
+        "skuCount": 1,
+        "matValCr": 1.59,
+        "monthValCr": 0.18,
+        "sharePct": 6.9,
+        "growth": 7650.0,
+        "latestDol": "2025-11"
+      },
+      {
+        "company": "INTAS PHARMA*",
+        "skuCount": 2,
+        "matValCr": 0.89,
+        "monthValCr": 0.15,
+        "sharePct": 3.9,
+        "growth": 17955.6,
+        "latestDol": "2026-03"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -931,7 +3434,36 @@
       "CIPLA*",
       "LINUX LAB"
     ],
-    "latestDol": "2026-04"
+    "latestDol": "2026-04",
+    "companyDetails": [
+      {
+        "company": "AAREEN HEALTHCARE",
+        "skuCount": 2,
+        "matValCr": 18.48,
+        "monthValCr": 1.64,
+        "sharePct": 86.8,
+        "growth": 64.7,
+        "latestDol": "2025-12"
+      },
+      {
+        "company": "LINUX LAB",
+        "skuCount": 1,
+        "matValCr": 2.09,
+        "monthValCr": 0.34,
+        "sharePct": 9.8,
+        "growth": null,
+        "latestDol": "2026-01"
+      },
+      {
+        "company": "CIPLA*",
+        "skuCount": 1,
+        "matValCr": 0.74,
+        "monthValCr": 0.15,
+        "sharePct": 3.5,
+        "growth": null,
+        "latestDol": "2026-04"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -945,7 +3477,36 @@
       "SUN*",
       "UNIZA HEALTHCARE"
     ],
-    "latestDol": "2026-02"
+    "latestDol": "2026-02",
+    "companyDetails": [
+      {
+        "company": "INTAS PHARMA*",
+        "skuCount": 1,
+        "matValCr": 19.31,
+        "monthValCr": 1.65,
+        "sharePct": 93.3,
+        "growth": 32.5,
+        "latestDol": "2024-06"
+      },
+      {
+        "company": "SUN*",
+        "skuCount": 1,
+        "matValCr": 1.05,
+        "monthValCr": 0.39,
+        "sharePct": 5.1,
+        "growth": null,
+        "latestDol": "2026-02"
+      },
+      {
+        "company": "UNIZA HEALTHCARE",
+        "skuCount": 1,
+        "matValCr": 0.33,
+        "monthValCr": 0.01,
+        "sharePct": 1.6,
+        "growth": 16.0,
+        "latestDol": "2024-08"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -957,7 +3518,18 @@
     "companies": [
       "INTAS PHARMA*"
     ],
-    "latestDol": "2025-04"
+    "latestDol": "2025-04",
+    "companyDetails": [
+      {
+        "company": "INTAS PHARMA*",
+        "skuCount": 1,
+        "matValCr": 19.28,
+        "monthValCr": 1.82,
+        "sharePct": 100.0,
+        "growth": 166.4,
+        "latestDol": "2025-04"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -975,7 +3547,72 @@
       "MEDLEY PHARMA",
       "TORRENT PHARMA*"
     ],
-    "latestDol": "2026-05"
+    "latestDol": "2026-05",
+    "companyDetails": [
+      {
+        "company": "TORRENT PHARMA*",
+        "skuCount": 6,
+        "matValCr": 8.57,
+        "monthValCr": 0.62,
+        "sharePct": 44.8,
+        "growth": 259.5,
+        "latestDol": "2025-08"
+      },
+      {
+        "company": "MEDLEY PHARMA",
+        "skuCount": 1,
+        "matValCr": 5.69,
+        "monthValCr": 0.5,
+        "sharePct": 29.8,
+        "growth": 5.2,
+        "latestDol": "2022-11"
+      },
+      {
+        "company": "INTAS PHARMA*",
+        "skuCount": 2,
+        "matValCr": 3.92,
+        "monthValCr": 0.41,
+        "sharePct": 20.5,
+        "growth": 435.6,
+        "latestDol": "2025-08"
+      },
+      {
+        "company": "ALKEM*",
+        "skuCount": 2,
+        "matValCr": 0.39,
+        "monthValCr": 0.03,
+        "sharePct": 2.0,
+        "growth": null,
+        "latestDol": "2026-05"
+      },
+      {
+        "company": "AAREEN HEALTHCARE",
+        "skuCount": 2,
+        "matValCr": 0.32,
+        "monthValCr": 0.04,
+        "sharePct": 1.7,
+        "growth": null,
+        "latestDol": "2026-04"
+      },
+      {
+        "company": "LA RENON HEALTHCA.",
+        "skuCount": 1,
+        "matValCr": 0.18,
+        "monthValCr": 0.02,
+        "sharePct": 0.9,
+        "growth": null,
+        "latestDol": "2026-04"
+      },
+      {
+        "company": "ERIS LIFESCIENCES*",
+        "skuCount": 1,
+        "matValCr": 0.05,
+        "monthValCr": 0.01,
+        "sharePct": 0.3,
+        "growth": null,
+        "latestDol": "2026-05"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -991,7 +3628,54 @@
       "MICRO LABS*",
       "TORRENT PHARMA*"
     ],
-    "latestDol": "2026-10"
+    "latestDol": "2026-10",
+    "companyDetails": [
+      {
+        "company": "CIPLA*",
+        "skuCount": 2,
+        "matValCr": 9.95,
+        "monthValCr": 0.96,
+        "sharePct": 56.8,
+        "growth": 831.9,
+        "latestDol": "2025-11"
+      },
+      {
+        "company": "INTAS PHARMA*",
+        "skuCount": 1,
+        "matValCr": 3.82,
+        "monthValCr": 0.4,
+        "sharePct": 21.8,
+        "growth": null,
+        "latestDol": "2026-01"
+      },
+      {
+        "company": "DR.REDDYS LABS*",
+        "skuCount": 1,
+        "matValCr": 3.42,
+        "monthValCr": 0.38,
+        "sharePct": 19.5,
+        "growth": null,
+        "latestDol": "2026-01"
+      },
+      {
+        "company": "TORRENT PHARMA*",
+        "skuCount": 1,
+        "matValCr": 0.3,
+        "monthValCr": 0.1,
+        "sharePct": 1.7,
+        "growth": null,
+        "latestDol": "2026-08"
+      },
+      {
+        "company": "MICRO LABS*",
+        "skuCount": 1,
+        "matValCr": 0.01,
+        "monthValCr": 0.01,
+        "sharePct": 0.1,
+        "growth": null,
+        "latestDol": "2026-10"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1007,7 +3691,54 @@
       "SUN*",
       "SYNOKEM"
     ],
-    "latestDol": "2026-06"
+    "latestDol": "2026-06",
+    "companyDetails": [
+      {
+        "company": "SUN*",
+        "skuCount": 3,
+        "matValCr": 7.39,
+        "monthValCr": 0.51,
+        "sharePct": 48.0,
+        "growth": 96.7,
+        "latestDol": "2025-08"
+      },
+      {
+        "company": "ALEMBIC",
+        "skuCount": 1,
+        "matValCr": 6.54,
+        "monthValCr": 0.46,
+        "sharePct": 42.4,
+        "growth": 28.2,
+        "latestDol": "2024-12"
+      },
+      {
+        "company": "HBC LIFESCIENCE",
+        "skuCount": 1,
+        "matValCr": 1.12,
+        "monthValCr": 0.13,
+        "sharePct": 7.3,
+        "growth": null,
+        "latestDol": "2026-04"
+      },
+      {
+        "company": "MANKIND",
+        "skuCount": 3,
+        "matValCr": 0.35,
+        "monthValCr": 0.06,
+        "sharePct": 2.3,
+        "growth": 860.1,
+        "latestDol": "2026-06"
+      },
+      {
+        "company": "SYNOKEM",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2026-02"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1021,7 +3752,36 @@
       "DR.REDDYS LABS*",
       "LLOYD HEALTHCARE"
     ],
-    "latestDol": "2026-06"
+    "latestDol": "2026-06",
+    "companyDetails": [
+      {
+        "company": "DR.REDDYS LABS*",
+        "skuCount": 3,
+        "matValCr": 10.84,
+        "monthValCr": 0.76,
+        "sharePct": 73.0,
+        "growth": 97.1,
+        "latestDol": "2025-03"
+      },
+      {
+        "company": "BDR PHARMA",
+        "skuCount": 2,
+        "matValCr": 2.72,
+        "monthValCr": 0.26,
+        "sharePct": 18.3,
+        "growth": 130.1,
+        "latestDol": "2026-06"
+      },
+      {
+        "company": "LLOYD HEALTHCARE",
+        "skuCount": 1,
+        "matValCr": 1.29,
+        "monthValCr": 0.12,
+        "sharePct": 8.7,
+        "growth": 45.4,
+        "latestDol": "2024-04"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1044,7 +3804,117 @@
       "WALRON HEALTHCARE",
       "ZYDUS CADILA*"
     ],
-    "latestDol": "2026-09"
+    "latestDol": "2026-09",
+    "companyDetails": [
+      {
+        "company": "TORRENT PHARMA*",
+        "skuCount": 3,
+        "matValCr": 4.78,
+        "monthValCr": 0.55,
+        "sharePct": 32.9,
+        "growth": 219.3,
+        "latestDol": "2025-02"
+      },
+      {
+        "company": "ERIS LIFESCIENCES*",
+        "skuCount": 3,
+        "matValCr": 2.99,
+        "monthValCr": 0.24,
+        "sharePct": 20.5,
+        "growth": 57.3,
+        "latestDol": "2025-01"
+      },
+      {
+        "company": "MANKIND",
+        "skuCount": 4,
+        "matValCr": 2.24,
+        "monthValCr": 0.29,
+        "sharePct": 15.4,
+        "growth": 2967.5,
+        "latestDol": "2026-03"
+      },
+      {
+        "company": "MICRO LABS*",
+        "skuCount": 3,
+        "matValCr": 1.89,
+        "monthValCr": 0.21,
+        "sharePct": 13.0,
+        "growth": 507.1,
+        "latestDol": "2025-07"
+      },
+      {
+        "company": "SUN*",
+        "skuCount": 1,
+        "matValCr": 0.77,
+        "monthValCr": 0.01,
+        "sharePct": 5.3,
+        "growth": 39.1,
+        "latestDol": "2025-05"
+      },
+      {
+        "company": "DR.REDDYS LABS*",
+        "skuCount": 2,
+        "matValCr": 0.65,
+        "monthValCr": 0.06,
+        "sharePct": 4.5,
+        "growth": 381.6,
+        "latestDol": "2025-07"
+      },
+      {
+        "company": "ALKEM*",
+        "skuCount": 2,
+        "matValCr": 0.59,
+        "monthValCr": 0.06,
+        "sharePct": 4.1,
+        "growth": 1245.8,
+        "latestDol": "2025-07"
+      },
+      {
+        "company": "ZYDUS CADILA*",
+        "skuCount": 3,
+        "matValCr": 0.51,
+        "monthValCr": 0.02,
+        "sharePct": 3.5,
+        "growth": 84.1,
+        "latestDol": "2025-05"
+      },
+      {
+        "company": "CIPLA*",
+        "skuCount": 1,
+        "matValCr": 0.06,
+        "monthValCr": 0.0,
+        "sharePct": 0.4,
+        "growth": 3.7,
+        "latestDol": "2025-06"
+      },
+      {
+        "company": "NATCO PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.06,
+        "monthValCr": 0.0,
+        "sharePct": 0.4,
+        "growth": 78.2,
+        "latestDol": "2025-07"
+      },
+      {
+        "company": "LLOYD HEALTHCARE",
+        "skuCount": 1,
+        "matValCr": 0.02,
+        "monthValCr": 0.0,
+        "sharePct": 0.1,
+        "growth": 52.9,
+        "latestDol": "2025-06"
+      },
+      {
+        "company": "WALRON HEALTHCARE",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2026-09"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1058,7 +3928,36 @@
       "MSN LABS",
       "WONSET HEALTHCARE"
     ],
-    "latestDol": "2024-01"
+    "latestDol": "2024-01",
+    "companyDetails": [
+      {
+        "company": "MSN LABS",
+        "skuCount": 2,
+        "matValCr": 13.19,
+        "monthValCr": 1.12,
+        "sharePct": 100.0,
+        "growth": 32.7,
+        "latestDol": "2022-02"
+      },
+      {
+        "company": "CIPLA*",
+        "skuCount": 2,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2022-08"
+      },
+      {
+        "company": "WONSET HEALTHCARE",
+        "skuCount": 2,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2024-01"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1070,7 +3969,18 @@
     "companies": [
       "LA RENON HEALTHCA."
     ],
-    "latestDol": "2025-06"
+    "latestDol": "2025-06",
+    "companyDetails": [
+      {
+        "company": "LA RENON HEALTHCA.",
+        "skuCount": 4,
+        "matValCr": 13.09,
+        "monthValCr": 0.98,
+        "sharePct": 100.0,
+        "growth": 35.4,
+        "latestDol": "2025-06"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1084,7 +3994,36 @@
       "SUN*",
       "VASU ORGANICS"
     ],
-    "latestDol": "2026-06"
+    "latestDol": "2026-06",
+    "companyDetails": [
+      {
+        "company": "SUN*",
+        "skuCount": 2,
+        "matValCr": 12.85,
+        "monthValCr": 0.86,
+        "sharePct": 99.3,
+        "growth": 72.4,
+        "latestDol": "2025-08"
+      },
+      {
+        "company": "VASU ORGANICS",
+        "skuCount": 1,
+        "matValCr": 0.08,
+        "monthValCr": 0.0,
+        "sharePct": 0.6,
+        "growth": 0.5,
+        "latestDol": "2024-08"
+      },
+      {
+        "company": "MANKIND",
+        "skuCount": 1,
+        "matValCr": 0.02,
+        "monthValCr": 0.01,
+        "sharePct": 0.2,
+        "growth": null,
+        "latestDol": "2026-06"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1100,7 +4039,54 @@
       "NATCO PHARMA",
       "ZYDUS CADILA*"
     ],
-    "latestDol": "2025-06"
+    "latestDol": "2025-06",
+    "companyDetails": [
+      {
+        "company": "MSN LABS",
+        "skuCount": 1,
+        "matValCr": 7.01,
+        "monthValCr": 0.69,
+        "sharePct": 70.7,
+        "growth": 42.0,
+        "latestDol": "2024-06"
+      },
+      {
+        "company": "EMCURE*",
+        "skuCount": 1,
+        "matValCr": 1.41,
+        "monthValCr": 0.03,
+        "sharePct": 14.2,
+        "growth": 81.8,
+        "latestDol": "2025-05"
+      },
+      {
+        "company": "ERIS LIFESCIENCES*",
+        "skuCount": 1,
+        "matValCr": 0.91,
+        "monthValCr": 0.03,
+        "sharePct": 9.2,
+        "growth": -38.1,
+        "latestDol": "2024-10"
+      },
+      {
+        "company": "ZYDUS CADILA*",
+        "skuCount": 1,
+        "matValCr": 0.56,
+        "monthValCr": 0.03,
+        "sharePct": 5.6,
+        "growth": 65.8,
+        "latestDol": "2025-06"
+      },
+      {
+        "company": "NATCO PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.03,
+        "monthValCr": 0.0,
+        "sharePct": 0.3,
+        "growth": -36.2,
+        "latestDol": "2025-06"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1112,7 +4098,18 @@
     "companies": [
       "MSN LABS"
     ],
-    "latestDol": "2023-03"
+    "latestDol": "2023-03",
+    "companyDetails": [
+      {
+        "company": "MSN LABS",
+        "skuCount": 2,
+        "matValCr": 8.29,
+        "monthValCr": 0.71,
+        "sharePct": 100.0,
+        "growth": 22.6,
+        "latestDol": "2023-03"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1124,7 +4121,18 @@
     "companies": [
       "LA RENON HEALTHCA."
     ],
-    "latestDol": "2025-01"
+    "latestDol": "2025-01",
+    "companyDetails": [
+      {
+        "company": "LA RENON HEALTHCA.",
+        "skuCount": 1,
+        "matValCr": 7.97,
+        "monthValCr": 0.74,
+        "sharePct": 100.0,
+        "growth": 122.8,
+        "latestDol": "2025-01"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1136,7 +4144,18 @@
     "companies": [
       "SUN*"
     ],
-    "latestDol": "2025-12"
+    "latestDol": "2025-12",
+    "companyDetails": [
+      {
+        "company": "SUN*",
+        "skuCount": 1,
+        "matValCr": 7.33,
+        "monthValCr": 0.75,
+        "sharePct": 100.0,
+        "growth": null,
+        "latestDol": "2025-12"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1148,7 +4167,18 @@
     "companies": [
       "MEYER ORGANICS"
     ],
-    "latestDol": "2026-03"
+    "latestDol": "2026-03",
+    "companyDetails": [
+      {
+        "company": "MEYER ORGANICS",
+        "skuCount": 1,
+        "matValCr": 6.92,
+        "monthValCr": 0.86,
+        "sharePct": 100.0,
+        "growth": null,
+        "latestDol": "2026-03"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1162,7 +4192,36 @@
       "SUNDYOTA NUMANDIS",
       "UNIVERSAL NUTRISC."
     ],
-    "latestDol": "2026-06"
+    "latestDol": "2026-06",
+    "companyDetails": [
+      {
+        "company": "MACLEODS PHARMA",
+        "skuCount": 1,
+        "matValCr": 4.61,
+        "monthValCr": 0.91,
+        "sharePct": 68.4,
+        "growth": null,
+        "latestDol": "2026-06"
+      },
+      {
+        "company": "SUNDYOTA NUMANDIS",
+        "skuCount": 1,
+        "matValCr": 1.24,
+        "monthValCr": 0.09,
+        "sharePct": 18.4,
+        "growth": 6114.8,
+        "latestDol": "2025-11"
+      },
+      {
+        "company": "UNIVERSAL NUTRISC.",
+        "skuCount": 1,
+        "matValCr": 0.89,
+        "monthValCr": 0.17,
+        "sharePct": 13.2,
+        "growth": null,
+        "latestDol": "2026-01"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1175,7 +4234,27 @@
       "LA RENON HEALTHCA.",
       "MEGHMANI LIFESCI."
     ],
-    "latestDol": "2025-03"
+    "latestDol": "2025-03",
+    "companyDetails": [
+      {
+        "company": "LA RENON HEALTHCA.",
+        "skuCount": 2,
+        "matValCr": 5.16,
+        "monthValCr": 0.37,
+        "sharePct": 98.5,
+        "growth": 276.4,
+        "latestDol": "2025-02"
+      },
+      {
+        "company": "MEGHMANI LIFESCI.",
+        "skuCount": 1,
+        "matValCr": 0.09,
+        "monthValCr": 0.01,
+        "sharePct": 1.7,
+        "growth": 646.0,
+        "latestDol": "2025-03"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1187,7 +4266,18 @@
     "companies": [
       "TORRENT PHARMA*"
     ],
-    "latestDol": "2025-09"
+    "latestDol": "2025-09",
+    "companyDetails": [
+      {
+        "company": "TORRENT PHARMA*",
+        "skuCount": 1,
+        "matValCr": 5.23,
+        "monthValCr": 0.43,
+        "sharePct": 100.0,
+        "growth": 560.7,
+        "latestDol": "2025-09"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1201,7 +4291,36 @@
       "COLGATE-PALMOLIVE",
       "DR.REDDYS LABS*"
     ],
-    "latestDol": "2025-11"
+    "latestDol": "2025-11",
+    "companyDetails": [
+      {
+        "company": "DR.REDDYS LABS*",
+        "skuCount": 1,
+        "matValCr": 3.0,
+        "monthValCr": 0.29,
+        "sharePct": 62.5,
+        "growth": 124693.4,
+        "latestDol": "2025-11"
+      },
+      {
+        "company": "ABBOTT*",
+        "skuCount": 1,
+        "matValCr": 1.8,
+        "monthValCr": 0.15,
+        "sharePct": 37.5,
+        "growth": 23.0,
+        "latestDol": "2024-09"
+      },
+      {
+        "company": "COLGATE-PALMOLIVE",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": -43.6,
+        "latestDol": "2022-01"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1213,7 +4332,18 @@
     "companies": [
       "MACLEODS PHARMA"
     ],
-    "latestDol": "2025-08"
+    "latestDol": "2025-08",
+    "companyDetails": [
+      {
+        "company": "MACLEODS PHARMA",
+        "skuCount": 1,
+        "matValCr": 3.95,
+        "monthValCr": 0.27,
+        "sharePct": 100.0,
+        "growth": 259.3,
+        "latestDol": "2025-08"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1231,7 +4361,72 @@
       "SANATRA HEALTHCARE",
       "TORRENT PHARMA*"
     ],
-    "latestDol": "2026-11"
+    "latestDol": "2026-11",
+    "companyDetails": [
+      {
+        "company": "TORRENT PHARMA*",
+        "skuCount": 1,
+        "matValCr": 1.43,
+        "monthValCr": 1.43,
+        "sharePct": 37.0,
+        "growth": null,
+        "latestDol": "2026-11"
+      },
+      {
+        "company": "MANKIND",
+        "skuCount": 2,
+        "matValCr": 1.42,
+        "monthValCr": 0.91,
+        "sharePct": 36.7,
+        "growth": null,
+        "latestDol": "2026-10"
+      },
+      {
+        "company": "MACLEODS PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.54,
+        "monthValCr": 0.25,
+        "sharePct": 14.0,
+        "growth": null,
+        "latestDol": "2026-09"
+      },
+      {
+        "company": "ERIS LIFESCIENCES*",
+        "skuCount": 1,
+        "matValCr": 0.21,
+        "monthValCr": 0.21,
+        "sharePct": 5.4,
+        "growth": null,
+        "latestDol": "2026-11"
+      },
+      {
+        "company": "LUPIN LIMITED",
+        "skuCount": 1,
+        "matValCr": 0.18,
+        "monthValCr": 0.18,
+        "sharePct": 4.7,
+        "growth": null,
+        "latestDol": "2026-11"
+      },
+      {
+        "company": "SANATRA HEALTHCARE",
+        "skuCount": 1,
+        "matValCr": 0.09,
+        "monthValCr": 0.08,
+        "sharePct": 2.3,
+        "growth": null,
+        "latestDol": "2026-10"
+      },
+      {
+        "company": "HETERO HEALTHCARE*",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2026-11"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1243,7 +4438,18 @@
     "companies": [
       "ERIS LIFESCIENCES*"
     ],
-    "latestDol": "2026-02"
+    "latestDol": "2026-02",
+    "companyDetails": [
+      {
+        "company": "ERIS LIFESCIENCES*",
+        "skuCount": 7,
+        "matValCr": 3.78,
+        "monthValCr": 0.44,
+        "sharePct": 100.0,
+        "growth": null,
+        "latestDol": "2026-02"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1255,7 +4461,18 @@
     "companies": [
       "LA RENON HEALTHCA."
     ],
-    "latestDol": "2024-07"
+    "latestDol": "2024-07",
+    "companyDetails": [
+      {
+        "company": "LA RENON HEALTHCA.",
+        "skuCount": 1,
+        "matValCr": 3.78,
+        "monthValCr": 0.3,
+        "sharePct": 100.0,
+        "growth": 51.7,
+        "latestDol": "2024-07"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1267,7 +4484,18 @@
     "companies": [
       "SUN*"
     ],
-    "latestDol": "2026-09"
+    "latestDol": "2026-09",
+    "companyDetails": [
+      {
+        "company": "SUN*",
+        "skuCount": 1,
+        "matValCr": 2.66,
+        "monthValCr": 1.01,
+        "sharePct": 100.0,
+        "growth": null,
+        "latestDol": "2026-09"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1281,7 +4509,36 @@
       "ERIS LIFESCIENCES*",
       "TORRENT PHARMA*"
     ],
-    "latestDol": "2026-10"
+    "latestDol": "2026-10",
+    "companyDetails": [
+      {
+        "company": "DR.REDDYS LABS*",
+        "skuCount": 3,
+        "matValCr": 0.86,
+        "monthValCr": 0.67,
+        "sharePct": 48.3,
+        "growth": null,
+        "latestDol": "2026-10"
+      },
+      {
+        "company": "ERIS LIFESCIENCES*",
+        "skuCount": 2,
+        "matValCr": 0.59,
+        "monthValCr": 0.4,
+        "sharePct": 33.1,
+        "growth": null,
+        "latestDol": "2026-09"
+      },
+      {
+        "company": "TORRENT PHARMA*",
+        "skuCount": 2,
+        "matValCr": 0.33,
+        "monthValCr": 0.31,
+        "sharePct": 18.5,
+        "growth": null,
+        "latestDol": "2026-10"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1295,7 +4552,36 @@
       "CIPLA*",
       "SUN*"
     ],
-    "latestDol": "2026-10"
+    "latestDol": "2026-10",
+    "companyDetails": [
+      {
+        "company": "ARISTO PHARMA*",
+        "skuCount": 2,
+        "matValCr": 0.86,
+        "monthValCr": 0.14,
+        "sharePct": 50.3,
+        "growth": null,
+        "latestDol": "2026-07"
+      },
+      {
+        "company": "SUN*",
+        "skuCount": 2,
+        "matValCr": 0.78,
+        "monthValCr": 0.1,
+        "sharePct": 45.6,
+        "growth": null,
+        "latestDol": "2026-06"
+      },
+      {
+        "company": "CIPLA*",
+        "skuCount": 1,
+        "matValCr": 0.07,
+        "monthValCr": 0.07,
+        "sharePct": 4.1,
+        "growth": null,
+        "latestDol": "2026-10"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1307,7 +4593,18 @@
     "companies": [
       "ALKEM*"
     ],
-    "latestDol": "2025-12"
+    "latestDol": "2025-12",
+    "companyDetails": [
+      {
+        "company": "ALKEM*",
+        "skuCount": 1,
+        "matValCr": 1.44,
+        "monthValCr": 0.2,
+        "sharePct": 100.0,
+        "growth": null,
+        "latestDol": "2025-12"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1320,7 +4617,27 @@
       "JOLLY PHARMA",
       "SAMARTH PHARMA"
     ],
-    "latestDol": "2025-07"
+    "latestDol": "2025-07",
+    "companyDetails": [
+      {
+        "company": "JOLLY PHARMA",
+        "skuCount": 2,
+        "matValCr": 0.88,
+        "monthValCr": 0.17,
+        "sharePct": 66.7,
+        "growth": 40.0,
+        "latestDol": "2024-10"
+      },
+      {
+        "company": "SAMARTH PHARMA",
+        "skuCount": 1,
+        "matValCr": 0.44,
+        "monthValCr": 0.05,
+        "sharePct": 33.3,
+        "growth": 2435.0,
+        "latestDol": "2025-07"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1332,7 +4649,18 @@
     "companies": [
       "MACLEODS PHARMA"
     ],
-    "latestDol": "2025-10"
+    "latestDol": "2025-10",
+    "companyDetails": [
+      {
+        "company": "MACLEODS PHARMA",
+        "skuCount": 1,
+        "matValCr": 1.21,
+        "monthValCr": 0.08,
+        "sharePct": 100.0,
+        "growth": 2904.8,
+        "latestDol": "2025-10"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1344,7 +4672,18 @@
     "companies": [
       "ERIS LIFESCIENCES*"
     ],
-    "latestDol": "2025-10"
+    "latestDol": "2025-10",
+    "companyDetails": [
+      {
+        "company": "ERIS LIFESCIENCES*",
+        "skuCount": 1,
+        "matValCr": 1.11,
+        "monthValCr": 0.08,
+        "sharePct": 100.0,
+        "growth": 725.1,
+        "latestDol": "2025-10"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1356,7 +4695,18 @@
     "companies": [
       "CIPLA*"
     ],
-    "latestDol": "2026-05"
+    "latestDol": "2026-05",
+    "companyDetails": [
+      {
+        "company": "CIPLA*",
+        "skuCount": 2,
+        "matValCr": 0.93,
+        "monthValCr": 0.12,
+        "sharePct": 100.0,
+        "growth": null,
+        "latestDol": "2026-05"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1368,7 +4718,18 @@
     "companies": [
       "DR.REDDYS LABS*"
     ],
-    "latestDol": "2025-04"
+    "latestDol": "2025-04",
+    "companyDetails": [
+      {
+        "company": "DR.REDDYS LABS*",
+        "skuCount": 1,
+        "matValCr": 0.86,
+        "monthValCr": 0.08,
+        "sharePct": 100.0,
+        "growth": 1125.4,
+        "latestDol": "2025-04"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1382,7 +4743,36 @@
       "SUN*",
       "TORRENT PHARMA*"
     ],
-    "latestDol": "2026-11"
+    "latestDol": "2026-11",
+    "companyDetails": [
+      {
+        "company": "SUN*",
+        "skuCount": 4,
+        "matValCr": 0.8,
+        "monthValCr": 0.72,
+        "sharePct": 93.0,
+        "growth": null,
+        "latestDol": "2026-10"
+      },
+      {
+        "company": "TORRENT PHARMA*",
+        "skuCount": 2,
+        "matValCr": 0.04,
+        "monthValCr": 0.04,
+        "sharePct": 4.7,
+        "growth": null,
+        "latestDol": "2026-11"
+      },
+      {
+        "company": "ARISTO PHARMA*",
+        "skuCount": 4,
+        "matValCr": 0.02,
+        "monthValCr": 0.02,
+        "sharePct": 2.3,
+        "growth": null,
+        "latestDol": "2026-11"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1394,7 +4784,18 @@
     "companies": [
       "ERIS LIFESCIENCES*"
     ],
-    "latestDol": "2026-10"
+    "latestDol": "2026-10",
+    "companyDetails": [
+      {
+        "company": "ERIS LIFESCIENCES*",
+        "skuCount": 6,
+        "matValCr": 0.83,
+        "monthValCr": 0.6,
+        "sharePct": 100.0,
+        "growth": null,
+        "latestDol": "2026-10"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1406,7 +4807,18 @@
     "companies": [
       "SUN*"
     ],
-    "latestDol": "2026-09"
+    "latestDol": "2026-09",
+    "companyDetails": [
+      {
+        "company": "SUN*",
+        "skuCount": 2,
+        "matValCr": 0.76,
+        "monthValCr": 0.37,
+        "sharePct": 100.0,
+        "growth": null,
+        "latestDol": "2026-09"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1418,7 +4830,18 @@
     "companies": [
       "SUN*"
     ],
-    "latestDol": "2026-11"
+    "latestDol": "2026-11",
+    "companyDetails": [
+      {
+        "company": "SUN*",
+        "skuCount": 2,
+        "matValCr": 0.6,
+        "monthValCr": 0.6,
+        "sharePct": 100.0,
+        "growth": null,
+        "latestDol": "2026-11"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1430,7 +4853,18 @@
     "companies": [
       "TABLETS INDIA"
     ],
-    "latestDol": "2026-05"
+    "latestDol": "2026-05",
+    "companyDetails": [
+      {
+        "company": "TABLETS INDIA",
+        "skuCount": 1,
+        "matValCr": 0.56,
+        "monthValCr": 0.1,
+        "sharePct": 100.0,
+        "growth": null,
+        "latestDol": "2026-05"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1442,7 +4876,18 @@
     "companies": [
       "JAGSON PAL"
     ],
-    "latestDol": "2025-12"
+    "latestDol": "2025-12",
+    "companyDetails": [
+      {
+        "company": "JAGSON PAL",
+        "skuCount": 1,
+        "matValCr": 0.02,
+        "monthValCr": 0.0,
+        "sharePct": 100.0,
+        "growth": null,
+        "latestDol": "2025-12"
+      }
+    ]
   },
   {
     "periodDate": "2026-11-01",
@@ -1454,7 +4899,18 @@
     "companies": [
       "DR.REDDYS LABS*"
     ],
-    "latestDol": "2026-10"
+    "latestDol": "2026-10",
+    "companyDetails": [
+      {
+        "company": "DR.REDDYS LABS*",
+        "skuCount": 1,
+        "matValCr": 0.0,
+        "monthValCr": 0.0,
+        "sharePct": 0.0,
+        "growth": null,
+        "latestDol": "2026-10"
+      }
+    ]
   }
 ];
     const REMARKS_STORAGE_KEY = "sec_drug_screener_remarks_v1";
@@ -1476,6 +4932,7 @@
     }
 
     let remarksMap = loadRemarks();
+    const expandedMols = new Set();
 
     // Dynamically determine the latest available period from the dataset
     const LATEST_PERIOD_ISO = RAW_DATA.reduce(
@@ -1552,6 +5009,14 @@
       });
     }
 
+    function formatGrowthHtml(growth) {
+      if (growth === null || growth === undefined) {
+        return '<span class="growth-na">N/A (New)</span>';
+      }
+      const cls = growth >= 0 ? "growth-pos" : "growth-neg";
+      return `<span class="${cls}">${fmtNum(growth, 1)}%</span>`;
+    }
+
     function getFilteredData() {
       const matT = parseFloat(els.matVal.value);
       const monthT = parseFloat(els.monthVal.value);
@@ -1611,6 +5076,65 @@
         .replace(/"/g, "&quot;");
     }
 
+    function renderCompanyAccordion(d) {
+      const details = d.companyDetails || [];
+      if (!details.length) {
+        return `
+          <tr class="accordion-row">
+            <td colspan="9">
+              <div class="accordion-wrap">No individual company data available.</div>
+            </td>
+          </tr>
+        `;
+      }
+
+      const subRows = details
+        .map((c) => {
+          const barWidth = Math.max(0, Math.min(100, c.sharePct));
+          return `
+            <tr>
+              <td><strong>${escapeHtml(c.company)}</strong></td>
+              <td class="num">${c.skuCount}</td>
+              <td class="num">${fmtNum(c.matValCr)}</td>
+              <td class="num">
+                <span class="share-wrap">
+                  <span class="share-bar-bg"><span class="share-bar-fill" style="width:${barWidth}%"></span></span>
+                  <span>${fmtNum(c.sharePct, 1)}%</span>
+                </span>
+              </td>
+              <td class="num">${fmtNum(c.monthValCr)}</td>
+              <td class="num">${formatGrowthHtml(c.growth)}</td>
+              <td class="dol-cell">${formatMonthYear(c.latestDol)}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      return `
+        <tr class="accordion-row">
+          <td colspan="9">
+            <div class="accordion-wrap">
+              <div class="accordion-title">Company-wise Breakdown — ${escapeHtml(d.molecule)} (${details.length} ${details.length === 1 ? "Company" : "Companies"})</div>
+              <table class="sub-table">
+                <thead>
+                  <tr>
+                    <th>Company</th>
+                    <th class="num">SKUs</th>
+                    <th class="num">Latest MAT (Cr)</th>
+                    <th class="num">Market Share (%)</th>
+                    <th class="num">Latest Month (Cr)</th>
+                    <th class="num">MAT Growth (%)</th>
+                    <th>Latest DOL</th>
+                  </tr>
+                </thead>
+                <tbody>${subRows}</tbody>
+              </table>
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+
     function render() {
       const rows = getFilteredData();
 
@@ -1642,19 +5166,15 @@
 
       els.tableBody.innerHTML = rows
         .map((d, idx) => {
-          let growthHtml = '<span class="growth-na">N/A (New)</span>';
-          if (d.growth !== null) {
-            const cls = d.growth >= 0 ? "growth-pos" : "growth-neg";
-            growthHtml = `<span class="${cls}">${fmtNum(d.growth, 1)}%</span>`;
-          }
+          const isExpanded = expandedMols.has(d.molecule);
           const pills = d.companies
             .map((c) => `<span class="pill">${escapeHtml(c)}</span>`)
             .join("");
           const remarkVal = remarksMap[d.molecule] || "";
 
-          return `
-            <tr>
-              <td class="num">${idx + 1}</td>
+          const mainRow = `
+            <tr class="drug-row${isExpanded ? " expanded" : ""}" data-mol="${escapeHtml(d.molecule)}" aria-expanded="${isExpanded}">
+              <td class="num rank-cell"><span class="chevron">▸</span>${idx + 1}</td>
               <td class="remark-cell">
                 <input
                   type="text"
@@ -1668,15 +5188,31 @@
               <td class="mol-name">${escapeHtml(d.molecule)}</td>
               <td class="num">${fmtNum(d.matValCr)}</td>
               <td class="num">${fmtNum(d.monthValCr)}</td>
-              <td class="num">${growthHtml}</td>
+              <td class="num">${formatGrowthHtml(d.growth)}</td>
               <td class="num"><span class="count-badge">${d.companyCount}</span></td>
               <td class="dol-cell">${formatMonthYear(d.latestDol)}</td>
               <td><div class="company-pills">${pills}</div></td>
             </tr>
           `;
+
+          return isExpanded ? mainRow + renderCompanyAccordion(d) : mainRow;
         })
         .join("");
     }
+
+    // Toggle accordion when clicking a drug row (ignoring clicks inside remark input)
+    els.tableBody.addEventListener("click", (e) => {
+      if (e.target.closest(".remark-input") || e.target.closest(".accordion-row")) return;
+      const row = e.target.closest("tr.drug-row");
+      if (!row) return;
+      const mol = row.dataset.mol;
+      if (expandedMols.has(mol)) {
+        expandedMols.delete(mol);
+      } else {
+        expandedMols.add(mol);
+      }
+      render();
+    });
 
     // Persist remark edits without re-rendering (keeps cursor focus smooth)
     els.tableBody.addEventListener("input", (e) => {
@@ -1727,6 +5263,7 @@
       els.dolVal.value = "";
       els.searchInput.value = "";
       els.includeNaGrowth.checked = false;
+      expandedMols.clear();
       sortState = { key: "matValCr", dir: "desc" };
       render();
     });
