@@ -12,8 +12,10 @@ REPO_DIR = os.path.dirname(os.path.abspath(__file__))
 MEASURE_DIR = r"D:\Opportunity Tauri\Sunil\Data\Opportunity\2 Measure"
 EXCLUDE_DIR = r"D:\Opportunity Tauri\Sunil\Data\Opportunity\3 Exclude"
 PATENT_DIR = r"D:\Opportunity Tauri\Sunil\Data\Opportunity\1 Search\Patent"
+SEC_APPS_DIR = r"D:\Opportunity Tauri\Sunil\Data\Opportunity\1 Search\SEC\Applications"
 REPORT_DB_PATH = os.path.join(REPO_DIR, ".report_cache.db")
 PATENTS_JS_PATH = os.path.join(REPO_DIR, "patents.js")
+SEC_APPS_JS_PATH = os.path.join(REPO_DIR, "sec_apps.js")
 
 try:
     from python_calamine import CalamineWorkbook
@@ -718,10 +720,13 @@ def run_sync(progress_cb=None):
 
     excl_files, mol_to_excl_ids = match_exclude_files(ims_data, EXCLUDE_DIR, progress_cb=progress_cb)
 
-    _emit(progress_cb, "Scanning 1 Search\\Patent files...", 92)
+    _emit(progress_cb, "Scanning 1 Search\\Patent files...", 91)
     patent_count = write_patents_js()
 
-    _emit(progress_cb, "Writing compact data.js...", 96)
+    _emit(progress_cb, "Scanning 1 Search\\SEC\\Applications files...", 94)
+    sec_apps_count = write_sec_apps_js()
+
+    _emit(progress_cb, "Writing compact data.js...", 97)
 
     comp_set = sorted({c["company"] for d in ims_data for c in d["companyDetails"]})
     comp_to_id = {c: i for i, c in enumerate(comp_set)}
@@ -795,6 +800,7 @@ def run_sync(progress_cb=None):
         "excludeFiles": excl_files,
         "excludeMatchedMolecules": excl_count,
         "patentCount": patent_count,
+        "secAppsCount": sec_apps_count,
     }
     _emit(progress_cb, "Sync complete.", 100)
     return summary
@@ -1043,6 +1049,228 @@ def write_patents_js():
         json.dump(payload, f, separators=(",", ":"))
         f.write(";\n")
     os.replace(tmp_path, PATENTS_JS_PATH)
+    return len(recs)
+
+
+def _clean_applicant_name(raw):
+    s = _clean_pat_str(raw)
+    if not s:
+        return ""
+    # Strip address after first comma (e.g. "Prosperity Drugs Pvt. Ltd. ,Plot No...")
+    s = re.split(r"\s*,\s*", s, maxsplit=1)[0].strip()
+    s = re.sub(r"^(?:M/[Ss]\.?\s+)+", "", s).strip()
+    return s
+
+
+def _norm_sec_mol_key(raw):
+    s = _clean_pat_str(raw)
+    # Remove repeated identical halves like "Resmetirom Tablets, Resmetirom Tablets"
+    parts = [p.strip() for p in s.split(",") if p.strip()]
+    if len(parts) >= 2 and parts[0].lower() == parts[1].lower():
+        s = parts[0]
+    key = re.sub(r"[^A-Z0-9+]+", " ", s.upper())
+    key = re.sub(r"\s*\+\s*", " + ", key)
+    key = re.sub(r"\s+", " ", key).strip()
+    return key
+
+
+def _clean_sec_mol_display(raw):
+    s = _clean_pat_str(raw)
+    # Fix PDF hyphen/line-wrap artifacts inside words like "Serr atiopeptidase" only minimally
+    parts = [p.strip() for p in s.split(",") if p.strip()]
+    if len(parts) >= 2 and parts[0].lower() == parts[1].lower():
+        s = parts[0]
+    return s
+
+
+def _normalize_app_type(raw_type, fname=""):
+    t = (raw_type or "").strip().upper()
+    f = fname.upper()
+    if "FDC" in t or (not t and "FDC" in f):
+        return "FDC application"
+    if "SND" in t or (not t and "SND" in f):
+        return "SND application"
+    if "ND" in t or "NEW DRUG" in t or (not t and f.startswith("ND")):
+        return "ND application"
+    return t.title() if t else "SEC application"
+
+
+def _first_iso_date(v):
+    ds = _extract_pat_dates(v)
+    return ds[0] if ds else ""
+
+
+def scan_sec_applications(sec_dir=SEC_APPS_DIR):
+    if not os.path.isdir(sec_dir):
+        return []
+
+    raw_apps = []  # tuples of (mol_display, mol_key, app_type, applicant, sub_date, app_date, source)
+    seen = set()
+
+    def add_app(mol_raw, app_type, applicant_raw, sub_raw, app_raw, source):
+        mol_disp = _clean_sec_mol_display(mol_raw)
+        if not mol_disp or len(mol_disp) < 3:
+            return
+        mol_key = _norm_sec_mol_key(mol_disp)
+        if not mol_key:
+            return
+        applicant = _clean_applicant_name(applicant_raw) or "Unknown"
+        sub_dt = _first_iso_date(sub_raw)
+        app_dt = _first_iso_date(app_raw)
+        dedup_key = (mol_key, applicant.upper(), app_type, sub_dt)
+        if dedup_key in seen:
+            return
+        seen.add(dedup_key)
+        raw_apps.append((mol_disp, mol_key, app_type, applicant, sub_dt, app_dt, source))
+
+    # 1. Scan latest PDF per prefix (FDC / ND / SND) using pdfplumber
+    try:
+        import pdfplumber
+        pdf_files = sorted(
+            f for f in os.listdir(sec_dir)
+            if f.lower().endswith(".pdf") and not f.startswith("~$")
+        )
+        # Pick latest PDF per prefix (FDC 25-26, ND 25-26, SND 25-26) by mtime to avoid duplicate older snapshots
+        by_group = {}
+        for f in pdf_files:
+            fu = f.upper()
+            if fu.startswith("FDC"):
+                grp = "FDC"
+            elif fu.startswith("ND"):
+                grp = "ND"
+            elif fu.startswith("SND"):
+                grp = "SND"
+            else:
+                grp = fu
+            full = os.path.join(sec_dir, f)
+            if grp not in by_group or os.path.getmtime(full) > os.path.getmtime(by_group[grp]):
+                by_group[grp] = full
+
+        for grp, pdf_path in by_group.items():
+            fname = os.path.basename(pdf_path)
+            app_type = _normalize_app_type(grp, fname)
+            try:
+                with pdfplumber.open(pdf_path) as pdf:
+                    for page in pdf.pages:
+                        tables = page.extract_tables() or []
+                        for tbl in tables:
+                            for row in tbl:
+                                if not row or len(row) < 5:
+                                    continue
+                                c0 = _clean_pat_str(row[0])
+                                if not c0 or c0.upper().startswith("S.NO"):
+                                    continue
+                                applicant = row[1]
+                                drug = row[2]
+                                sub_dt = row[4]
+                                app_dt = row[5] if len(row) > 5 else ""
+                                add_app(drug, app_type, applicant, sub_dt, app_dt, fname)
+            except Exception:
+                continue
+    except ImportError:
+        pass
+
+    # 2. Scan DCGI Product data Excel file (all therapy sheets) + ND Sept 2025 + SND Approval Data
+    for path in list_excel_files(sec_dir):
+        fname = os.path.basename(path)
+        fu = fname.upper()
+        try:
+            wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+        except Exception:
+            continue
+
+        if "DCGI PRODUCT DATA" in fu:
+            for sname in wb.sheetnames:
+                if sname.strip().upper() == "SUMMARY":
+                    continue
+                ws = wb[sname]
+                for r in list(ws.iter_rows(values_only=True))[4:]:
+                    if len(r) < 10:
+                        continue
+                    drug = r[3]
+                    if not drug:
+                        continue
+                    div = r[6]
+                    firm = r[7]
+                    sub_dt = r[9] or r[2]
+                    app_dt = r[10] if len(r) > 10 else ""
+                    add_app(drug, _normalize_app_type(div, fname), firm, sub_dt, app_dt, fname)
+
+        elif fu.startswith("ND ") and "Table 1" in wb.sheetnames:
+            ws = wb["Table 1"]
+            for r in list(ws.iter_rows(values_only=True))[2:]:
+                if len(r) >= 4 and r[0] is not None and r[2]:
+                    add_app(r[2], "ND application", r[1], r[3], "", fname)
+
+        elif "SND APPROVAL" in fu and "Sheet1" in wb.sheetnames:
+            ws = wb["Sheet1"]
+            for r in list(ws.iter_rows(values_only=True))[1:]:
+                if len(r) >= 5 and r[4]:
+                    add_app(r[4], "SND application", r[2], r[3], "", fname)
+
+        wb.close()
+
+    # Group by mol_key
+    grouped = defaultdict(lambda: {
+        "displayNames": [],
+        "typeCounts": defaultdict(int),
+        "applicants": [],
+        "applicantSet": set(),
+        "dates": [],
+        "apps": [],
+    })
+
+    for (mol_disp, mol_key, app_type, applicant, sub_dt, app_dt, source) in raw_apps:
+        g = grouped[mol_key]
+        g["displayNames"].append(mol_disp)
+        g["typeCounts"][app_type] += 1
+        if applicant not in g["applicantSet"]:
+            g["applicantSet"].add(applicant)
+            g["applicants"].append(applicant)
+        if sub_dt:
+            g["dates"].append(sub_dt)
+        g["apps"].append({
+            "type": app_type,
+            "applicant": applicant,
+            "submitted": sub_dt,
+            "approved": app_dt,
+            "source": source,
+        })
+
+    out = []
+    for mol_key, g in grouped.items():
+        # Pick shortest/cleanest display name
+        best_name = min(g["displayNames"], key=lambda x: (len(x), x))
+        types_list = sorted(g["typeCounts"].items(), key=lambda x: (-x[1], x[0]))
+        dates_sorted = sorted(g["dates"])
+        g["apps"].sort(key=lambda x: x["submitted"] or "", reverse=True)
+        out.append({
+            "molecule": best_name,
+            "normKey": mol_key.lower(),
+            "types": [[t, cnt] for t, cnt in types_list],
+            "appCount": len(g["apps"]),
+            "applicants": g["applicants"],
+            "firstSubmitted": dates_sorted[0] if dates_sorted else "",
+            "latestSubmitted": dates_sorted[-1] if dates_sorted else "",
+            "apps": g["apps"],
+        })
+
+    out.sort(key=lambda x: (x["latestSubmitted"] or "", x["appCount"]), reverse=True)
+    return out
+
+
+def write_sec_apps_js():
+    recs = scan_sec_applications(SEC_APPS_DIR)
+    payload = {
+        "syncedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "rows": recs,
+    }
+    tmp_path = SEC_APPS_JS_PATH + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        f.write("window.SEC_APPS_DATASET=")
+        json.dump(payload, f, separators=(",", ":"))
+        f.write(";\n")
+    os.replace(tmp_path, SEC_APPS_JS_PATH)
     return len(recs)
 
 

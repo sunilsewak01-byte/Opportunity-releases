@@ -106,7 +106,7 @@ class ScreenerHandler(SimpleHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.send_header("Access-Control-Allow-Private-Network", "true")
-        if self.path.startswith("/data.js") or self.path.startswith("/patents.js") or self.path.startswith("/api/"):
+        if self.path.startswith(("/data.js", "/patents.js", "/sec_apps.js", "/api/")):
             self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
         super().end_headers()
 

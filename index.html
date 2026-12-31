@@ -1032,6 +1032,116 @@
       font-size: 0.86rem;
     }
 
+    /* SEC Applications Table & Inspiration Badges */
+    #secAppsTable {
+      table-layout: fixed;
+      width: 100%;
+      min-width: 980px;
+    }
+
+    #secAppsTable thead th {
+      padding: 10px 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #secAppsTable tbody tr.sec-row {
+      cursor: pointer;
+      transition: background-color 0.12s;
+    }
+
+    #secAppsTable tbody tr.sec-row td {
+      padding: 9px 12px;
+      vertical-align: top;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    #secAppsTable tbody tr.sec-row:hover {
+      background-color: var(--soft-green);
+    }
+
+    #secAppsTable tbody tr.sec-row.expanded {
+      background-color: #ecfdf5;
+    }
+
+    #secAppsTable tbody tr.sec-row.expanded .chevron {
+      transform: rotate(90deg);
+    }
+
+    .sec-mol-sub {
+      font-size: 0.76rem;
+      font-weight: 400;
+      color: #6b7280;
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+
+    .sec-type-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .sec-type-pill {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .sec-type-pill.nd {
+      background: #f0fdf4;
+      color: #15803d;
+      border-color: #86efac;
+    }
+
+    .sec-type-pill.snd {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    .sec-applicants {
+      font-size: 0.84rem;
+      color: #1f2937;
+      line-height: 1.4;
+      overflow-wrap: break-word;
+    }
+
+    .sec-more-tag {
+      display: inline-block;
+      margin-left: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--dark-green);
+    }
+
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      background: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #1e293b;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .date-pill-icon {
+      color: #64748b;
+      font-size: 0.78rem;
+    }
+
     .pat-filters-grid {
       display: grid;
       grid-template-columns: minmax(220px, 1.4fr) minmax(170px, 1fr) minmax(180px, 1fr) minmax(180px, 1fr) minmax(145px, auto);
@@ -1164,6 +1274,10 @@
         <button class="nav-btn" data-page="patents" type="button">
           <span>Patents</span>
           <span class="nav-count" id="navCountPatents">0</span>
+        </button>
+        <button class="nav-btn" data-page="sec_apps" type="button">
+          <span>SEC Applications</span>
+          <span class="nav-count" id="navCountSecApps">0</span>
         </button>
       </nav>
 
@@ -1389,6 +1503,84 @@
         </section>
       </div>
 
+      <!-- SEC Applications Page View -->
+      <div id="secAppsView" class="hidden">
+        <section class="controls-card" aria-label="SEC Applications Filter Controls">
+          <div class="pat-filters-grid">
+            <div class="filter-group">
+              <label for="secSearch">Search</label>
+              <input type="text" id="secSearch" placeholder="Search molecule, applicant, type, or remark..." />
+            </div>
+            <div class="filter-group">
+              <label for="secTypeFilter">Application Type</label>
+              <select id="secTypeFilter" class="full">
+                <option value="ALL">All Types</option>
+                <option value="FDC application">FDC application</option>
+                <option value="ND application">ND application</option>
+                <option value="SND application">SND application</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="secFirstVal">First Submitted</label>
+              <div class="input-combo">
+                <select id="secFirstOp" aria-label="First submitted operator">
+                  <option value=">=" selected>&ge;</option>
+                  <option value="<=">&le;</option>
+                </select>
+                <input type="month" id="secFirstVal" value="" />
+              </div>
+            </div>
+            <div class="filter-group">
+              <label for="secLatestVal">Latest Submitted</label>
+              <div class="input-combo">
+                <select id="secLatestOp" aria-label="Latest submitted operator">
+                  <option value=">=" selected>&ge;</option>
+                  <option value="<=">&le;</option>
+                </select>
+                <input type="month" id="secLatestVal" value="" />
+              </div>
+            </div>
+            <div class="matching-box" aria-label="Matching SEC Applications Count">
+              <div class="matching-label">Matching Molecules</div>
+              <div class="matching-value" id="secStatCount">0</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="table-card">
+          <div class="table-scroll">
+            <table id="secAppsTable">
+              <colgroup>
+                <col style="width: 4%;" />
+                <col style="width: 13%;" />
+                <col style="width: 27%;" />
+                <col style="width: 15%;" />
+                <col style="width: 19%;" />
+                <col style="width: 11%;" />
+                <col style="width: 11%;" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th class="num">#</th>
+                  <th data-sec-key="remark">Remark <span class="sort-icon"></span></th>
+                  <th data-sec-key="molecule">Molecule <span class="sort-icon"></span></th>
+                  <th data-sec-key="types">Types <span class="sort-icon"></span></th>
+                  <th data-sec-key="applicants">Applicants <span class="sort-icon"></span></th>
+                  <th data-sec-key="firstSubmitted">First Submitted <span class="sort-icon"></span></th>
+                  <th data-sec-key="latestSubmitted">Latest Submitted <span class="sort-icon"></span></th>
+                </tr>
+              </thead>
+              <tbody id="secAppsTableBody"></tbody>
+            </table>
+          </div>
+          <div class="load-more-bar" id="secLoadMoreBar">
+            <span id="secLoadMoreText"></span>
+            <button class="btn" id="secLoadMoreBtn" type="button">Show 200 More</button>
+            <button class="btn" id="secShowAllBtn" type="button">Show All</button>
+          </div>
+        </section>
+      </div>
+
       <footer>
         <span>Click any row to expand company-wise breakdown. Click &#9993; before a molecule to open the Email Report / Outlook draft.</span>
         <span id="filterSummary"></span>
@@ -1418,6 +1610,7 @@
 
   <script src="data.js"></script>
   <script src="patents.js"></script>
+  <script src="sec_apps.js"></script>
   <script>
     let LATEST_PERIOD_ISO = "";
     let LATEST_LABEL = "Latest";
@@ -1495,6 +1688,11 @@
         desc: "Source: 1 Search\\Patent (Patents.xlsx & Korea SEC Reports)",
         csvPrefix: "patents_landscape",
       },
+      sec_apps: {
+        title: "SEC Applications",
+        desc: "Source: 1 Search\\SEC\\Applications (FDC / ND / SND Applications)",
+        csvPrefix: "sec_applications",
+      },
     };
 
     let activePage = "ims";
@@ -1540,8 +1738,22 @@
       navCountNi: document.getElementById("navCountNi"),
       navCountTracker: document.getElementById("navCountTracker"),
       navCountPatents: document.getElementById("navCountPatents"),
+      navCountSecApps: document.getElementById("navCountSecApps"),
       imsView: document.getElementById("imsView"),
       patentsView: document.getElementById("patentsView"),
+      secAppsView: document.getElementById("secAppsView"),
+      secSearch: document.getElementById("secSearch"),
+      secTypeFilter: document.getElementById("secTypeFilter"),
+      secFirstOp: document.getElementById("secFirstOp"),
+      secFirstVal: document.getElementById("secFirstVal"),
+      secLatestOp: document.getElementById("secLatestOp"),
+      secLatestVal: document.getElementById("secLatestVal"),
+      secStatCount: document.getElementById("secStatCount"),
+      secAppsTableBody: document.getElementById("secAppsTableBody"),
+      secLoadMoreBar: document.getElementById("secLoadMoreBar"),
+      secLoadMoreText: document.getElementById("secLoadMoreText"),
+      secLoadMoreBtn: document.getElementById("secLoadMoreBtn"),
+      secShowAllBtn: document.getElementById("secShowAllBtn"),
       patSearch: document.getElementById("patSearch"),
       patStatusFilter: document.getElementById("patStatusFilter"),
       patEarlyOp: document.getElementById("patEarlyOp"),
@@ -1619,6 +1831,7 @@
     async function reloadDataJs() {
       await reloadScript("data.js");
       try { await reloadScript("patents.js"); } catch {}
+      try { await reloadScript("sec_apps.js"); } catch {}
     }
 
     const isLocalHost = ["127.0.0.1", "localhost"].includes(window.location.hostname);
@@ -1646,6 +1859,7 @@
         await reloadDataJs();
         hydrateDataset(window.IMS_DATASET);
         hydratePatents(window.PATENTS_DATASET);
+        hydrateSecApps(window.SEC_APPS_DATASET);
         render();
         const r = st.result || {};
         showSyncBanner(
@@ -1692,6 +1906,11 @@
       if (activePage === "patents") {
         els.subtitleText.textContent =
           `${meta.desc} (${PATENT_ROWS.length.toLocaleString("en-IN")} Records)`;
+        return;
+      }
+      if (activePage === "sec_apps") {
+        els.subtitleText.textContent =
+          `${meta.desc} (${SEC_APP_ROWS.length.toLocaleString("en-IN")} Molecules)`;
         return;
       }
       const universe = PAGE_UNIVERSES[activePage];
@@ -1862,10 +2081,16 @@
     function render() {
       updatePageHeader();
       const isPatents = activePage === "patents";
-      els.imsView.classList.toggle("hidden", isPatents);
+      const isSecApps = activePage === "sec_apps";
+      els.imsView.classList.toggle("hidden", isPatents || isSecApps);
       els.patentsView.classList.toggle("hidden", !isPatents);
+      els.secAppsView.classList.toggle("hidden", !isSecApps);
       if (isPatents) {
         renderPatents();
+        return;
+      }
+      if (isSecApps) {
+        renderSecApps();
         return;
       }
       const universe = PAGE_UNIVERSES[activePage] || [];
@@ -2381,6 +2606,19 @@
         renderPatents();
         return;
       }
+      if (activePage === "sec_apps") {
+        els.secSearch.value = "";
+        els.secTypeFilter.value = "ALL";
+        els.secFirstOp.value = ">=";
+        els.secFirstVal.value = "";
+        els.secLatestOp.value = ">=";
+        els.secLatestVal.value = "";
+        expandedSecMols.clear();
+        secVisibleLimit = 200;
+        secSortState = { key: "latestSubmitted", dir: "desc" };
+        renderSecApps();
+        return;
+      }
       els.matOp.value = ">";
       els.matVal.value = "100";
       els.monthOp.value = ">=";
@@ -2424,6 +2662,33 @@
         const a = document.createElement("a");
         a.href = url;
         a.download = `patents_landscape_${LATEST_PERIOD_ISO || "latest"}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        return;
+      }
+      if (activePage === "sec_apps") {
+        const rows = getFilteredSecApps();
+        const headers = ["Rank", "Remark", "Molecule", "Types", "Total Apps", "Applicants", "First Submitted", "Latest Submitted"];
+        const csvRows = [headers.join(",")];
+        rows.forEach((s, i) => {
+          const remark = (secRemarksMap[s.normKey] || "").replace(/"/g, '""');
+          const typesStr = (s.types || []).map(([t, c]) => c > 1 ? `${t} x${c}` : t).join("; ");
+          csvRows.push([
+            i + 1,
+            `"${remark}"`,
+            `"${s.molecule.replace(/"/g, '""')}"`,
+            `"${typesStr.replace(/"/g, '""')}"`,
+            s.appCount,
+            `"${(s.applicants || []).join("; ").replace(/"/g, '""')}"`,
+            formatIsoDate(s.firstSubmitted),
+            formatIsoDate(s.latestSubmitted),
+          ].join(","));
+        });
+        const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `sec_applications_${LATEST_PERIOD_ISO || "latest"}.csv`;
         a.click();
         URL.revokeObjectURL(url);
         return;
@@ -2637,6 +2902,234 @@
     });
 
     hydratePatents(window.PATENTS_DATASET);
+
+    // ================= SEC APPLICATIONS PAGE LOGIC =================
+    const SEC_REMARKS_KEY = "sec_apps_remarks_v1";
+    let SEC_APP_ROWS = [];
+    let secRemarksMap = (() => {
+      try { return JSON.parse(localStorage.getItem(SEC_REMARKS_KEY) || "{}"); } catch { return {}; }
+    })();
+    let secSortState = { key: "latestSubmitted", dir: "desc" };
+    const expandedSecMols = new Set();
+    let secVisibleLimit = 200;
+
+    function hydrateSecApps(ds) {
+      SEC_APP_ROWS = (ds && Array.isArray(ds.rows)) ? ds.rows : [];
+      els.navCountSecApps.textContent = SEC_APP_ROWS.length.toLocaleString("en-IN");
+    }
+
+    function secTypeClass(t) {
+      const u = (t || "").toUpperCase();
+      if (u.startsWith("ND")) return "nd";
+      if (u.startsWith("SND")) return "snd";
+      return "";
+    }
+
+    function getFilteredSecApps() {
+      const q = els.secSearch.value.trim().toLowerCase();
+      const typeF = els.secTypeFilter.value;
+      const firstT = els.secFirstVal.value;
+      const latestT = els.secLatestVal.value;
+
+      const filtered = SEC_APP_ROWS.filter((s) => {
+        if (typeF !== "ALL" && !(s.types || []).some(([t]) => t === typeF)) return false;
+        if (firstT) {
+          const ym = (s.firstSubmitted || "").slice(0, 7);
+          if (!ym) return false;
+          if (els.secFirstOp.value === ">=" && ym < firstT) return false;
+          if (els.secFirstOp.value === "<=" && ym > firstT) return false;
+        }
+        if (latestT) {
+          const ym = (s.latestSubmitted || "").slice(0, 7);
+          if (!ym) return false;
+          if (els.secLatestOp.value === ">=" && ym < latestT) return false;
+          if (els.secLatestOp.value === "<=" && ym > latestT) return false;
+        }
+        if (q) {
+          const hay = `${s.molecule} ${s.normKey} ${(s.applicants || []).join(" ")} ${(s.types || []).map((x) => x[0]).join(" ")} ${secRemarksMap[s.normKey] || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        const k = secSortState.key;
+        const dir = secSortState.dir === "asc" ? 1 : -1;
+        if (k === "remark") {
+          return (secRemarksMap[a.normKey] || "").localeCompare(secRemarksMap[b.normKey] || "") * dir;
+        }
+        if (k === "types") {
+          return (a.appCount - b.appCount) * dir;
+        }
+        if (k === "applicants") {
+          return ((a.applicants || []).length - (b.applicants || []).length) * dir;
+        }
+        const va = a[k] || "";
+        const vb = b[k] || "";
+        if (!va && vb) return 1;
+        if (va && !vb) return -1;
+        return va.localeCompare(vb) * dir;
+      });
+
+      return filtered;
+    }
+
+    function renderSecAccordion(s) {
+      const apps = s.apps || [];
+      const subRows = apps
+        .map(
+          (a) => `
+          <tr>
+            <td><strong>${escapeHtml(a.applicant)}</strong></td>
+            <td><span class="sec-type-pill ${secTypeClass(a.type)}">${escapeHtml(a.type)}</span></td>
+            <td class="pat-date">${formatIsoDate(a.submitted)}</td>
+            <td class="pat-date">${formatIsoDate(a.approved)}</td>
+            <td style="font-size:0.78rem;color:#4b5563;">${escapeHtml(a.source)}</td>
+          </tr>`
+        )
+        .join("");
+
+      return `
+        <tr class="accordion-row">
+          <td colspan="7">
+            <div class="accordion-wrap">
+              <div class="accordion-title">Individual Applications — ${escapeHtml(s.molecule)} (${apps.length} ${apps.length === 1 ? "Application" : "Applications"})</div>
+              <table class="sub-table">
+                <thead>
+                  <tr>
+                    <th>Applicant</th>
+                    <th>Type</th>
+                    <th>Submitted On</th>
+                    <th>Approved On</th>
+                    <th>Source File</th>
+                  </tr>
+                </thead>
+                <tbody>${subRows}</tbody>
+              </table>
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+
+    function renderSecApps() {
+      const rows = getFilteredSecApps();
+      els.secStatCount.textContent = `${rows.length.toLocaleString("en-IN")} of ${SEC_APP_ROWS.length.toLocaleString("en-IN")}`;
+      els.filterSummary.textContent = `SEC Applications filter: Type = ${els.secTypeFilter.value}`;
+
+      document.querySelectorAll("thead th[data-sec-key]").forEach((th) => {
+        const icon = th.querySelector(".sort-icon");
+        if (!icon) return;
+        icon.textContent = th.dataset.secKey === secSortState.key ? (secSortState.dir === "asc" ? "▲" : "▼") : "⇅";
+      });
+
+      if (!rows.length) {
+        els.secAppsTableBody.innerHTML =
+          `<tr><td colspan="7" class="empty-state">No SEC applications match the current filters.</td></tr>`;
+        els.secLoadMoreBar.classList.remove("visible");
+        return;
+      }
+
+      const slice = rows.slice(0, secVisibleLimit);
+      els.secAppsTableBody.innerHTML = slice
+        .map((s, idx) => {
+          const isExp = expandedSecMols.has(s.normKey);
+          const remarkVal = secRemarksMap[s.normKey] || "";
+          const typeHtml = (s.types || [])
+            .map(([t, c]) => `<span class="sec-type-pill ${secTypeClass(t)}">${escapeHtml(t)}${c > 1 ? ` &times;${c}` : ""}</span>`)
+            .join("");
+
+          const apps = s.applicants || [];
+          const shownApps = apps.slice(0, 2).map((a) => escapeHtml(a)).join(", ");
+          const extraApps = apps.length > 2 ? `<span class="sec-more-tag">+${apps.length - 2} more</span>` : "";
+
+          const firstPill = s.firstSubmitted
+            ? `<span class="date-pill"><span class="date-pill-icon">&#128197;</span>${formatIsoDate(s.firstSubmitted)}</span>`
+            : "—";
+          const latestPill = s.latestSubmitted
+            ? `<span class="date-pill"><span class="date-pill-icon">&#128197;</span>${formatIsoDate(s.latestSubmitted)}</span>`
+            : "—";
+
+          const showNorm = s.normKey && s.normKey !== s.molecule.toLowerCase();
+
+          const mainRow = `
+            <tr class="sec-row${isExp ? " expanded" : ""}" data-nkey="${escapeHtml(s.normKey)}">
+              <td class="num rank-cell"><span class="chevron">▸</span>${idx + 1}</td>
+              <td class="pat-remark-cell">
+                <input
+                  type="text"
+                  class="remark-input sec-remark-input"
+                  data-nkey="${escapeHtml(s.normKey)}"
+                  value="${escapeHtml(remarkVal)}"
+                  placeholder="Add remark..."
+                  aria-label="Remark for ${escapeHtml(s.molecule)}"
+                />
+              </td>
+              <td class="mol-name">
+                <div>${escapeHtml(s.molecule)}</div>
+                ${showNorm ? `<div class="sec-mol-sub">${escapeHtml(s.normKey)}</div>` : ""}
+              </td>
+              <td><div class="sec-type-pills">${typeHtml}</div></td>
+              <td class="sec-applicants">${shownApps || "—"}${extraApps}</td>
+              <td>${firstPill}</td>
+              <td>${latestPill}</td>
+            </tr>
+          `;
+          return isExp ? mainRow + renderSecAccordion(s) : mainRow;
+        })
+        .join("");
+
+      if (rows.length > secVisibleLimit) {
+        els.secLoadMoreText.textContent = `Showing ${slice.length.toLocaleString("en-IN")} of ${rows.length.toLocaleString("en-IN")} molecules`;
+        els.secLoadMoreBar.classList.add("visible");
+      } else {
+        els.secLoadMoreBar.classList.remove("visible");
+      }
+    }
+
+    els.secAppsTableBody.addEventListener("click", (e) => {
+      if (e.target.closest(".sec-remark-input") || e.target.closest(".accordion-row")) return;
+      const row = e.target.closest("tr.sec-row");
+      if (!row) return;
+      const nkey = row.dataset.nkey;
+      if (expandedSecMols.has(nkey)) expandedSecMols.delete(nkey);
+      else expandedSecMols.add(nkey);
+      renderSecApps();
+    });
+
+    els.secAppsTableBody.addEventListener("input", (e) => {
+      if (!e.target.classList.contains("sec-remark-input")) return;
+      const nkey = e.target.dataset.nkey;
+      const val = e.target.value;
+      if (val.trim()) secRemarksMap[nkey] = val;
+      else delete secRemarksMap[nkey];
+      try { localStorage.setItem(SEC_REMARKS_KEY, JSON.stringify(secRemarksMap)); } catch {}
+    });
+
+    [els.secSearch, els.secTypeFilter, els.secFirstOp, els.secFirstVal, els.secLatestOp, els.secLatestVal].forEach((el) =>
+      el.addEventListener("input", () => {
+        secVisibleLimit = 200;
+        renderSecApps();
+      })
+    );
+
+    els.secLoadMoreBtn.addEventListener("click", () => { secVisibleLimit += 200; renderSecApps(); });
+    els.secShowAllBtn.addEventListener("click", () => { secVisibleLimit = Number.MAX_SAFE_INTEGER; renderSecApps(); });
+
+    document.querySelectorAll("thead th[data-sec-key]").forEach((th) => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.secKey;
+        if (secSortState.key === key) {
+          secSortState.dir = secSortState.dir === "asc" ? "desc" : "asc";
+        } else {
+          secSortState.key = key;
+          secSortState.dir = (key === "molecule" || key === "remark") ? "asc" : "desc";
+        }
+        renderSecApps();
+      });
+    });
+
+    hydrateSecApps(window.SEC_APPS_DATASET);
 
     render();
   </script>
