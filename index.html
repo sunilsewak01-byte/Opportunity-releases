@@ -28,7 +28,7 @@
     }
 
     .container {
-      max-width: 1360px;
+      max-width: 1400px;
       margin: 0 auto;
       padding: 24px 20px 40px;
     }
@@ -134,6 +134,7 @@
     .filter-group select.full {
       flex: 1;
       width: 100%;
+      min-width: 0;
       padding: 8px 10px;
       border: 1px solid var(--border);
       border-radius: 6px;
@@ -291,6 +292,13 @@
       min-width: 220px;
     }
 
+    .dol-cell {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      color: #374151;
+      font-weight: 500;
+    }
+
     .growth-pos {
       color: #15803d;
       font-weight: 600;
@@ -420,6 +428,20 @@
             <input type="number" id="compVal" value="6" min="0" step="1" />
           </div>
         </div>
+
+        <div class="filter-group">
+          <label for="dolVal">Latest DOL (Launch)</label>
+          <div class="input-combo">
+            <select id="dolOp" aria-label="Latest DOL comparison operator">
+              <option value=">=" selected>&ge;</option>
+              <option value=">">&gt;</option>
+              <option value="<=">&le;</option>
+              <option value="<">&lt;</option>
+              <option value="=">=</option>
+            </select>
+            <input type="month" id="dolVal" value="" aria-label="Latest DOL month and year" />
+          </div>
+        </div>
       </div>
 
       <div class="secondary-bar">
@@ -463,6 +485,7 @@
               <th class="num" data-key="monthValCr">Latest Month (Cr) <span class="sort-icon"></span></th>
               <th class="num" data-key="growth">MAT Growth (%) <span class="sort-icon"></span></th>
               <th class="num" data-key="companyCount"># Companies <span class="sort-icon"></span></th>
+              <th data-key="latestDol">Latest DOL <span class="sort-icon"></span></th>
               <th data-key="companies">Companies Promoting</th>
             </tr>
           </thead>
@@ -564,7 +587,8 @@
       "WILBURT REMEDIES",
       "WONSET HEALTHCARE",
       "ZYDUS CADILA*"
-    ]
+    ],
+    "latestDol": "2026-10"
   },
   {
     "periodDate": "2026-11-01",
@@ -621,7 +645,8 @@
       "WENS DRUGS",
       "WILBURT REMEDIES",
       "ZYDUS CADILA*"
-    ]
+    ],
+    "latestDol": "2026-10"
   },
   {
     "periodDate": "2026-11-01",
@@ -634,7 +659,8 @@
       "ACCOSTS REMEDIES",
       "JUPITER BIOLABS",
       "LA RENON HEALTHCA."
-    ]
+    ],
+    "latestDol": "2026-01"
   },
   {
     "periodDate": "2026-11-01",
@@ -659,7 +685,8 @@
       "SAMARTH PHARMA",
       "SUN*",
       "ZYDUS CADILA*"
-    ]
+    ],
+    "latestDol": "2026-09"
   },
   {
     "periodDate": "2026-11-01",
@@ -692,7 +719,8 @@
       "SYSTOPIC",
       "TROIKAA PHARMA",
       "ZYDUS CADILA*"
-    ]
+    ],
+    "latestDol": "2026-10"
   },
   {
     "periodDate": "2026-11-01",
@@ -729,7 +757,8 @@
       "TALENT",
       "TORRENT PHARMA*",
       "ZYDUS CADILA*"
-    ]
+    ],
+    "latestDol": "2026-05"
   },
   {
     "periodDate": "2026-11-01",
@@ -741,7 +770,8 @@
     "companies": [
       "ASTRAZENECA",
       "SUN*"
-    ]
+    ],
+    "latestDol": "2026-09"
   },
   {
     "periodDate": "2026-11-01",
@@ -778,7 +808,8 @@
       "SYNTHO PHARMA",
       "THEMIS MEDICARE",
       "WOCKHARDT LTD*"
-    ]
+    ],
+    "latestDol": "2026-05"
   },
   {
     "periodDate": "2026-11-01",
@@ -809,7 +840,8 @@
       "THEMIS MEDICARE",
       "TRITON HEALTHCARE",
       "WEST COAST PHARMA"
-    ]
+    ],
+    "latestDol": "2026-01"
   },
   {
     "periodDate": "2026-11-01",
@@ -827,7 +859,8 @@
       "SUN*",
       "UNITED BIOTECH",
       "WIN MEDICARE"
-    ]
+    ],
+    "latestDol": "2026-01"
   },
   {
     "periodDate": "2026-11-01",
@@ -844,7 +877,8 @@
       "MANKIND",
       "TORRENT PHARMA*",
       "U S V"
-    ]
+    ],
+    "latestDol": "2026-09"
   },
   {
     "periodDate": "2026-11-01",
@@ -860,7 +894,8 @@
       "MSN LABS",
       "NATCO PHARMA",
       "ZYDUS CADILA*"
-    ]
+    ],
+    "latestDol": "2026-06"
   },
   {
     "periodDate": "2026-11-01",
@@ -873,7 +908,8 @@
       "AAREEN HEALTHCARE",
       "CIPLA*",
       "LINUX LAB"
-    ]
+    ],
+    "latestDol": "2026-04"
   },
   {
     "periodDate": "2026-11-01",
@@ -886,7 +922,8 @@
       "INTAS PHARMA*",
       "SUN*",
       "UNIZA HEALTHCARE"
-    ]
+    ],
+    "latestDol": "2026-02"
   },
   {
     "periodDate": "2026-11-01",
@@ -897,7 +934,8 @@
     "companyCount": 1,
     "companies": [
       "INTAS PHARMA*"
-    ]
+    ],
+    "latestDol": "2025-04"
   },
   {
     "periodDate": "2026-11-01",
@@ -914,7 +952,8 @@
       "LA RENON HEALTHCA.",
       "MEDLEY PHARMA",
       "TORRENT PHARMA*"
-    ]
+    ],
+    "latestDol": "2026-05"
   },
   {
     "periodDate": "2026-11-01",
@@ -929,7 +968,8 @@
       "INTAS PHARMA*",
       "MICRO LABS*",
       "TORRENT PHARMA*"
-    ]
+    ],
+    "latestDol": "2026-10"
   },
   {
     "periodDate": "2026-11-01",
@@ -944,7 +984,8 @@
       "MANKIND",
       "SUN*",
       "SYNOKEM"
-    ]
+    ],
+    "latestDol": "2026-06"
   },
   {
     "periodDate": "2026-11-01",
@@ -957,7 +998,8 @@
       "BDR PHARMA",
       "DR.REDDYS LABS*",
       "LLOYD HEALTHCARE"
-    ]
+    ],
+    "latestDol": "2026-06"
   },
   {
     "periodDate": "2026-11-01",
@@ -979,7 +1021,8 @@
       "TORRENT PHARMA*",
       "WALRON HEALTHCARE",
       "ZYDUS CADILA*"
-    ]
+    ],
+    "latestDol": "2026-09"
   },
   {
     "periodDate": "2026-11-01",
@@ -992,7 +1035,8 @@
       "CIPLA*",
       "MSN LABS",
       "WONSET HEALTHCARE"
-    ]
+    ],
+    "latestDol": "2024-01"
   },
   {
     "periodDate": "2026-11-01",
@@ -1003,7 +1047,8 @@
     "companyCount": 1,
     "companies": [
       "LA RENON HEALTHCA."
-    ]
+    ],
+    "latestDol": "2025-06"
   },
   {
     "periodDate": "2026-11-01",
@@ -1016,7 +1061,8 @@
       "MANKIND",
       "SUN*",
       "VASU ORGANICS"
-    ]
+    ],
+    "latestDol": "2026-06"
   },
   {
     "periodDate": "2026-11-01",
@@ -1031,7 +1077,8 @@
       "MSN LABS",
       "NATCO PHARMA",
       "ZYDUS CADILA*"
-    ]
+    ],
+    "latestDol": "2025-06"
   },
   {
     "periodDate": "2026-11-01",
@@ -1042,7 +1089,8 @@
     "companyCount": 1,
     "companies": [
       "MSN LABS"
-    ]
+    ],
+    "latestDol": "2023-03"
   },
   {
     "periodDate": "2026-11-01",
@@ -1053,7 +1101,8 @@
     "companyCount": 1,
     "companies": [
       "LA RENON HEALTHCA."
-    ]
+    ],
+    "latestDol": "2025-01"
   },
   {
     "periodDate": "2026-11-01",
@@ -1064,7 +1113,8 @@
     "companyCount": 1,
     "companies": [
       "SUN*"
-    ]
+    ],
+    "latestDol": "2025-12"
   },
   {
     "periodDate": "2026-11-01",
@@ -1075,7 +1125,8 @@
     "companyCount": 1,
     "companies": [
       "MEYER ORGANICS"
-    ]
+    ],
+    "latestDol": "2026-03"
   },
   {
     "periodDate": "2026-11-01",
@@ -1088,7 +1139,8 @@
       "MACLEODS PHARMA",
       "SUNDYOTA NUMANDIS",
       "UNIVERSAL NUTRISC."
-    ]
+    ],
+    "latestDol": "2026-06"
   },
   {
     "periodDate": "2026-11-01",
@@ -1100,7 +1152,8 @@
     "companies": [
       "LA RENON HEALTHCA.",
       "MEGHMANI LIFESCI."
-    ]
+    ],
+    "latestDol": "2025-03"
   },
   {
     "periodDate": "2026-11-01",
@@ -1111,7 +1164,8 @@
     "companyCount": 1,
     "companies": [
       "TORRENT PHARMA*"
-    ]
+    ],
+    "latestDol": "2025-09"
   },
   {
     "periodDate": "2026-11-01",
@@ -1124,7 +1178,8 @@
       "ABBOTT*",
       "COLGATE-PALMOLIVE",
       "DR.REDDYS LABS*"
-    ]
+    ],
+    "latestDol": "2025-11"
   },
   {
     "periodDate": "2026-11-01",
@@ -1135,7 +1190,8 @@
     "companyCount": 1,
     "companies": [
       "MACLEODS PHARMA"
-    ]
+    ],
+    "latestDol": "2025-08"
   },
   {
     "periodDate": "2026-11-01",
@@ -1152,7 +1208,8 @@
       "MANKIND",
       "SANATRA HEALTHCARE",
       "TORRENT PHARMA*"
-    ]
+    ],
+    "latestDol": "2026-11"
   },
   {
     "periodDate": "2026-11-01",
@@ -1163,7 +1220,8 @@
     "companyCount": 1,
     "companies": [
       "ERIS LIFESCIENCES*"
-    ]
+    ],
+    "latestDol": "2026-02"
   },
   {
     "periodDate": "2026-11-01",
@@ -1174,7 +1232,8 @@
     "companyCount": 1,
     "companies": [
       "LA RENON HEALTHCA."
-    ]
+    ],
+    "latestDol": "2024-07"
   },
   {
     "periodDate": "2026-11-01",
@@ -1185,7 +1244,8 @@
     "companyCount": 1,
     "companies": [
       "SUN*"
-    ]
+    ],
+    "latestDol": "2026-09"
   },
   {
     "periodDate": "2026-11-01",
@@ -1198,7 +1258,8 @@
       "DR.REDDYS LABS*",
       "ERIS LIFESCIENCES*",
       "TORRENT PHARMA*"
-    ]
+    ],
+    "latestDol": "2026-10"
   },
   {
     "periodDate": "2026-11-01",
@@ -1211,7 +1272,8 @@
       "ARISTO PHARMA*",
       "CIPLA*",
       "SUN*"
-    ]
+    ],
+    "latestDol": "2026-10"
   },
   {
     "periodDate": "2026-11-01",
@@ -1222,7 +1284,8 @@
     "companyCount": 1,
     "companies": [
       "ALKEM*"
-    ]
+    ],
+    "latestDol": "2025-12"
   },
   {
     "periodDate": "2026-11-01",
@@ -1234,7 +1297,8 @@
     "companies": [
       "JOLLY PHARMA",
       "SAMARTH PHARMA"
-    ]
+    ],
+    "latestDol": "2025-07"
   },
   {
     "periodDate": "2026-11-01",
@@ -1245,7 +1309,8 @@
     "companyCount": 1,
     "companies": [
       "MACLEODS PHARMA"
-    ]
+    ],
+    "latestDol": "2025-10"
   },
   {
     "periodDate": "2026-11-01",
@@ -1256,7 +1321,8 @@
     "companyCount": 1,
     "companies": [
       "ERIS LIFESCIENCES*"
-    ]
+    ],
+    "latestDol": "2025-10"
   },
   {
     "periodDate": "2026-11-01",
@@ -1267,7 +1333,8 @@
     "companyCount": 1,
     "companies": [
       "CIPLA*"
-    ]
+    ],
+    "latestDol": "2026-05"
   },
   {
     "periodDate": "2026-11-01",
@@ -1278,7 +1345,8 @@
     "companyCount": 1,
     "companies": [
       "DR.REDDYS LABS*"
-    ]
+    ],
+    "latestDol": "2025-04"
   },
   {
     "periodDate": "2026-11-01",
@@ -1291,7 +1359,8 @@
       "ARISTO PHARMA*",
       "SUN*",
       "TORRENT PHARMA*"
-    ]
+    ],
+    "latestDol": "2026-11"
   },
   {
     "periodDate": "2026-11-01",
@@ -1302,7 +1371,8 @@
     "companyCount": 1,
     "companies": [
       "ERIS LIFESCIENCES*"
-    ]
+    ],
+    "latestDol": "2026-10"
   },
   {
     "periodDate": "2026-11-01",
@@ -1313,7 +1383,8 @@
     "companyCount": 1,
     "companies": [
       "SUN*"
-    ]
+    ],
+    "latestDol": "2026-09"
   },
   {
     "periodDate": "2026-11-01",
@@ -1324,7 +1395,8 @@
     "companyCount": 1,
     "companies": [
       "SUN*"
-    ]
+    ],
+    "latestDol": "2026-11"
   },
   {
     "periodDate": "2026-11-01",
@@ -1335,7 +1407,8 @@
     "companyCount": 1,
     "companies": [
       "TABLETS INDIA"
-    ]
+    ],
+    "latestDol": "2026-05"
   },
   {
     "periodDate": "2026-11-01",
@@ -1346,7 +1419,8 @@
     "companyCount": 1,
     "companies": [
       "JAGSON PAL"
-    ]
+    ],
+    "latestDol": "2025-12"
   },
   {
     "periodDate": "2026-11-01",
@@ -1357,7 +1431,8 @@
     "companyCount": 1,
     "companies": [
       "DR.REDDYS LABS*"
-    ]
+    ],
+    "latestDol": "2026-10"
   }
 ];
 
@@ -1368,15 +1443,15 @@
     );
     const DRUG_DATA = RAW_DATA.filter((d) => d.periodDate === LATEST_PERIOD_ISO);
 
-    function formatPeriodLabel(iso) {
-      if (!iso) return "Latest";
-      const [y, m] = iso.split("-").map(Number);
+    function formatMonthYear(ym) {
+      if (!ym) return "—";
+      const [y, m] = ym.split("-").map(Number);
       const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       const mName = months[(m || 1) - 1] || "";
       return `${mName}'${String(y).slice(-2)}`;
     }
 
-    const LATEST_LABEL = formatPeriodLabel(LATEST_PERIOD_ISO);
+    const LATEST_LABEL = formatMonthYear(LATEST_PERIOD_ISO);
 
     let sortState = { key: "matValCr", dir: "desc" };
 
@@ -1390,6 +1465,8 @@
       growthVal: document.getElementById("growthVal"),
       compOp: document.getElementById("compOp"),
       compVal: document.getElementById("compVal"),
+      dolOp: document.getElementById("dolOp"),
+      dolVal: document.getElementById("dolVal"),
       searchInput: document.getElementById("searchInput"),
       includeNaGrowth: document.getElementById("includeNaGrowth"),
       resetBtn: document.getElementById("resetBtn"),
@@ -1417,6 +1494,19 @@
       }
     }
 
+    function compareStr(value, op, threshold) {
+      if (!threshold) return true;
+      if (!value) return false;
+      switch (op) {
+        case ">":  return value > threshold;
+        case ">=": return value >= threshold;
+        case "<":  return value < threshold;
+        case "<=": return value <= threshold;
+        case "=":  return value === threshold;
+        default:   return true;
+      }
+    }
+
     function fmtNum(val, decimals = 2) {
       return Number(val).toLocaleString("en-IN", {
         minimumFractionDigits: decimals,
@@ -1429,6 +1519,7 @@
       const monthT = parseFloat(els.monthVal.value);
       const growthT = parseFloat(els.growthVal.value);
       const compT = parseFloat(els.compVal.value);
+      const dolT = els.dolVal.value;
       const query = els.searchInput.value.trim().toLowerCase();
       const includeNa = els.includeNaGrowth.checked;
 
@@ -1436,6 +1527,7 @@
         if (!compare(d.matValCr, els.matOp.value, matT)) return false;
         if (!compare(d.monthValCr, els.monthOp.value, monthT)) return false;
         if (!compare(d.companyCount, els.compOp.value, compT)) return false;
+        if (!compareStr(d.latestDol, els.dolOp.value, dolT)) return false;
 
         if (d.growth === null) {
           if (!includeNa) return false;
@@ -1454,8 +1546,10 @@
       filtered.sort((a, b) => {
         const k = sortState.key;
         const dir = sortState.dir === "asc" ? 1 : -1;
-        if (k === "molecule") {
-          return a.molecule.localeCompare(b.molecule) * dir;
+        if (k === "molecule" || k === "latestDol") {
+          const sa = a[k] || "";
+          const sb = b[k] || "";
+          return sa.localeCompare(sb) * dir;
         }
         const va = a[k] === null ? -Infinity : a[k];
         const vb = b[k] === null ? -Infinity : b[k];
@@ -1485,11 +1579,13 @@
       els.statMonth.textContent = `${fmtNum(totalMonthCr)} Cr`;
       els.statAvgComp.textContent = fmtNum(avgComp, 1);
 
+      const dolDesc = els.dolVal.value ? `${els.dolOp.value} ${formatMonthYear(els.dolVal.value)}` : "Any";
       els.filterSummary.textContent =
         `Active filter: Latest MAT ${els.matOp.value} ${els.matVal.value || "any"} Cr | ` +
         `Latest Month ${els.monthOp.value} ${els.monthVal.value || "any"} Cr | ` +
         `Growth ${els.growthOp.value} ${els.growthVal.value || "any"}% | ` +
-        `Companies ${els.compOp.value} ${els.compVal.value || "any"}`;
+        `Companies ${els.compOp.value} ${els.compVal.value || "any"} | ` +
+        `Latest DOL: ${dolDesc}`;
 
       document.querySelectorAll("thead th[data-key]").forEach((th) => {
         const icon = th.querySelector(".sort-icon");
@@ -1503,7 +1599,7 @@
 
       if (!rows.length) {
         els.tableBody.innerHTML =
-          `<tr><td colspan="7" class="empty-state">No drugs match the current filter criteria. Try adjusting MAT, Month, Growth, or Companies above.</td></tr>`;
+          `<tr><td colspan="8" class="empty-state">No drugs match the current filter criteria. Try adjusting MAT, Month, Growth, Companies, or Latest DOL above.</td></tr>`;
         return;
       }
 
@@ -1526,6 +1622,7 @@
               <td class="num">${fmtNum(d.monthValCr)}</td>
               <td class="num">${growthHtml}</td>
               <td class="num"><span class="count-badge">${d.companyCount}</span></td>
+              <td class="dol-cell">${formatMonthYear(d.latestDol)}</td>
               <td><div class="company-pills">${pills}</div></td>
             </tr>
           `;
@@ -1538,6 +1635,7 @@
       els.monthOp, els.monthVal,
       els.growthOp, els.growthVal,
       els.compOp, els.compVal,
+      els.dolOp, els.dolVal,
       els.searchInput, els.includeNaGrowth
     ].forEach((el) => el.addEventListener("input", render));
 
@@ -1564,6 +1662,8 @@
       els.growthVal.value = "15";
       els.compOp.value = "<";
       els.compVal.value = "6";
+      els.dolOp.value = ">=";
+      els.dolVal.value = "";
       els.searchInput.value = "";
       els.includeNaGrowth.checked = false;
       sortState = { key: "matValCr", dir: "desc" };
@@ -1572,7 +1672,7 @@
 
     els.exportBtn.addEventListener("click", () => {
       const rows = getFilteredData();
-      const headers = ["Rank", "Molecule", "Latest MAT (Cr)", "Latest Month (Cr)", "MAT Growth (%)", "# Companies", "Companies"];
+      const headers = ["Rank", "Molecule", "Latest MAT (Cr)", "Latest Month (Cr)", "MAT Growth (%)", "# Companies", "Latest DOL", "Companies"];
       const csvRows = [headers.join(",")];
       rows.forEach((d, i) => {
         const line = [
@@ -1582,6 +1682,7 @@
           d.monthValCr,
           d.growth === null ? "N/A" : d.growth,
           d.companyCount,
+          formatMonthYear(d.latestDol),
           `"${d.companies.join("; ").replace(/"/g, '""')}"`,
         ];
         csvRows.push(line.join(","));
