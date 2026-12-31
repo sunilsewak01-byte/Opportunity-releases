@@ -849,8 +849,57 @@
     .pat-indication {
       font-size: 0.85rem;
       color: #374151;
-      min-width: 180px;
-      max-width: 320px;
+      width: 240px;
+      min-width: 200px;
+      max-width: 260px;
+      word-break: break-word;
+    }
+
+    .pat-mol-cell {
+      position: relative;
+      font-weight: 600;
+      color: #111827;
+      width: 240px;
+      min-width: 200px;
+      max-width: 260px;
+      word-break: break-word;
+      cursor: help;
+    }
+
+    .pat-mol-name {
+      border-bottom: 1px dashed #9ca3af;
+      display: inline;
+    }
+
+    .pat-tooltip {
+      display: none;
+      position: absolute;
+      left: 12px;
+      top: calc(100% - 4px);
+      z-index: 30;
+      width: 340px;
+      max-width: 75vw;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+      font-weight: 400;
+      white-space: normal;
+      pointer-events: none;
+    }
+
+    .pat-mol-cell:hover .pat-tooltip {
+      display: block;
+    }
+
+    .pat-tooltip-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-bottom: 5px;
     }
 
     .pat-date {
@@ -1189,9 +1238,8 @@
                 <tr>
                   <th class="num">#</th>
                   <th data-pat-key="remark">Remark <span class="sort-icon"></span></th>
-                  <th data-pat-key="molecule">Molecule <span class="sort-icon"></span></th>
-                  <th data-pat-key="indication">Indication <span class="sort-icon"></span></th>
-                  <th data-pat-key="statusCat">Indian Patent Status <span class="sort-icon"></span></th>
+                  <th data-pat-key="molecule" style="width:240px;">Molecule <span class="sort-icon"></span></th>
+                  <th data-pat-key="indication" style="width:240px;">Indication <span class="sort-icon"></span></th>
                   <th data-pat-key="earlyExpiry">Early Expiry Date <span class="sort-icon"></span></th>
                   <th data-pat-key="lateExpiry">Late Expiry Date <span class="sort-icon"></span></th>
                 </tr>
@@ -2340,7 +2388,7 @@
 
       if (!rows.length) {
         els.patentsTableBody.innerHTML =
-          `<tr><td colspan="7" class="empty-state">No patent records match the current filters.</td></tr>`;
+          `<tr><td colspan="6" class="empty-state">No patent records match the current filters.</td></tr>`;
         return;
       }
 
@@ -2363,15 +2411,16 @@
                   aria-label="Remark for ${escapeHtml(p.molecule)}"
                 />
               </td>
-              <td class="mol-name">
-                <div>${escapeHtml(p.molecule)}</div>
+              <td class="pat-mol-cell">
+                <div class="pat-mol-name">${escapeHtml(p.molecule)}</div>
                 <div><span class="pat-source-tag">${escapeHtml(p.source)}</span></div>
+                <div class="pat-tooltip">
+                  <div class="pat-tooltip-title">Indian Patent Status</div>
+                  <div><span class="pat-status-badge ${badgeCls}">${escapeHtml(p.statusCat)}</span></div>
+                  ${showDetail ? `<div class="pat-status-detail">${escapeHtml(p.status)}</div>` : ""}
+                </div>
               </td>
               <td class="pat-indication">${escapeHtml(p.indication || "—")}</td>
-              <td>
-                <span class="pat-status-badge ${badgeCls}">${escapeHtml(p.statusCat)}</span>
-                ${showDetail ? `<div class="pat-status-detail">${escapeHtml(p.status)}</div>` : ""}
-              </td>
               <td class="pat-date">${formatIsoDate(p.earlyExpiry)}</td>
               <td class="pat-date">${formatIsoDate(p.lateExpiry)}</td>
             </tr>
