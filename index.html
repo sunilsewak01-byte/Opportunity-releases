@@ -226,6 +226,65 @@
       background: var(--dark-green-hover);
     }
 
+    .btn-sync {
+      background: #ecfdf5;
+      border-color: #86efac;
+      color: var(--dark-green);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-sync:hover:not(:disabled) {
+      background: #dcfce7;
+      border-color: var(--accent-green);
+    }
+
+    .btn-sync:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .sync-banner {
+      display: none;
+      margin-bottom: 12px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+      color: #14532d;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sync-banner.visible {
+      display: flex;
+    }
+
+    .sync-banner.warn {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .sync-banner.err {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .sync-close {
+      background: transparent;
+      border: none;
+      font-size: 1rem;
+      cursor: pointer;
+      color: inherit;
+      padding: 0 4px;
+    }
+
     .controls-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -714,6 +773,7 @@
 
       <div class="sidebar-footer">
         All values &amp; company counts are sourced from <strong>IMS Total</strong>. Amber tags under a molecule indicate matches in <strong>3 Exclude</strong> files.
+        <div id="lastSyncedText" style="margin-top:6px; opacity:0.85;"></div>
       </div>
     </aside>
 
@@ -724,10 +784,16 @@
           <p class="subtitle" id="subtitleText">Source: IMS Total &bull; All Values in Crores (Cr)</p>
         </div>
         <div class="header-actions">
+          <button class="btn btn-sync" id="syncBtn" type="button" title="Re-scan 2 Measure and 3 Exclude Excel files">&#8635; Sync Data</button>
           <button class="btn" id="resetBtn" type="button">Reset Defaults</button>
           <button class="btn btn-primary" id="exportBtn" type="button">Export CSV</button>
         </div>
       </header>
+
+      <div class="sync-banner" id="syncBanner" role="status" aria-live="polite">
+        <span id="syncBannerText"></span>
+        <button class="sync-close" id="syncBannerClose" type="button" aria-label="Dismiss">&times;</button>
+      </div>
 
       <section class="controls-card" aria-label="Filter Controls">
         <div class="filters-grid">
@@ -850,45 +916,60 @@
 
   <script src="data.js"></script>
   <script>
-    const DATASET = window.IMS_DATASET || { periodDate: "", companies: [], excludeFiles: [], rows: [] };
-    const COMP_DICT = DATASET.companies || [];
-    const EXCL_DICT = DATASET.excludeFiles || [];
-    const LATEST_PERIOD_ISO = DATASET.periodDate || "";
+    let LATEST_PERIOD_ISO = "";
+    let LATEST_LABEL = "Latest";
+    let ALL_DRUGS = [];
+    let PAGE_UNIVERSES = { ims: [], ni: [], tracker: [] };
 
-    // Hydrate compact rows into objects once on load
-    const ALL_DRUGS = (DATASET.rows || []).map((r) => {
-      const details = (r[5] || []).map((c) => ({
-        company: COMP_DICT[c[0]] || "UNKNOWN",
-        skuCount: c[1],
-        matValCr: c[2],
-        monthValCr: c[3],
-        sharePct: c[4],
-        growth: c[5],
-        latestDol: c[6],
-      }));
-      const companies = details.map((c) => c.company);
-      const flags = r[6] || 0;
-      const excludeFiles = (r[7] || []).map((id) => EXCL_DICT[id]).filter(Boolean);
-      return {
-        molecule: r[0],
-        matValCr: r[1],
-        monthValCr: r[2],
-        growth: r[3],
-        latestDol: r[4],
-        companyCount: details.length,
-        companies,
-        companyDetails: details,
-        inNi: (flags & 1) !== 0,
-        inTracker: (flags & 2) !== 0,
-        excludeFiles,
+    function hydrateDataset(dataset) {
+      const ds = dataset || { periodDate: "", syncedAt: "", companies: [], excludeFiles: [], rows: [] };
+      const compDict = ds.companies || [];
+      const exclDict = ds.excludeFiles || [];
+      LATEST_PERIOD_ISO = ds.periodDate || "";
+      LATEST_LABEL = formatMonthYear(LATEST_PERIOD_ISO);
+
+      ALL_DRUGS = (ds.rows || []).map((r) => {
+        const details = (r[5] || []).map((c) => ({
+          company: compDict[c[0]] || "UNKNOWN",
+          skuCount: c[1],
+          matValCr: c[2],
+          monthValCr: c[3],
+          sharePct: c[4],
+          growth: c[5],
+          latestDol: c[6],
+        }));
+        const companies = details.map((c) => c.company);
+        const flags = r[6] || 0;
+        const excludeFiles = (r[7] || []).map((id) => exclDict[id]).filter(Boolean);
+        return {
+          molecule: r[0],
+          matValCr: r[1],
+          monthValCr: r[2],
+          growth: r[3],
+          latestDol: r[4],
+          companyCount: details.length,
+          companies,
+          companyDetails: details,
+          inNi: (flags & 1) !== 0,
+          inTracker: (flags & 2) !== 0,
+          excludeFiles,
+        };
+      });
+
+      PAGE_UNIVERSES = {
+        ims: ALL_DRUGS,
+        ni: ALL_DRUGS.filter((d) => d.inNi),
+        tracker: ALL_DRUGS.filter((d) => d.inTracker),
       };
-    });
 
-    const PAGE_UNIVERSES = {
-      ims: ALL_DRUGS,
-      ni: ALL_DRUGS.filter((d) => d.inNi),
-      tracker: ALL_DRUGS.filter((d) => d.inTracker),
-    };
+      els.sidebarPeriod.textContent = `Latest Period: ${LATEST_LABEL}`;
+      els.navCountIms.textContent = PAGE_UNIVERSES.ims.length.toLocaleString("en-IN");
+      els.navCountNi.textContent = PAGE_UNIVERSES.ni.length.toLocaleString("en-IN");
+      els.navCountTracker.textContent = PAGE_UNIVERSES.tracker.length.toLocaleString("en-IN");
+      if (els.lastSyncedText) {
+        els.lastSyncedText.textContent = ds.syncedAt ? `Last synced: ${ds.syncedAt}` : "";
+      }
+    }
 
     const PAGE_META = {
       ims: {
@@ -940,17 +1021,20 @@
       return `${mName}'${String(y).slice(-2)}`;
     }
 
-    const LATEST_LABEL = formatMonthYear(LATEST_PERIOD_ISO);
-
     let sortState = { key: "matValCr", dir: "desc" };
 
     const els = {
       pageTitle: document.getElementById("pageTitle"),
       subtitleText: document.getElementById("subtitleText"),
       sidebarPeriod: document.getElementById("sidebarPeriod"),
+      lastSyncedText: document.getElementById("lastSyncedText"),
       navCountIms: document.getElementById("navCountIms"),
       navCountNi: document.getElementById("navCountNi"),
       navCountTracker: document.getElementById("navCountTracker"),
+      syncBtn: document.getElementById("syncBtn"),
+      syncBanner: document.getElementById("syncBanner"),
+      syncBannerText: document.getElementById("syncBannerText"),
+      syncBannerClose: document.getElementById("syncBannerClose"),
       matOp: document.getElementById("matOp"),
       matVal: document.getElementById("matVal"),
       monthOp: document.getElementById("monthOp"),
@@ -974,10 +1058,96 @@
       showAllBtn: document.getElementById("showAllBtn"),
     };
 
-    els.sidebarPeriod.textContent = `Latest Period: ${LATEST_LABEL}`;
-    els.navCountIms.textContent = PAGE_UNIVERSES.ims.length.toLocaleString("en-IN");
-    els.navCountNi.textContent = PAGE_UNIVERSES.ni.length.toLocaleString("en-IN");
-    els.navCountTracker.textContent = PAGE_UNIVERSES.tracker.length.toLocaleString("en-IN");
+    hydrateDataset(window.IMS_DATASET);
+
+    function showSyncBanner(msg, type = "") {
+      els.syncBanner.className = "sync-banner visible" + (type ? " " + type : "");
+      els.syncBannerText.textContent = msg;
+    }
+
+    els.syncBannerClose.addEventListener("click", () => {
+      els.syncBanner.classList.remove("visible");
+    });
+
+    function reloadDataJs() {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = `data.js?t=${Date.now()}`;
+        script.onload = () => {
+          script.remove();
+          resolve();
+        };
+        script.onerror = () => {
+          script.remove();
+          reject(new Error("Failed to reload data.js"));
+        };
+        document.body.appendChild(script);
+      });
+    }
+
+    let syncPollTimer = null;
+
+    async function pollSyncStatus() {
+      try {
+        const res = await fetch("/api/sync/status", { cache: "no-store" });
+        const st = await res.json();
+        if (st.running) {
+          showSyncBanner(`Syncing... ${st.stage} (${st.elapsedSec}s)`);
+          syncPollTimer = setTimeout(pollSyncStatus, 1200);
+          return;
+        }
+        els.syncBtn.disabled = false;
+        els.syncBtn.innerHTML = "&#8635; Sync Data";
+        if (st.error) {
+          showSyncBanner(`Sync failed: ${st.error}`, "err");
+          return;
+        }
+        await reloadDataJs();
+        hydrateDataset(window.IMS_DATASET);
+        render();
+        const r = st.result || {};
+        showSyncBanner(
+          `Sync complete in ${r.elapsedSec || 0}s — IMS Total: ${(r.imsCount || 0).toLocaleString("en-IN")}, NI: ${(r.niCount || 0).toLocaleString("en-IN")}, Tracker: ${r.trackerCount || 0}, Exclude files: ${r.excludeFileCount || 0}.`
+        );
+      } catch (err) {
+        els.syncBtn.disabled = false;
+        els.syncBtn.innerHTML = "&#8635; Sync Data";
+        showSyncBanner(`Sync status error: ${err.message}`, "err");
+      }
+    }
+
+    els.syncBtn.addEventListener("click", async () => {
+      if (window.location.protocol === "file:") {
+        showSyncBanner(
+          "To enable one-click Sync Data, double-click 'Launch Screener.bat' in the Opportunity-releases folder (opens http://127.0.0.1:8765).",
+          "warn"
+        );
+        return;
+      }
+      try {
+        const health = await fetch("/api/health", { cache: "no-store" });
+        if (!health.ok) throw new Error("not-local");
+      } catch {
+        showSyncBanner(
+          "Local sync server is not running. Double-click 'Launch Screener.bat' in Opportunity-releases to re-scan Excel files.",
+          "warn"
+        );
+        return;
+      }
+
+      els.syncBtn.disabled = true;
+      els.syncBtn.textContent = "Syncing...";
+      showSyncBanner("Starting sync of 2 Measure and 3 Exclude folders...");
+      try {
+        await fetch("/api/sync", { method: "POST" });
+        if (syncPollTimer) clearTimeout(syncPollTimer);
+        syncPollTimer = setTimeout(pollSyncStatus, 800);
+      } catch (err) {
+        els.syncBtn.disabled = false;
+        els.syncBtn.innerHTML = "&#8635; Sync Data";
+        showSyncBanner(`Could not start sync: ${err.message}`, "err");
+      }
+    });
 
     function updatePageHeader() {
       const meta = PAGE_META[activePage];
