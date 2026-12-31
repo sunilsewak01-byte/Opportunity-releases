@@ -255,13 +255,76 @@
       border: 1px solid #bbf7d0;
       background: #f0fdf4;
       color: #14532d;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      flex-direction: column;
+      gap: 7px;
     }
 
     .sync-banner.visible {
       display: flex;
+    }
+
+    .sync-banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .sync-banner-msg {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-spinner {
+      display: none;
+      width: 15px;
+      height: 15px;
+      border: 2px solid #bbf7d0;
+      border-top-color: var(--dark-green);
+      border-radius: 50%;
+      animation: sync-spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .sync-spinner.active {
+      display: inline-block;
+    }
+
+    @keyframes sync-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .sync-progress-wrap {
+      display: none;
+      width: 100%;
+      height: 7px;
+      background: #dcfce7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .sync-progress-wrap.active {
+      display: block;
+    }
+
+    .sync-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #15803d, #14532d);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .btn-spinner {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border: 2px solid #86efac;
+      border-top-color: var(--dark-green);
+      border-radius: 50%;
+      animation: sync-spin 0.8s linear infinite;
     }
 
     .sync-banner.warn {
@@ -1124,8 +1187,16 @@
       </header>
 
       <div class="sync-banner" id="syncBanner" role="status" aria-live="polite">
-        <span id="syncBannerText"></span>
-        <button class="sync-close" id="syncBannerClose" type="button" aria-label="Dismiss">&times;</button>
+        <div class="sync-banner-top">
+          <span class="sync-banner-msg">
+            <span class="sync-spinner" id="syncSpinner"></span>
+            <span id="syncBannerText"></span>
+          </span>
+          <button class="sync-close" id="syncBannerClose" type="button" aria-label="Dismiss">&times;</button>
+        </div>
+        <div class="sync-progress-wrap" id="syncProgressWrap">
+          <div class="sync-progress-fill" id="syncProgressFill"></div>
+        </div>
       </div>
 
       <div id="imsView">
@@ -1483,6 +1554,9 @@
       syncBanner: document.getElementById("syncBanner"),
       syncBannerText: document.getElementById("syncBannerText"),
       syncBannerClose: document.getElementById("syncBannerClose"),
+      syncSpinner: document.getElementById("syncSpinner"),
+      syncProgressWrap: document.getElementById("syncProgressWrap"),
+      syncProgressFill: document.getElementById("syncProgressFill"),
       matOp: document.getElementById("matOp"),
       matVal: document.getElementById("matVal"),
       monthOp: document.getElementById("monthOp"),
@@ -1508,9 +1582,18 @@
 
     hydrateDataset(window.IMS_DATASET);
 
-    function showSyncBanner(msg, type = "") {
+    function showSyncBanner(msg, type = "", pct = null) {
       els.syncBanner.className = "sync-banner visible" + (type ? " " + type : "");
       els.syncBannerText.textContent = msg;
+      const inProgress = pct !== null && pct < 100 && !type;
+      els.syncSpinner.classList.toggle("active", inProgress);
+      if (pct !== null) {
+        els.syncProgressWrap.classList.add("active");
+        els.syncProgressFill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      } else {
+        els.syncProgressWrap.classList.remove("active");
+        els.syncProgressFill.style.width = "0%";
+      }
     }
 
     els.syncBannerClose.addEventListener("click", () => {
@@ -1547,14 +1630,16 @@
         const res = await fetch(`${API_BASE}/api/sync/status`, { cache: "no-store" });
         const st = await res.json();
         if (st.running) {
-          showSyncBanner(`Syncing... ${st.stage} (${st.elapsedSec}s)`);
-          syncPollTimer = setTimeout(pollSyncStatus, 1200);
+          const pct = typeof st.percent === "number" ? st.percent : 5;
+          els.syncBtn.innerHTML = `<span class="btn-spinner"></span> Syncing ${pct}%`;
+          showSyncBanner(`Syncing ${pct}% — ${st.stage} (${st.elapsedSec}s)`, "", pct);
+          syncPollTimer = setTimeout(pollSyncStatus, 900);
           return;
         }
         els.syncBtn.disabled = false;
         els.syncBtn.innerHTML = "&#8635; Sync Data";
         if (st.error) {
-          showSyncBanner(`Sync failed: ${st.error}`, "err");
+          showSyncBanner(`Sync failed: ${st.error}`, "err", null);
           return;
         }
         await reloadDataJs();
@@ -1563,7 +1648,9 @@
         render();
         const r = st.result || {};
         showSyncBanner(
-          `Sync complete in ${r.elapsedSec || 0}s — IMS Total: ${(r.imsCount || 0).toLocaleString("en-IN")}, NI: ${(r.niCount || 0).toLocaleString("en-IN")}, Tracker: ${r.trackerCount || 0}, Exclude files: ${r.excludeFileCount || 0}.`
+          `Sync 100% complete in ${r.elapsedSec || 0}s — IMS Total: ${(r.imsCount || 0).toLocaleString("en-IN")}, NI: ${(r.niCount || 0).toLocaleString("en-IN")}, Tracker: ${r.trackerCount || 0}, Exclude files: ${r.excludeFileCount || 0}, Patents: ${r.patentCount || 0}.`,
+          "",
+          100
         );
       } catch (err) {
         els.syncBtn.disabled = false;
@@ -1585,16 +1672,16 @@
       }
 
       els.syncBtn.disabled = true;
-      els.syncBtn.textContent = "Syncing...";
-      showSyncBanner("Starting sync of 2 Measure and 3 Exclude folders...");
+      els.syncBtn.innerHTML = '<span class="btn-spinner"></span> Syncing 2%';
+      showSyncBanner("Syncing 2% — Starting sync of 2 Measure, 3 Exclude, and 1 Search\\Patent...", "", 2);
       try {
         await fetch(`${API_BASE}/api/sync`, { method: "POST" });
         if (syncPollTimer) clearTimeout(syncPollTimer);
-        syncPollTimer = setTimeout(pollSyncStatus, 800);
+        syncPollTimer = setTimeout(pollSyncStatus, 600);
       } catch (err) {
         els.syncBtn.disabled = false;
         els.syncBtn.innerHTML = "&#8635; Sync Data";
-        showSyncBanner(`Could not start sync: ${err.message}`, "err");
+        showSyncBanner(`Could not start sync: ${err.message}`, "err", null);
       }
     });
 

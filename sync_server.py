@@ -20,6 +20,7 @@ sync_lock = threading.Lock()
 sync_state = {
     "running": False,
     "stage": "Idle",
+    "percent": 0,
     "startedAt": None,
     "result": None,
     "error": None,
@@ -27,15 +28,18 @@ sync_state = {
 
 
 def _run_sync_worker():
-    def on_progress(msg):
+    def on_progress(msg, pct=None):
         with sync_lock:
             sync_state["stage"] = msg
+            if pct is not None:
+                sync_state["percent"] = max(0, min(100, int(pct)))
 
     try:
         summary = sync_data.run_sync(progress_cb=on_progress)
         with sync_lock:
             sync_state["running"] = False
             sync_state["stage"] = "Done"
+            sync_state["percent"] = 100
             sync_state["result"] = summary
             sync_state["error"] = None
     except Exception as exc:
@@ -154,6 +158,7 @@ class ScreenerHandler(SimpleHTTPRequestHandler):
                 payload = {
                     "running": sync_state["running"],
                     "stage": sync_state["stage"],
+                    "percent": sync_state["percent"],
                     "elapsedSec": elapsed,
                     "result": sync_state["result"],
                     "error": sync_state["error"],
@@ -174,6 +179,7 @@ class ScreenerHandler(SimpleHTTPRequestHandler):
                     return
                 sync_state["running"] = True
                 sync_state["stage"] = "Starting sync..."
+                sync_state["percent"] = 2
                 sync_state["startedAt"] = time.time()
                 sync_state["result"] = None
                 sync_state["error"] = None

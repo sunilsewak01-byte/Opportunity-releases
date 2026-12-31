@@ -125,22 +125,37 @@ def num_val(v):
     return float(v) if isinstance(v, (int, float)) else 0.0
 
 
+def _emit(progress_cb, msg, pct):
+    if not progress_cb:
+        return
+    try:
+        progress_cb(msg, pct)
+    except TypeError:
+        progress_cb(msg)
+
+
 def scan_ims_total(ims_path, progress_cb=None):
     if not os.path.exists(ims_path):
         raise FileNotFoundError(f"IMS Total file not found: {ims_path}")
 
-    if progress_cb:
-        progress_cb(f"Scanning {os.path.basename(ims_path)} (full IPM + brand/pack report cache)...")
+    _emit(progress_cb, f"Opening {os.path.basename(ims_path)}...", 4)
 
+    est_rows = 115000
     if HAS_CALAMINE:
         wb = CalamineWorkbook.from_path(ims_path)
-        rows_iter = iter(wb.get_sheet_by_name("DATA QRY").to_python())
+        all_rows = wb.get_sheet_by_name("DATA QRY").to_python()
+        est_rows = max(1, len(all_rows) - 1)
+        rows_iter = iter(all_rows)
         headers = next(rows_iter)
     else:
         wb = openpyxl.load_workbook(ims_path, read_only=True, data_only=True)
         ws = wb["DATA QRY"]
+        if ws.max_row and ws.max_row > 100:
+            est_rows = ws.max_row - 1
         rows_iter = ws.iter_rows(values_only=True)
         headers = list(next(rows_iter))
+
+    _emit(progress_cb, f"Scanning {os.path.basename(ims_path)} (0%)...", 6)
 
     col_idx = {str(h).strip().upper(): i for i, h in enumerate(headers) if h is not None}
     i_mol = col_idx["MOLECULES"]
@@ -208,7 +223,13 @@ def scan_ims_total(ims_path, progress_cb=None):
         }
     )
 
+    row_idx = 0
     for r in rows_iter:
+        row_idx += 1
+        if row_idx % 5000 == 0:
+            frac = min(1.0, row_idx / float(est_rows))
+            pct = int(6 + frac * 52)
+            _emit(progress_cb, f"Scanning IMS Total.xlsx ({row_idx:,} rows)...", pct)
         mol = r[i_mol]
         if not mol:
             continue
@@ -278,8 +299,7 @@ def scan_ims_total(ims_path, progress_cb=None):
     if not HAS_CALAMINE:
         wb.close()
 
-    if progress_cb:
-        progress_cb("Building SQLite Email Report cache...")
+    _emit(progress_cb, "Building SQLite Email Report cache...", 60)
 
     # Write SQLite report cache atomically
     tmp_db = REPORT_DB_PATH + ".tmp"
@@ -455,6 +475,7 @@ def scan_ims_total(ims_path, progress_cb=None):
     conn.commit()
     conn.close()
     os.replace(tmp_db, REPORT_DB_PATH)
+    _emit(progress_cb, "Email Report cache ready.", 72)
 
     data.sort(key=lambda x: (-x["matValCr"], x["molecule"]))
     return latest_period_iso, data
@@ -614,9 +635,10 @@ def match_exclude_files(ims_data, exclude_dir, progress_cb=None):
     file_records = {}
     file_token_to_rec_ids = {}
 
-    for path, disp in zip(files, file_display_names):
-        if progress_cb:
-            progress_cb(f"Scanning 3 Exclude: {os.path.basename(path)}...")
+    total_excl = max(1, len(files))
+    for idx, (path, disp) in enumerate(zip(files, file_display_names), 1):
+        pct = int(76 + (idx / float(total_excl)) * 12)
+        _emit(progress_cb, f"Scanning 3 Exclude ({idx}/{total_excl}): {os.path.basename(path)}...", pct)
         try:
             recs = extract_exclude_records_from_file(path)
         except Exception:
@@ -628,8 +650,7 @@ def match_exclude_files(ims_data, exclude_dir, progress_cb=None):
                 tok_map[tok].add(rid)
         file_token_to_rec_ids[disp] = tok_map
 
-    if progress_cb:
-        progress_cb(f"Matching {len(ims_data):,} molecules against {len(files)} Exclude files...")
+    _emit(progress_cb, f"Matching {len(ims_data):,} molecules against {len(files)} Exclude files...", 89)
 
     def clean_part(p):
         p = re.sub(r"\([^)]*\)", " ", p).strip()
@@ -691,19 +712,16 @@ def run_sync(progress_cb=None):
 
     latest_period_iso, ims_data = scan_ims_total(ims_path, progress_cb=progress_cb)
 
-    if progress_cb:
-        progress_cb("Scanning NI & Tracker molecule lists...")
+    _emit(progress_cb, "Scanning NI & Tracker molecule lists...", 74)
     ni_set = scan_ni_molecules(ni_path)
     tracker_set = scan_tracker_molecules(tracker_path)
 
     excl_files, mol_to_excl_ids = match_exclude_files(ims_data, EXCLUDE_DIR, progress_cb=progress_cb)
 
-    if progress_cb:
-        progress_cb("Scanning 1 Search\\Patent files...")
+    _emit(progress_cb, "Scanning 1 Search\\Patent files...", 92)
     patent_count = write_patents_js()
 
-    if progress_cb:
-        progress_cb("Writing compact data.js...")
+    _emit(progress_cb, "Writing compact data.js...", 96)
 
     comp_set = sorted({c["company"] for d in ims_data for c in d["companyDetails"]})
     comp_to_id = {c: i for i, c in enumerate(comp_set)}
@@ -778,8 +796,7 @@ def run_sync(progress_cb=None):
         "excludeMatchedMolecules": excl_count,
         "patentCount": patent_count,
     }
-    if progress_cb:
-        progress_cb("Sync complete.")
+    _emit(progress_cb, "Sync complete.", 100)
     return summary
 
 
