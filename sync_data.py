@@ -11,7 +11,9 @@ import openpyxl
 REPO_DIR = os.path.dirname(os.path.abspath(__file__))
 MEASURE_DIR = r"D:\Opportunity Tauri\Sunil\Data\Opportunity\2 Measure"
 EXCLUDE_DIR = r"D:\Opportunity Tauri\Sunil\Data\Opportunity\3 Exclude"
+PATENT_DIR = r"D:\Opportunity Tauri\Sunil\Data\Opportunity\1 Search\Patent"
 REPORT_DB_PATH = os.path.join(REPO_DIR, ".report_cache.db")
+PATENTS_JS_PATH = os.path.join(REPO_DIR, "patents.js")
 
 try:
     from python_calamine import CalamineWorkbook
@@ -697,6 +699,10 @@ def run_sync(progress_cb=None):
     excl_files, mol_to_excl_ids = match_exclude_files(ims_data, EXCLUDE_DIR, progress_cb=progress_cb)
 
     if progress_cb:
+        progress_cb("Scanning 1 Search\\Patent files...")
+    patent_count = write_patents_js()
+
+    if progress_cb:
         progress_cb("Writing compact data.js...")
 
     comp_set = sorted({c["company"] for d in ims_data for c in d["companyDetails"]})
@@ -770,10 +776,257 @@ def run_sync(progress_cb=None):
         "excludeFileCount": len(excl_files),
         "excludeFiles": excl_files,
         "excludeMatchedMolecules": excl_count,
+        "patentCount": patent_count,
     }
     if progress_cb:
         progress_cb("Sync complete.")
     return summary
+
+
+_PAT_MONTHS = {
+    "JAN": 1, "FEB": 2, "MAR": 3, "APR": 4, "MAY": 5, "JUN": 6,
+    "JUL": 7, "AUG": 8, "SEP": 9, "OCT": 10, "NOV": 11, "DEC": 12,
+    "JANUARY": 1, "FEBRUARY": 2, "MARCH": 3, "APRIL": 4, "JUNE": 6,
+    "JULY": 7, "AUGUST": 8, "SEPTEMBER": 9, "OCTOBER": 10, "NOVEMBER": 11, "DECEMBER": 12,
+}
+
+
+def _clean_pat_str(v):
+    if v is None:
+        return ""
+    return re.sub(r"\s+", " ", str(v)).strip()
+
+
+def _extract_pat_dates(v):
+    dates = []
+    if v is None:
+        return dates
+    if isinstance(v, datetime):
+        if 1980 <= v.year <= 2060:
+            dates.append(v.strftime("%Y-%m-%d"))
+        return dates
+    s = str(v)
+
+    for m in re.finditer(r"\b(19\d{2}|20\d{2})-(\d{1,2})-(\d{1,2})\b", s):
+        y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if 1 <= mo <= 12 and 1 <= d <= 31:
+            dates.append(f"{y:04d}-{mo:02d}-{d:02d}")
+
+    for m in re.finditer(r"\b(\d{1,2})[\s\-/\.]+([A-Za-z]{3,9})[\s\-/\.,]+(19\d{2}|20\d{2})\b", s):
+        d = int(m.group(1))
+        mo = _PAT_MONTHS.get(m.group(2).upper())
+        y = int(m.group(3))
+        if mo and 1 <= d <= 31:
+            dates.append(f"{y:04d}-{mo:02d}-{d:02d}")
+
+    for m in re.finditer(r"\b([A-Za-z]{3,9})[\.\s]+(\d{1,2}),?\s+(19\d{2}|20\d{2})\b", s):
+        mo = _PAT_MONTHS.get(m.group(1).upper())
+        d = int(m.group(2))
+        y = int(m.group(3))
+        if mo and 1 <= d <= 31:
+            dates.append(f"{y:04d}-{mo:02d}-{d:02d}")
+
+    for m in re.finditer(r"\b(\d{1,2})[/\.](\d{1,2})[/\.](19\d{2}|20\d{2})\b", s):
+        d, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if 1 <= mo <= 12 and 1 <= d <= 31:
+            dates.append(f"{y:04d}-{mo:02d}-{d:02d}")
+
+    if not dates:
+        for m in re.finditer(r"\b([A-Za-z]{3,9})[\s\-/]+(19\d{2}|20\d{2})\b", s):
+            mo = _PAT_MONTHS.get(m.group(1).upper())
+            y = int(m.group(2))
+            if mo:
+                dates.append(f"{y:04d}-{mo:02d}-01")
+
+    if not dates:
+        for m in re.finditer(r"\b(20[1-5]\d)\b", s):
+            dates.append(f"{int(m.group(1)):04d}-01-01")
+
+    return sorted(set(dates))
+
+
+def _classify_pat_status(raw_status, latest_exp=""):
+    t = (raw_status or "").lower()
+    today = datetime.now().strftime("%Y-%m-%d")
+    if not t:
+        return "Unknown"
+    if "no in" in t or "no granted in" in t or "no key patent" in t or "not found" in t:
+        if "in force" in t or "granted;" in t:
+            return "Granted / In Force"
+        return "No IN Patent"
+    if "in force" in t or ("granted" in t and "granted (expired)" not in t and "granted (lapsed)" not in t):
+        if latest_exp and latest_exp < today:
+            return "Expired"
+        return "Granted / In Force"
+    if "application" in t or "pending" in t or "filed" in t:
+        return "Application / Pending"
+    if "expired" in t:
+        return "Expired"
+    if "ceased" in t or "lapsed" in t:
+        return "Ceased / Lapsed"
+    if "refused" in t or "rejected" in t or "abandoned" in t or "withdrawn" in t:
+        return "Refused / Withdrawn"
+    if latest_exp:
+        return "Expired" if latest_exp < today else "Granted / In Force"
+    return "Other"
+
+
+def scan_patents_folder(patent_dir=PATENT_DIR):
+    if not os.path.isdir(patent_dir):
+        return []
+    records = []
+
+    for path in list_excel_files(patent_dir):
+        fname = os.path.basename(path)
+        wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+
+        if fname.lower() == "patents.xlsx":
+            if "Sheet1" in wb.sheetnames:
+                ws = wb["Sheet1"]
+                for r in list(ws.iter_rows(values_only=True))[4:]:
+                    if len(r) < 7:
+                        continue
+                    mol = _clean_pat_str(r[1])
+                    if not mol or not any(r[i] is not None for i in range(2, min(8, len(r)))):
+                        continue
+                    therapy = _clean_pat_str(r[2])
+                    indication = _clean_pat_str(r[3]) or therapy
+                    pat_no = _clean_pat_str(r[4])
+                    dates = sorted(set(_extract_pat_dates(r[5]) + _extract_pat_dates(r[6])))
+                    early_exp = dates[0] if dates else ""
+                    late_exp = dates[-1] if dates else ""
+                    in_exp_str = _clean_pat_str(r[6])
+                    status_text = in_exp_str if in_exp_str else pat_no
+                    status_cat = _classify_pat_status(status_text, late_exp)
+                    records.append({
+                        "molecule": mol,
+                        "indication": indication,
+                        "status": status_text or status_cat,
+                        "statusCat": status_cat,
+                        "earlyExpiry": early_exp,
+                        "lateExpiry": late_exp,
+                        "source": "Patents.xlsx (Sheet1)",
+                    })
+
+            if "Sheet2" in wb.sheetnames:
+                ws = wb["Sheet2"]
+                cur = None
+                s2_recs = []
+                for r in list(ws.iter_rows(values_only=True))[2:]:
+                    sr = r[1] if len(r) > 1 else None
+                    prod = _clean_pat_str(r[2]) if len(r) > 2 else ""
+                    comm = _clean_pat_str(r[3]) if len(r) > 3 else ""
+                    in_pat = _clean_pat_str(r[4]) if len(r) > 4 else ""
+                    exp_v = r[5] if len(r) > 5 else None
+                    if sr is not None and prod:
+                        if cur:
+                            s2_recs.append(cur)
+                        cur = {
+                            "molecule": prod,
+                            "indication": comm,
+                            "status": in_pat,
+                            "dates": sorted(set(_extract_pat_dates(exp_v) + _extract_pat_dates(in_pat))),
+                        }
+                    elif cur:
+                        if comm and len(cur["indication"]) < 180:
+                            cur["indication"] = (cur["indication"] + " " + comm).strip()
+                        if in_pat:
+                            cur["status"] = (cur["status"] + " | " + in_pat).strip(" |")
+                        cur["dates"] = sorted(set(cur["dates"] + _extract_pat_dates(exp_v) + _extract_pat_dates(in_pat)))
+                if cur:
+                    s2_recs.append(cur)
+                for rec in s2_recs:
+                    ds = rec["dates"]
+                    early_exp = ds[0] if ds else ""
+                    late_exp = ds[-1] if ds else ""
+                    st = rec["status"]
+                    in_lines = [p.strip() for p in st.split("|") if "IN:" in p.upper() or "INDIA" in p.upper()]
+                    st_clean = " | ".join(in_lines) if in_lines else st[:160]
+                    records.append({
+                        "molecule": rec["molecule"],
+                        "indication": rec["indication"],
+                        "status": st_clean or "Unknown",
+                        "statusCat": _classify_pat_status(st_clean, late_exp),
+                        "earlyExpiry": early_exp,
+                        "lateExpiry": late_exp,
+                        "source": "Patents.xlsx (Sheet2)",
+                    })
+
+            if "Sheet3" in wb.sheetnames:
+                ws = wb["Sheet3"]
+                for r in list(ws.iter_rows(values_only=True))[4:]:
+                    if len(r) < 4:
+                        continue
+                    mol = _clean_pat_str(r[2])
+                    if not mol:
+                        continue
+                    ind = _clean_pat_str(r[1])
+                    st = _clean_pat_str(r[3])
+                    ds = _extract_pat_dates(st)
+                    early_exp = ds[0] if ds else ""
+                    late_exp = ds[-1] if ds else ""
+                    records.append({
+                        "molecule": mol,
+                        "indication": ind,
+                        "status": st or "Unknown",
+                        "statusCat": _classify_pat_status(st, late_exp),
+                        "earlyExpiry": early_exp,
+                        "lateExpiry": late_exp,
+                        "source": "Patents.xlsx (Japan NAI)",
+                    })
+
+        elif "KRapproved_no IN" in wb.sheetnames:
+            ark_dates = {}
+            if "Ark patent detail" in wb.sheetnames:
+                ws_ark = wb["Ark patent detail"]
+                for r in list(ws_ark.iter_rows(values_only=True))[1:]:
+                    if len(r) > 4 and r[1]:
+                        key = _clean_pat_str(r[1]).upper()
+                        ds = _extract_pat_dates(r[4])
+                        if ds:
+                            ark_dates[key] = sorted(set(ark_dates.get(key, []) + ds))
+            for sname in ("KRapproved_no IN", "vaccines"):
+                if sname not in wb.sheetnames:
+                    continue
+                ws = wb[sname]
+                for r in list(ws.iter_rows(values_only=True))[1:]:
+                    if len(r) < 6:
+                        continue
+                    mol = _clean_pat_str(r[0])
+                    if not mol or not any(r[i] is not None for i in range(1, 6)):
+                        continue
+                    pat_in = _clean_pat_str(r[1])
+                    ind = _clean_pat_str(r[5])
+                    ds = sorted(set(_extract_pat_dates(pat_in) + ark_dates.get(mol.upper(), [])))
+                    early_exp = ds[0] if ds else ""
+                    late_exp = ds[-1] if ds else ""
+                    records.append({
+                        "molecule": mol,
+                        "indication": ind,
+                        "status": pat_in[:200] if pat_in else "Unknown",
+                        "statusCat": _classify_pat_status(pat_in, late_exp),
+                        "earlyExpiry": early_exp,
+                        "lateExpiry": late_exp,
+                        "source": f"Korea ({sname})",
+                    })
+        wb.close()
+
+    return records
+
+
+def write_patents_js():
+    recs = scan_patents_folder(PATENT_DIR)
+    payload = {
+        "syncedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "rows": recs,
+    }
+    tmp_path = PATENTS_JS_PATH + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        f.write("window.PATENTS_DATASET=")
+        json.dump(payload, f, separators=(",", ":"))
+        f.write(";\n")
+    os.replace(tmp_path, PATENTS_JS_PATH)
+    return len(recs)
 
 
 if __name__ == "__main__":

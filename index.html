@@ -812,6 +812,71 @@
       white-space: nowrap;
     }
 
+    .pat-source-tag {
+      display: inline-block;
+      margin-top: 4px;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .pat-status-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      margin-bottom: 3px;
+    }
+
+    .ps-open { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+    .ps-force { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .ps-pend { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .ps-other { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+
+    .pat-status-detail {
+      font-size: 0.78rem;
+      color: #4b5563;
+      line-height: 1.35;
+      max-width: 300px;
+    }
+
+    .pat-indication {
+      font-size: 0.85rem;
+      color: #374151;
+      min-width: 180px;
+      max-width: 320px;
+    }
+
+    .pat-date {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      color: #1f2937;
+      font-weight: 500;
+    }
+
+    .pat-filters-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.4fr) minmax(170px, 1fr) minmax(180px, 1fr) minmax(180px, 1fr) minmax(145px, auto);
+      gap: 10px;
+      align-items: end;
+    }
+
+    @media (max-width: 1200px) {
+      .pat-filters-grid {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
     .dol-cell {
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
@@ -924,6 +989,10 @@
           <span>Tracker</span>
           <span class="nav-count" id="navCountTracker">0</span>
         </button>
+        <button class="nav-btn" data-page="patents" type="button">
+          <span>Patents</span>
+          <span class="nav-count" id="navCountPatents">0</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -950,6 +1019,7 @@
         <button class="sync-close" id="syncBannerClose" type="button" aria-label="Dismiss">&times;</button>
       </div>
 
+      <div id="imsView">
       <section class="controls-card" aria-label="Filter Controls">
         <div class="filters-grid">
           <div class="filter-group">
@@ -1061,6 +1131,76 @@
           <button class="btn" id="showAllBtn" type="button">Show All</button>
         </div>
       </section>
+      </div>
+
+      <!-- Patents Page View -->
+      <div id="patentsView" class="hidden">
+        <section class="controls-card" aria-label="Patent Filter Controls">
+          <div class="pat-filters-grid">
+            <div class="filter-group">
+              <label for="patSearch">Search</label>
+              <input type="text" id="patSearch" placeholder="Search molecule, indication, status, or remark..." />
+            </div>
+            <div class="filter-group">
+              <label for="patStatusFilter">Indian Patent Status</label>
+              <select id="patStatusFilter" class="full">
+                <option value="ALL">All Statuses</option>
+                <option value="Expired">Expired</option>
+                <option value="No IN Patent">No IN Patent</option>
+                <option value="Ceased / Lapsed">Ceased / Lapsed</option>
+                <option value="Refused / Withdrawn">Refused / Withdrawn</option>
+                <option value="Granted / In Force">Granted / In Force</option>
+                <option value="Application / Pending">Application / Pending</option>
+                <option value="Other">Other</option>
+                <option value="Unknown">Unknown</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="patEarlyVal">Early Expiry Date</label>
+              <div class="input-combo">
+                <select id="patEarlyOp" aria-label="Early expiry operator">
+                  <option value="<=" selected>&le;</option>
+                  <option value=">=">&ge;</option>
+                </select>
+                <input type="month" id="patEarlyVal" value="" />
+              </div>
+            </div>
+            <div class="filter-group">
+              <label for="patLateVal">Late Expiry Date</label>
+              <div class="input-combo">
+                <select id="patLateOp" aria-label="Late expiry operator">
+                  <option value="<=" selected>&le;</option>
+                  <option value=">=">&ge;</option>
+                </select>
+                <input type="month" id="patLateVal" value="" />
+              </div>
+            </div>
+            <div class="matching-box" aria-label="Matching Patents Count">
+              <div class="matching-label">Matching Patents</div>
+              <div class="matching-value" id="patStatCount">0</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="table-card">
+          <div class="table-scroll">
+            <table id="patentsTable">
+              <thead>
+                <tr>
+                  <th class="num">#</th>
+                  <th data-pat-key="remark">Remark <span class="sort-icon"></span></th>
+                  <th data-pat-key="molecule">Molecule <span class="sort-icon"></span></th>
+                  <th data-pat-key="indication">Indication <span class="sort-icon"></span></th>
+                  <th data-pat-key="statusCat">Indian Patent Status <span class="sort-icon"></span></th>
+                  <th data-pat-key="earlyExpiry">Early Expiry Date <span class="sort-icon"></span></th>
+                  <th data-pat-key="lateExpiry">Late Expiry Date <span class="sort-icon"></span></th>
+                </tr>
+              </thead>
+              <tbody id="patentsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
 
       <footer>
         <span>Click any row to expand company-wise breakdown. Click &#9993; before a molecule to open the Email Report / Outlook draft.</span>
@@ -1090,6 +1230,7 @@
   </div>
 
   <script src="data.js"></script>
+  <script src="patents.js"></script>
   <script>
     let LATEST_PERIOD_ISO = "";
     let LATEST_LABEL = "Latest";
@@ -1162,6 +1303,11 @@
         desc: "Molecules from Tracker (Sheet: IMS_Master) with IMS Total market data",
         csvPrefix: "tracker_molecules",
       },
+      patents: {
+        title: "Patents — Indian Patent Landscape",
+        desc: "Source: 1 Search\\Patent (Patents.xlsx & Korea SEC Reports)",
+        csvPrefix: "patents_landscape",
+      },
     };
 
     let activePage = "ims";
@@ -1206,6 +1352,17 @@
       navCountIms: document.getElementById("navCountIms"),
       navCountNi: document.getElementById("navCountNi"),
       navCountTracker: document.getElementById("navCountTracker"),
+      navCountPatents: document.getElementById("navCountPatents"),
+      imsView: document.getElementById("imsView"),
+      patentsView: document.getElementById("patentsView"),
+      patSearch: document.getElementById("patSearch"),
+      patStatusFilter: document.getElementById("patStatusFilter"),
+      patEarlyOp: document.getElementById("patEarlyOp"),
+      patEarlyVal: document.getElementById("patEarlyVal"),
+      patLateOp: document.getElementById("patLateOp"),
+      patLateVal: document.getElementById("patLateVal"),
+      patStatCount: document.getElementById("patStatCount"),
+      patentsTableBody: document.getElementById("patentsTableBody"),
       syncBtn: document.getElementById("syncBtn"),
       syncBanner: document.getElementById("syncBanner"),
       syncBannerText: document.getElementById("syncBannerText"),
@@ -1244,20 +1401,25 @@
       els.syncBanner.classList.remove("visible");
     });
 
-    function reloadDataJs() {
+    function reloadScript(src) {
       return new Promise((resolve, reject) => {
         const script = document.createElement("script");
-        script.src = `data.js?t=${Date.now()}`;
+        script.src = `${src}?t=${Date.now()}`;
         script.onload = () => {
           script.remove();
           resolve();
         };
         script.onerror = () => {
           script.remove();
-          reject(new Error("Failed to reload data.js"));
+          reject(new Error(`Failed to reload ${src}`));
         };
         document.body.appendChild(script);
       });
+    }
+
+    async function reloadDataJs() {
+      await reloadScript("data.js");
+      try { await reloadScript("patents.js"); } catch {}
     }
 
     const API_BASE = window.location.protocol === "file:" ? "http://127.0.0.1:8765" : "";
@@ -1281,6 +1443,7 @@
         }
         await reloadDataJs();
         hydrateDataset(window.IMS_DATASET);
+        hydratePatents(window.PATENTS_DATASET);
         render();
         const r = st.result || {};
         showSyncBanner(
@@ -1321,8 +1484,13 @@
 
     function updatePageHeader() {
       const meta = PAGE_META[activePage];
-      const universe = PAGE_UNIVERSES[activePage];
       els.pageTitle.textContent = meta.title;
+      if (activePage === "patents") {
+        els.subtitleText.textContent =
+          `${meta.desc} (${PATENT_ROWS.length.toLocaleString("en-IN")} Records)`;
+        return;
+      }
+      const universe = PAGE_UNIVERSES[activePage];
       els.subtitleText.textContent =
         `${meta.desc} (${universe.length.toLocaleString("en-IN")} Molecules) • Latest Period: ${LATEST_LABEL} • All Values in Crores (Cr) • Growth = Value Growth MAT`;
     }
@@ -1489,6 +1657,13 @@
 
     function render() {
       updatePageHeader();
+      const isPatents = activePage === "patents";
+      els.imsView.classList.toggle("hidden", isPatents);
+      els.patentsView.classList.toggle("hidden", !isPatents);
+      if (isPatents) {
+        renderPatents();
+        return;
+      }
       const universe = PAGE_UNIVERSES[activePage] || [];
       const rows = getFilteredData();
 
@@ -1990,6 +2165,17 @@
     });
 
     els.resetBtn.addEventListener("click", () => {
+      if (activePage === "patents") {
+        els.patSearch.value = "";
+        els.patStatusFilter.value = "ALL";
+        els.patEarlyOp.value = "<=";
+        els.patEarlyVal.value = "";
+        els.patLateOp.value = "<=";
+        els.patLateVal.value = "";
+        patSortState = { key: "earlyExpiry", dir: "asc" };
+        renderPatents();
+        return;
+      }
       els.matOp.value = ">";
       els.matVal.value = "100";
       els.monthOp.value = ">=";
@@ -2009,6 +2195,34 @@
     });
 
     els.exportBtn.addEventListener("click", () => {
+      if (activePage === "patents") {
+        const rows = getFilteredPatents();
+        const headers = ["Rank", "Remark", "Molecule", "Indication", "Indian Patent Status", "Status Category", "Early Expiry Date", "Late Expiry Date", "Source"];
+        const csvRows = [headers.join(",")];
+        rows.forEach((p, i) => {
+          const rKey = `${p.molecule}||${p.source}`;
+          const remark = (patRemarksMap[rKey] || "").replace(/"/g, '""');
+          csvRows.push([
+            i + 1,
+            `"${remark}"`,
+            `"${p.molecule.replace(/"/g, '""')}"`,
+            `"${p.indication.replace(/"/g, '""')}"`,
+            `"${p.status.replace(/"/g, '""')}"`,
+            `"${p.statusCat.replace(/"/g, '""')}"`,
+            formatIsoDate(p.earlyExpiry),
+            formatIsoDate(p.lateExpiry),
+            `"${p.source.replace(/"/g, '""')}"`,
+          ].join(","));
+        });
+        const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `patents_landscape_${LATEST_PERIOD_ISO || "latest"}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        return;
+      }
       const rows = getFilteredData();
       const headers = ["Rank", "Remark", "Molecule", "Exclude Files", "Latest MAT (Cr)", "Latest Month (Cr)", "MAT Growth (%)", "# Companies", "First DOL", "Companies"];
       const csvRows = [headers.join(",")];
@@ -2036,6 +2250,166 @@
       a.click();
       URL.revokeObjectURL(url);
     });
+
+    // ================= PATENTS PAGE LOGIC =================
+    const PAT_REMARKS_KEY = "sec_patent_remarks_v1";
+    let PATENT_ROWS = [];
+    let patRemarksMap = (() => {
+      try { return JSON.parse(localStorage.getItem(PAT_REMARKS_KEY) || "{}"); } catch { return {}; }
+    })();
+    let patSortState = { key: "earlyExpiry", dir: "asc" };
+
+    function hydratePatents(ds) {
+      PATENT_ROWS = (ds && Array.isArray(ds.rows)) ? ds.rows : [];
+      els.navCountPatents.textContent = PATENT_ROWS.length.toLocaleString("en-IN");
+    }
+
+    function formatIsoDate(iso) {
+      if (!iso) return "—";
+      const parts = iso.split("-");
+      if (parts.length < 3) return iso;
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const m = months[Number(parts[1]) - 1] || parts[1];
+      return `${parts[2]}-${m}-${parts[0]}`;
+    }
+
+    function patentBadgeClass(cat) {
+      if (cat === "Expired" || cat === "No IN Patent" || cat === "Ceased / Lapsed" || cat === "Refused / Withdrawn") return "ps-open";
+      if (cat === "Granted / In Force") return "ps-force";
+      if (cat === "Application / Pending") return "ps-pend";
+      return "ps-other";
+    }
+
+    function getFilteredPatents() {
+      const q = els.patSearch.value.trim().toLowerCase();
+      const stFilter = els.patStatusFilter.value;
+      const earlyT = els.patEarlyVal.value;
+      const lateT = els.patLateVal.value;
+
+      const filtered = PATENT_ROWS.filter((p) => {
+        if (stFilter !== "ALL" && p.statusCat !== stFilter) return false;
+        if (earlyT) {
+          const ym = (p.earlyExpiry || "").slice(0, 7);
+          if (!ym) return false;
+          if (els.patEarlyOp.value === "<=" && ym > earlyT) return false;
+          if (els.patEarlyOp.value === ">=" && ym < earlyT) return false;
+        }
+        if (lateT) {
+          const ym = (p.lateExpiry || "").slice(0, 7);
+          if (!ym) return false;
+          if (els.patLateOp.value === "<=" && ym > lateT) return false;
+          if (els.patLateOp.value === ">=" && ym < lateT) return false;
+        }
+        if (q) {
+          const rKey = `${p.molecule}||${p.source}`;
+          const hay = `${p.molecule} ${p.indication} ${p.status} ${p.statusCat} ${p.source} ${patRemarksMap[rKey] || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        const k = patSortState.key;
+        const dir = patSortState.dir === "asc" ? 1 : -1;
+        let va, vb;
+        if (k === "remark") {
+          va = (patRemarksMap[`${a.molecule}||${a.source}`] || "").trim();
+          vb = (patRemarksMap[`${b.molecule}||${b.source}`] || "").trim();
+        } else {
+          va = a[k] || "";
+          vb = b[k] || "";
+        }
+        if (!va && vb) return 1;
+        if (va && !vb) return -1;
+        return va.localeCompare(vb) * dir;
+      });
+
+      return filtered;
+    }
+
+    function renderPatents() {
+      const rows = getFilteredPatents();
+      els.patStatCount.textContent = `${rows.length.toLocaleString("en-IN")} of ${PATENT_ROWS.length.toLocaleString("en-IN")}`;
+      els.filterSummary.textContent = `Patents filter: Status = ${els.patStatusFilter.value}`;
+
+      document.querySelectorAll("thead th[data-pat-key]").forEach((th) => {
+        const icon = th.querySelector(".sort-icon");
+        if (!icon) return;
+        icon.textContent = th.dataset.patKey === patSortState.key ? (patSortState.dir === "asc" ? "▲" : "▼") : "⇅";
+      });
+
+      if (!rows.length) {
+        els.patentsTableBody.innerHTML =
+          `<tr><td colspan="7" class="empty-state">No patent records match the current filters.</td></tr>`;
+        return;
+      }
+
+      els.patentsTableBody.innerHTML = rows
+        .map((p, idx) => {
+          const rKey = `${p.molecule}||${p.source}`;
+          const remarkVal = patRemarksMap[rKey] || "";
+          const badgeCls = patentBadgeClass(p.statusCat);
+          const showDetail = p.status && p.status.toLowerCase() !== p.statusCat.toLowerCase();
+          return `
+            <tr>
+              <td class="num">${idx + 1}</td>
+              <td class="remark-cell">
+                <input
+                  type="text"
+                  class="remark-input pat-remark-input"
+                  data-rkey="${escapeHtml(rKey)}"
+                  value="${escapeHtml(remarkVal)}"
+                  placeholder="Add remark..."
+                  aria-label="Remark for ${escapeHtml(p.molecule)}"
+                />
+              </td>
+              <td class="mol-name">
+                <div>${escapeHtml(p.molecule)}</div>
+                <div><span class="pat-source-tag">${escapeHtml(p.source)}</span></div>
+              </td>
+              <td class="pat-indication">${escapeHtml(p.indication || "—")}</td>
+              <td>
+                <span class="pat-status-badge ${badgeCls}">${escapeHtml(p.statusCat)}</span>
+                ${showDetail ? `<div class="pat-status-detail">${escapeHtml(p.status)}</div>` : ""}
+              </td>
+              <td class="pat-date">${formatIsoDate(p.earlyExpiry)}</td>
+              <td class="pat-date">${formatIsoDate(p.lateExpiry)}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    els.patentsTableBody.addEventListener("input", (e) => {
+      if (!e.target.classList.contains("pat-remark-input")) return;
+      const rKey = e.target.dataset.rkey;
+      const val = e.target.value;
+      if (val.trim()) {
+        patRemarksMap[rKey] = val;
+      } else {
+        delete patRemarksMap[rKey];
+      }
+      try { localStorage.setItem(PAT_REMARKS_KEY, JSON.stringify(patRemarksMap)); } catch {}
+    });
+
+    [els.patSearch, els.patStatusFilter, els.patEarlyOp, els.patEarlyVal, els.patLateOp, els.patLateVal].forEach((el) =>
+      el.addEventListener("input", renderPatents)
+    );
+
+    document.querySelectorAll("thead th[data-pat-key]").forEach((th) => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.patKey;
+        if (patSortState.key === key) {
+          patSortState.dir = patSortState.dir === "asc" ? "desc" : "asc";
+        } else {
+          patSortState.key = key;
+          patSortState.dir = "asc";
+        }
+        renderPatents();
+      });
+    });
+
+    hydratePatents(window.PATENTS_DATASET);
 
     render();
   </script>
