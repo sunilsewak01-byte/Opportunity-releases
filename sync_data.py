@@ -9,11 +9,12 @@ from datetime import datetime
 import openpyxl
 
 REPO_DIR = os.path.dirname(os.path.abspath(__file__))
-MEASURE_DIR = r"D:\Opportunity Tauri\Sunil\Data\Opportunity\2 Measure"
-EXCLUDE_DIR = r"D:\Opportunity Tauri\Sunil\Data\Opportunity\3 Exclude"
-PATENT_DIR = r"D:\Opportunity Tauri\Sunil\Data\Opportunity\1 Search\Patent"
-SEC_APPS_DIR = r"D:\Opportunity Tauri\Sunil\Data\Opportunity\1 Search\SEC\Applications"
-SEC_MOM_DIR = r"D:\Opportunity Tauri\Sunil\Data\Opportunity\1 Search\SEC\MOM"
+BASE_DIR = os.path.dirname(REPO_DIR)
+MEASURE_DIR = os.path.join(BASE_DIR, "Market")
+EXCLUDE_DIR = os.path.join(BASE_DIR, "Known Products")
+PATENT_DIR = os.path.join(BASE_DIR, "Patent")
+SEC_APPS_DIR = os.path.join(BASE_DIR, "SEC", "Applications")
+SEC_MOM_DIR = os.path.join(BASE_DIR, "SEC", "MOM")
 REPORT_DB_PATH = os.path.join(REPO_DIR, ".report_cache.db")
 PATENTS_JS_PATH = os.path.join(REPO_DIR, "patents.js")
 SEC_APPS_JS_PATH = os.path.join(REPO_DIR, "sec_apps.js")
@@ -643,7 +644,7 @@ def match_exclude_files(ims_data, exclude_dir, progress_cb=None):
     total_excl = max(1, len(files))
     for idx, (path, disp) in enumerate(zip(files, file_display_names), 1):
         pct = int(76 + (idx / float(total_excl)) * 12)
-        _emit(progress_cb, f"Scanning 3 Exclude ({idx}/{total_excl}): {os.path.basename(path)}...", pct)
+        _emit(progress_cb, f"Scanning Known Products ({idx}/{total_excl}): {os.path.basename(path)}...", pct)
         try:
             recs = extract_exclude_records_from_file(path)
         except Exception:
@@ -718,7 +719,7 @@ def run_sync(progress_cb=None, scope="all"):
         scope = "all"
 
     if scope == "sec_mom":
-        _emit(progress_cb, "Scanning 1 Search\\SEC\\MOM PDFs...", 15)
+        _emit(progress_cb, "Scanning SEC\\MOM PDFs...", 15)
         sec_mom_count = write_sec_mom_js()
         elapsed = round(time.time() - t0, 1)
         _emit(progress_cb, "SEC MOM sync complete.", 100)
@@ -730,7 +731,7 @@ def run_sync(progress_cb=None, scope="all"):
         }
 
     if scope == "sec_apps":
-        _emit(progress_cb, "Scanning 1 Search\\SEC\\Applications files...", 15)
+        _emit(progress_cb, "Scanning SEC\\Applications files...", 15)
         sec_apps_count = write_sec_apps_js()
         elapsed = round(time.time() - t0, 1)
         _emit(progress_cb, "SEC Applications sync complete.", 100)
@@ -742,7 +743,7 @@ def run_sync(progress_cb=None, scope="all"):
         }
 
     if scope == "patents":
-        _emit(progress_cb, "Scanning 1 Search\\Patent files...", 15)
+        _emit(progress_cb, "Scanning Patent files...", 15)
         patent_count = write_patents_js()
         elapsed = round(time.time() - t0, 1)
         _emit(progress_cb, "Patents sync complete.", 100)
@@ -767,13 +768,13 @@ def run_sync(progress_cb=None, scope="all"):
     sec_apps_count = None
     sec_mom_count = None
     if scope == "all":
-        _emit(progress_cb, "Scanning 1 Search\\Patent files...", 91)
+        _emit(progress_cb, "Scanning Patent files...", 91)
         patent_count = write_patents_js()
 
-        _emit(progress_cb, "Scanning 1 Search\\SEC\\Applications files...", 93)
+        _emit(progress_cb, "Scanning SEC\\Applications files...", 93)
         sec_apps_count = write_sec_apps_js()
 
-        _emit(progress_cb, "Scanning 1 Search\\SEC\\MOM PDFs...", 95)
+        _emit(progress_cb, "Scanning SEC\\MOM PDFs...", 95)
         sec_mom_count = write_sec_mom_js()
 
     _emit(progress_cb, "Writing compact data.js...", 98)

@@ -1586,7 +1586,7 @@
       </nav>
 
       <div class="sidebar-footer">
-        All values &amp; company counts are sourced from <strong>IMS Total</strong>. Amber tags under a molecule indicate matches in <strong>3 Exclude</strong> files.
+        All values &amp; company counts are sourced from <strong>IMS Total</strong>. Amber tags under a molecule indicate matches in <strong>Known Products</strong> files.
         <div id="lastSyncedText" style="margin-top:6px; opacity:0.85;"></div>
       </div>
     </aside>
@@ -1604,7 +1604,7 @@
             <div class="sync-menu" id="syncMenu" role="menu">
               <button type="button" class="sync-menu-item" data-sync-scope="ims" role="menuitem">
                 <span>Sync IMS Total</span>
-                <span class="sync-menu-sub">IMS Total + NI, Tracker &amp; Exclude</span>
+                <span class="sync-menu-sub">Market (IMS, NI, Tracker) &amp; Known Products</span>
               </button>
               <button type="button" class="sync-menu-item" data-sync-scope="sec_mom" role="menuitem">
                 <span>Sync SEC MOM (PDFs)</span>
@@ -1612,11 +1612,11 @@
               </button>
               <button type="button" class="sync-menu-item" data-sync-scope="sec_apps" role="menuitem">
                 <span>Sync SEC Applications</span>
-                <span class="sync-menu-sub">1 Search\SEC\Applications</span>
+                <span class="sync-menu-sub">SEC\Applications</span>
               </button>
               <button type="button" class="sync-menu-item" data-sync-scope="patents" role="menuitem">
                 <span>Sync Patents</span>
-                <span class="sync-menu-sub">1 Search\Patent</span>
+                <span class="sync-menu-sub">Patent</span>
               </button>
               <div class="sync-menu-sep"></div>
               <button type="button" class="sync-menu-item" data-sync-scope="all" role="menuitem">
@@ -2070,17 +2070,17 @@
       },
       patents: {
         title: "Patents — Indian Patent Landscape",
-        desc: "Source: 1 Search\\Patent (Patents.xlsx & Korea SEC Reports)",
+        desc: "Source: Patent (Patents.xlsx & Korea SEC Reports)",
         csvPrefix: "patents_landscape",
       },
       sec_apps: {
         title: "SEC Applications",
-        desc: "Source: 1 Search\\SEC\\Applications (FDC / ND / SND Applications)",
+        desc: "Source: SEC\\Applications (FDC / ND / SND Applications)",
         csvPrefix: "sec_applications",
       },
       sec_mom: {
         title: "SEC MOM — Minutes of Meetings",
-        desc: "Source: 1 Search\\SEC\\MOM (CDSCO SEC Recommendation PDFs)",
+        desc: "Source: SEC\\MOM (CDSCO SEC Recommendation PDFs)",
         csvPrefix: "sec_mom",
       },
     };
@@ -2268,10 +2268,10 @@
     }
 
     const SYNC_SCOPE_META = {
-      ims: { label: "Sync IMS Total", title: "Re-scan IMS Total, NI, Tracker & 3 Exclude files" },
-      sec_mom: { label: "Sync SEC MOM", title: "Incremental scan of 1 Search\\SEC\\MOM PDFs" },
-      sec_apps: { label: "Sync SEC Apps", title: "Re-scan 1 Search\\SEC\\Applications files" },
-      patents: { label: "Sync Patents", title: "Re-scan 1 Search\\Patent files" },
+      ims: { label: "Sync IMS Total", title: "Re-scan Market (IMS Total, NI, Tracker) & Known Products files" },
+      sec_mom: { label: "Sync SEC MOM", title: "Incremental scan of SEC\\MOM PDFs" },
+      sec_apps: { label: "Sync SEC Apps", title: "Re-scan SEC\\Applications files" },
+      patents: { label: "Sync Patents", title: "Re-scan Patent files" },
       all: { label: "Sync All", title: "Full refresh of all datasets" },
     };
 
@@ -2377,7 +2377,7 @@
         if (!health.ok) throw new Error("not-local");
       } catch {
         showSyncBanner(
-          "Local sync server is not running. Double-click 'Launch Screener.bat' in Opportunity-releases to start it.",
+          "Local sync server is not running. Double-click 'Launch Screener.bat' in app NP Search Engine to start it.",
           "warn"
         );
         return;
@@ -2673,7 +2673,7 @@
 
           const exclHtml = d.excludeFiles.length
             ? `<div class="exclude-tags">${d.excludeFiles
-                .map((fn) => `<span class="exclude-tag" title="Mentioned in 3 Exclude/${escapeHtml(fn)}">${escapeHtml(fn)}</span>`)
+                .map((fn) => `<span class="exclude-tag" title="Mentioned in Known Products/${escapeHtml(fn)}">${escapeHtml(fn)}</span>`)
                 .join("")}</div>`
             : "";
 
