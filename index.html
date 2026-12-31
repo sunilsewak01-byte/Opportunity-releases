@@ -598,7 +598,7 @@
         </div>
 
         <div class="filter-group">
-          <label for="dolVal">Latest DOL (Launch)</label>
+          <label for="dolVal">First DOL (Launch)</label>
           <div class="input-combo">
             <select id="dolOp" aria-label="Latest DOL comparison operator">
               <option value=">=" selected>&ge;</option>
@@ -640,7 +640,7 @@
               <th class="num" data-key="monthValCr">Latest Month (Cr) <span class="sort-icon"></span></th>
               <th class="num" data-key="growth">MAT Growth (%) <span class="sort-icon"></span></th>
               <th class="num" data-key="companyCount"># Companies <span class="sort-icon"></span></th>
-              <th data-key="latestDol">Latest DOL <span class="sort-icon"></span></th>
+              <th data-key="latestDol">First DOL <span class="sort-icon"></span></th>
               <th data-key="companies">Companies Promoting</th>
             </tr>
           </thead>
@@ -899,7 +899,7 @@
                     <th class="num">Market Share (%)</th>
                     <th class="num">Latest Month (Cr)</th>
                     <th class="num">MAT Growth (%)</th>
-                    <th>Latest DOL</th>
+                    <th>First DOL</th>
                   </tr>
                 </thead>
                 <tbody>${subRows}</tbody>
@@ -921,7 +921,7 @@
         `Latest Month ${els.monthOp.value} ${els.monthVal.value || "any"} Cr | ` +
         `Growth ${els.growthOp.value} ${els.growthVal.value || "any"}% | ` +
         `Companies ${els.compOp.value} ${els.compVal.value || "any"} | ` +
-        `Latest DOL: ${dolDesc}`;
+        `First DOL: ${dolDesc}`;
 
       document.querySelectorAll("thead th[data-key]").forEach((th) => {
         const icon = th.querySelector(".sort-icon");
@@ -1071,7 +1071,7 @@
 
     els.exportBtn.addEventListener("click", () => {
       const rows = getFilteredData();
-      const headers = ["Rank", "Remark", "Molecule", "Latest MAT (Cr)", "Latest Month (Cr)", "MAT Growth (%)", "# Companies", "Latest DOL", "Companies"];
+      const headers = ["Rank", "Remark", "Molecule", "Latest MAT (Cr)", "Latest Month (Cr)", "MAT Growth (%)", "# Companies", "First DOL", "Companies"];
       const csvRows = [headers.join(",")];
       rows.forEach((d, i) => {
         const remark = (remarksMap[d.molecule] || "").replace(/"/g, '""');
