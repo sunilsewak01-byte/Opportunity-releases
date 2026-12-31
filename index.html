@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEC Opportunity Analyser — Drug Screener (MAT Nov'26)</title>
+  <style>
+    :root {
+      --dark-green: #14532d;
+      --dark-green-hover: #166534;
+      --accent-green: #15803d;
+      --soft-green: #f0fdf4;
+      --border: #d1d5db;
+      --text: #111827;
+      --muted: #4b5563;
+      --bg: #f8fafc;
+      --card: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--dark-green);
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      background: #f3f4f6;
+    }
+
+    .btn-primary {
+      background: var(--dark-green);
+      border-color: var(--dark-green);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--dark-green-hover);
+    }
+
+    .controls-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .input-combo {
+      display: flex;
+      gap: 6px;
+    }
+
+    .input-combo select {
+      width: 64px;
+      padding: 8px 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #f9fafb;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .input-combo input,
+    .filter-group input[type="text"],
+    .filter-group select.full {
+      flex: 1;
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .input-combo input:focus,
+    .input-combo select:focus,
+    .filter-group input[type="text"]:focus,
+    .filter-group select.full:focus {
+      outline: none;
+      border-color: var(--accent-green);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
+    }
+
+    .secondary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .search-wrap {
+      flex: 1;
+      min-width: 240px;
+      max-width: 420px;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--dark-green);
+      cursor: pointer;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--dark-green);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      max-height: 70vh;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background-color: var(--dark-green);
+      color: #ffffff;
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      white-space: nowrap;
+      border-bottom: 2px solid #052e16;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    thead th:hover {
+      background-color: var(--dark-green-hover);
+    }
+
+    thead th.num,
+    tbody td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    thead th .sort-icon {
+      margin-left: 5px;
+      opacity: 0.7;
+      font-size: 0.75rem;
+    }
+
+    tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #f9fafb;
+    }
+
+    tbody tr:hover {
+      background-color: var(--soft-green);
+    }
+
+    .mol-name {
+      font-weight: 600;
+      color: #111827;
+      min-width: 220px;
+    }
+
+    .growth-pos {
+      color: #15803d;
+      font-weight: 600;
+    }
+
+    .growth-neg {
+      color: #b91c1c;
+      font-weight: 600;
+    }
+
+    .growth-na {
+      color: #6b7280;
+      font-style: italic;
+    }
+
+    .company-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-width: 220px;
+    }
+
+    .pill {
+      display: inline-block;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .count-badge {
+      display: inline-block;
+      min-width: 26px;
+      text-align: center;
+      background: #dcfce7;
+      color: #14532d;
+      font-weight: 700;
+      border-radius: 6px;
+      padding: 2px 7px;
+    }
+
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Drug Opportunity Screener</h1>
+        <p class="subtitle">Source: Tracker Nov'26 (IMS_Master) &bull; Values in Lacs &bull; Growth = Unit Growth MAT</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="resetBtn" type="button">Reset Defaults</button>
+        <button class="btn btn-primary" id="exportBtn" type="button">Export CSV</button>
+      </div>
+    </header>
+
+    <section class="controls-card" aria-label="Filter Controls">
+      <div class="filters-grid">
+        <div class="filter-group">
+          <label for="matVal">MAT (Lacs)</label>
+          <div class="input-combo">
+            <select id="matOp" aria-label="MAT comparison operator">
+              <option value=">" selected>&gt;</option>
+              <option value=">=">&ge;</option>
+              <option value="<">&lt;</option>
+              <option value="<=">&le;</option>
+            </select>
+            <input type="number" id="matVal" value="100" step="10" />
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label for="monthVal">Month (Nov'26 Lacs)</label>
+          <div class="input-combo">
+            <select id="monthOp" aria-label="Month comparison operator">
+              <option value=">=" selected>&ge;</option>
+              <option value=">">&gt;</option>
+              <option value="<">&lt;</option>
+              <option value="<=">&le;</option>
+            </select>
+            <input type="number" id="monthVal" value="0" step="5" />
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label for="growthVal">Growth (%)</label>
+          <div class="input-combo">
+            <select id="growthOp" aria-label="Growth comparison operator">
+              <option value=">" selected>&gt;</option>
+              <option value=">=">&ge;</option>
+              <option value="<">&lt;</option>
+              <option value="<=">&le;</option>
+            </select>
+            <input type="number" id="growthVal" value="15" step="1" />
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label for="compVal">Number of Companies</label>
+          <div class="input-combo">
+            <select id="compOp" aria-label="Companies comparison operator">
+              <option value="<" selected>&lt;</option>
+              <option value="<=">&le;</option>
+              <option value=">">&gt;</option>
+              <option value=">=">&ge;</option>
+              <option value="=">=</option>
+            </select>
+            <input type="number" id="compVal" value="6" min="0" step="1" />
+          </div>
+        </div>
+      </div>
+
+      <div class="secondary-bar">
+        <div class="search-wrap">
+          <input type="text" id="searchInput" placeholder="Search molecule or company name..." />
+        </div>
+        <label class="checkbox-label">
+          <input type="checkbox" id="includeNaGrowth" />
+          Include newly launched drugs (N/A growth)
+        </label>
+      </div>
+    </section>
+
+    <section class="stats-strip" aria-label="Summary Metrics">
+      <div class="stat-card">
+        <div class="stat-label">Matching Drugs</div>
+        <div class="stat-value" id="statCount">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total MAT Nov'26</div>
+        <div class="stat-value" id="statMat">0 Lacs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Month Nov'26</div>
+        <div class="stat-value" id="statMonth">0 Lacs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg Companies / Drug</div>
+        <div class="stat-value" id="statAvgComp">0</div>
+      </div>
+    </section>
+
+    <section class="table-card">
+      <div class="table-scroll">
+        <table id="drugTable">
+          <thead>
+            <tr>
+              <th class="num" data-key="rank">#</th>
+              <th data-key="molecule">Molecule <span class="sort-icon"></span></th>
+              <th class="num" data-key="matVal">MAT Nov'26 (Lacs) <span class="sort-icon"></span></th>
+              <th class="num" data-key="monthVal">Month Nov'26 (Lacs) <span class="sort-icon"></span></th>
+              <th class="num" data-key="growth">MAT Growth (%) <span class="sort-icon"></span></th>
+              <th class="num" data-key="companyCount"># Companies <span class="sort-icon"></span></th>
+              <th data-key="companies">Companies Promoting</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <span>Click any column header to sort.</span>
+      <span id="filterSummary"></span>
+    </footer>
+  </div>
+
+  <script>
+    const DRUG_DATA = [
+  {
+    "molecule": "TOFACITINIB",
+    "period": "Nov'26",
+    "monthVal": 3707.52,
+    "matVal": 46588.97,
+    "monthUnits": 17134359.0,
+    "matUnits": 17134359.0,
+    "growth": 13.3,
+    "companyCount": 77,
+    "companies": [
+      "AAREEN HEALTHCARE",
+      "ABBOTT*",
+      "ADLEY LABS",
+      "AGLOWMED",
+      "AJANTA PHARMA",
+      "AKUMENTIS HEALTH",
+      "ALEMBIC",
+      "ALKEM*",
+      "ALTEUS BIOGENICS",
+      "ANTHEM BIOPHARMA",
+      "APELLON BIOTECH",
+      "BDR PHARMA",
+      "BLISSON MEDIPLUS",
+      "BRINTON PHARMA",
+      "CANIXA LIFESCIENCE",
+      "CIPLA*",
+      "CNX HEALTHCARE",
+      "CRESCENT PHARMA",
+      "EAST WEST PHARMA",
+      "EMCURE*",
+      "ENCORE HEALTH.",
+      "ENTOD",
+      "ERIS LIFESCIENCES*",
+      "ETHICARE REMEDIES",
+      "FOREGEN HEALTHCARE",
+      "GALCARE PHARMA",
+      "GARY PHARMA",
+      "GENESIS BIOTEC.",
+      "GLENMARK PHARMA",
+      "GLOWDERMA LABS",
+      "GODDRES PHARMA",
+      "HETERO HEALTHCARE*",
+      "INTAS PHARMA*",
+      "IPCA LABS",
+      "JUPITER BIOLABS",
+      "KEPLER HEALTHCARE",
+      "KIVI LABS LIMITED",
+      "KLM LABS",
+      "KOYE PHARMA",
+      "LA PRISTINE BIO",
+      "LA RENON HEALTHCA.",
+      "LINCOLN PHARMA",
+      "LUPIN LIMITED",
+      "MACLEODS PHARMA",
+      "MACMILLON",
+      "MATTEO HEALTHCARE.",
+      "MEDSOL INDIA OVERS",
+      "MEYER ORGANICS",
+      "MICRO LABS*",
+      "MSN LABS",
+      "NATCO PHARMA",
+      "NEXINA LIFE SCIEN.",
+      "NEXKEM PHARMA",
+      "OMNI LIFESCIENCES",
+      "OVERSEAS",
+      "PERCOS INDIA",
+      "PFIZER*",
+      "PULSE PHARMA",
+      "QUREWELL HEALTH.",
+      "ROCKMED PHARMA",
+      "RPG LIFE SCIENCES",
+      "SAI MIRRA INNOPHA.",
+      "SOL DERMA PHARMA",
+      "SUN*",
+      "SYSTOPIC",
+      "TAS MED",
+      "TORRENT PHARMA*",
+      "TROIKAA PHARMA",
+      "UNIMARCK HEALTHCAR",
+      "UNIMARCK PHARMA",
+      "VASU ORGANICS",
+      "VIBCARE PHARMA",
+      "VTS LIFE SCIENCE",
+      "WALLACE*",
+      "WILBURT REMEDIES",
+      "WONSET HEALTHCARE",
+      "ZYDUS CADILA*"
+    ]
+  },
+  {
+    "molecule": "ACECLOFENAC + CHYMOTRYPSIN + PARACETAMOL + TRYPSIN",
+    "period": "Nov'26",
+    "monthVal": 1194.07,
+    "matVal": 13274.36,
+    "monthUnits": 9990459.0,
+    "matUnits": 9990459.0,
+    "growth": 25.4,
+    "companyCount": 47,
+    "companies": [
+      "AGLOWMED",
+      "AISHIKA PHARMA",
+      "ALKEM*",
+      "APELLON BIOTECH",
+      "ASPIRE REMEDIES",
+      "ASTRA-IDL",
+      "BESTOCHEM",
+      "BIOQEM PHARMA",
+      "CADILA PHARMA",
+      "CARE FORMULATION",
+      "CURADOR HEALTHCARE",
+      "CUROSIS HEALTHCARE",
+      "DR.REDDYS LABS*",
+      "ENTOD",
+      "ERIS LIFESCIENCES*",
+      "GENESIS BIOTEC.",
+      "INNOVATIVE PHARMA",
+      "IPCA LABS",
+      "JENBURKT",
+      "JUPITER BIOLABS",
+      "KONVERGE HEALTHCA.",
+      "LEO FORMULATIONS",
+      "LIFECOM PHARMACEU.",
+      "LINCOLN PHARMA",
+      "LUCEVIDA PHARMA",
+      "LUCROSE PHARMA",
+      "LUPIN LIMITED",
+      "MACMILLON",
+      "MATTEO HEALTHCARE.",
+      "MEDLEY PHARMA",
+      "MERIDIAN MEDICARE",
+      "NEXINA LIFE SCIEN.",
+      "OBSURGE BIOTECH",
+      "OLCARE LAB",
+      "OXPRO PHARMA",
+      "QUREWELL HEALTH.",
+      "SALUD CARE",
+      "SKYMAX LABS",
+      "TORRENT PHARMA*",
+      "TROIKAA PHARMA",
+      "UNISON PHARMA",
+      "VASU ORGANICS",
+      "VENTUS PHARMA",
+      "WANBURY",
+      "WENS DRUGS",
+      "WILBURT REMEDIES",
+      "ZYDUS CADILA*"
+    ]
+  },
+  {
+    "molecule": "DAIDZEIN + GENISTEIN + PALMITOYLETHANOLAMIDE",
+    "period": "Nov'26",
+    "monthVal": 904.03,
+    "matVal": 9976.09,
+    "monthUnits": 2515409.0,
+    "matUnits": 2515409.0,
+    "growth": 15.1,
+    "companyCount": 3,
+    "companies": [
+      "ACCOSTS REMEDIES",
+      "JUPITER BIOLABS",
+      "LA RENON HEALTHCA."
+    ]
+  },
+  {
+    "molecule": "OLAPARIB",
+    "period": "Nov'26",
+    "monthVal": 770.08,
+    "matVal": 8638.25,
+    "monthUnits": 148257.0,
+    "matUnits": 148257.0,
+    "growth": 42.6,
+    "companyCount": 15,
+    "companies": [
+      "ABBOTT*",
+      "ASTRAZENECA",
+      "BDR PHARMA",
+      "CIPLA*",
+      "DR.REDDYS LABS*",
+      "EMCURE*",
+      "ERIS LIFESCIENCES*",
+      "GLENMARK PHARMA",
+      "HETERO HEALTHCARE*",
+      "INTAS PHARMA*",
+      "MYLAN PHARMA",
+      "NATCO PHARMA",
+      "SAMARTH PHARMA",
+      "SUN*",
+      "ZYDUS CADILA*"
+    ]
+  },
+  {
+    "molecule": "AZELASTINE + FLUTICASONE FUROATE",
+    "period": "Nov'26",
+    "monthVal": 692.63,
+    "matVal": 6877.24,
+    "monthUnits": 1708015.0,
+    "matUnits": 1708015.0,
+    "growth": 12.1,
+    "companyCount": 23,
+    "companies": [
+      "ALKEM*",
+      "ARISTO PHARMA*",
+      "ASPIRE REMEDIES",
+      "CIPLA*",
+      "EMCURE*",
+      "ENTOD",
+      "HEGDE & HEGDE",
+      "HETERO HEALTHCARE*",
+      "JUPITER BIOLABS",
+      "KOYE PHARMA",
+      "LUPIN LIMITED",
+      "MACLEODS PHARMA",
+      "MANKIND",
+      "MEDLEY PHARMA",
+      "MICRO LABS*",
+      "OPTHO LIFESCIENCES",
+      "SAFFRON FORMULAT.",
+      "SANOFI*",
+      "SIGNOVA PHARMA",
+      "SUN*",
+      "SYSTOPIC",
+      "TROIKAA PHARMA",
+      "ZYDUS CADILA*"
+    ]
+  },
+  {
+    "molecule": "OZENOXACIN",
+    "period": "Nov'26",
+    "monthVal": 407.34,
+    "matVal": 5096.14,
+    "monthUnits": 3957331.0,
+    "matUnits": 3957331.0,
+    "growth": -5.7,
+    "companyCount": 27,
+    "companies": [
+      "ABBOTT*",
+      "AJANTA PHARMA",
+      "ALKEM*",
+      "CIPLA*",
+      "ENCORE HEALTH.",
+      "ERIS LIFESCIENCES*",
+      "GLADSTONE PHARMA",
+      "GLENMARK PHARMA",
+      "GLOWDERMA LABS",
+      "HETERO HEALTHCARE*",
+      "INDOCO*",
+      "INTAS PHARMA*",
+      "KLM LABS",
+      "LA PRISTINE BIO",
+      "LINCOLN PHARMA",
+      "MACLEODS PHARMA",
+      "MANKIND",
+      "MARTIN HARRIS",
+      "MED MANOR ORGANICS",
+      "MEDLEY PHARMA",
+      "MICRO LABS*",
+      "OLCARE LAB",
+      "PREMIER NUTRACEUT.",
+      "SUN*",
+      "TALENT",
+      "TORRENT PHARMA*",
+      "ZYDUS CADILA*"
+    ]
+  },
+  {
+    "molecule": "ZIRCONIUM CYCLOSILICATE",
+    "period": "Nov'26",
+    "monthVal": 668.45,
+    "matVal": 4775.47,
+    "monthUnits": 910898.0,
+    "matUnits": 910898.0,
+    "growth": null,
+    "companyCount": 2,
+    "companies": [
+      "ASTRAZENECA",
+      "SUN*"
+    ]
+  },
+  {
+    "molecule": "ATROPINE",
+    "period": "Nov'26",
+    "monthVal": 363.01,
+    "matVal": 4393.89,
+    "monthUnits": 6384383.0,
+    "matUnits": 6384383.0,
+    "growth": 10.2,
+    "companyCount": 27,
+    "companies": [
+      "AROMED PHARMA",
+      "AUROLAB",
+      "BELL PHARMA",
+      "BENNET PHARMA",
+      "ENTOD",
+      "EXELTIS",
+      "GREENCO",
+      "INTAS PHARMA*",
+      "JAWA",
+      "KAIZEN DRUGS",
+      "LIFE PHARMA",
+      "LUPIN LIMITED",
+      "MICRO LABS*",
+      "NEOMEDIX HEALTHCAR",
+      "NEON LABS",
+      "NRI VISION CARE",
+      "OPTHO LIFESCIENCES",
+      "OPTHO PHARMA",
+      "PHARMATAK OPHTHAL.",
+      "RAYMED PHARMA",
+      "SAPIENT LAB",
+      "SENTISS PHARMA",
+      "SUN*",
+      "SUNWAYS",
+      "SYNTHO PHARMA",
+      "THEMIS MEDICARE",
+      "WOCKHARDT LTD*"
+    ]
+  },
+  {
+    "molecule": "MAGNESIUM",
+    "period": "Nov'26",
+    "monthVal": 292.68,
+    "matVal": 3661.11,
+    "monthUnits": 7098721.0,
+    "matUnits": 7098721.0,
+    "growth": 15.9,
+    "companyCount": 21,
+    "companies": [
+      "ALNICHE*",
+      "ANTHEM BIOPHARMA",
+      "BLISSON MEDIPLUS",
+      "CUREWIN HYLICO.",
+      "DEY S",
+      "ELBRIT LIFE SCIEN.",
+      "ERIS LIFESCIENCES*",
+      "INDO-FRENCH LABS",
+      "INTAS PHARMA*",
+      "JAGSON PAL",
+      "K C LABS",
+      "MATTEO HEALTHCARE.",
+      "MEYER ORGANICS",
+      "NEON LABS",
+      "SAI MIRRA INNOPHA.",
+      "SIRI",
+      "STEADFAST MEDISHIE",
+      "TAS MED",
+      "THEMIS MEDICARE",
+      "TRITON HEALTHCARE",
+      "WEST COAST PHARMA"
+    ]
+  },
+  {
+    "molecule": "DANAZOL",
+    "period": "Nov'26",
+    "monthVal": 261.52,
+    "matVal": 3647.55,
+    "monthUnits": 1244254.0,
+    "matUnits": 1244254.0,
+    "growth": -17.4,
+    "companyCount": 8,
+    "companies": [
+      "AR EX",
+      "CIPLA*",
+      "EAST WEST PHARMA",
+      "MSN LABS",
+      "SERUM INSTITUTE",
+      "SUN*",
+      "UNITED BIOTECH",
+      "WIN MEDICARE"
+    ]
+  },
+  {
+    "molecule": "DAPAGLIFLOZIN + SACUBITRIL + VALSARTAN",
+    "period": "Nov'26",
+    "monthVal": 337.82,
+    "matVal": 2440.44,
+    "monthUnits": 1210347.0,
+    "matUnits": 1210347.0,
+    "growth": null,
+    "companyCount": 7,
+    "companies": [
+      "ALKEM*",
+      "CIPLA*",
+      "DR.REDDYS LABS*",
+      "LUPIN LIMITED",
+      "MANKIND",
+      "TORRENT PHARMA*",
+      "U S V"
+    ]
+  },
+  {
+    "molecule": "TUCATINIB",
+    "period": "Nov'26",
+    "monthVal": 254.91,
+    "matVal": 2301.61,
+    "monthUnits": 13147.0,
+    "matUnits": 13147.0,
+    "growth": 388.0,
+    "companyCount": 6,
+    "companies": [
+      "BDR PHARMA",
+      "HETERO HEALTHCARE*",
+      "INTAS PHARMA*",
+      "MSN LABS",
+      "NATCO PHARMA",
+      "ZYDUS CADILA*"
+    ]
+  },
+  {
+    "molecule": "ACETYL-L-CARNITINE + BOSWELLIA SERRATIA + CURCUMA LONGA + PALMITOYLETHANOLAMIDE + URIDINE",
+    "period": "Nov'26",
+    "monthVal": 213.0,
+    "matVal": 2130.38,
+    "monthUnits": 691778.0,
+    "matUnits": 691778.0,
+    "growth": 91.9,
+    "companyCount": 3,
+    "companies": [
+      "AAREEN HEALTHCARE",
+      "CIPLA*",
+      "LINUX LAB"
+    ]
+  },
+  {
+    "molecule": "MAGNESIUM + MELATONIN + UBIDECARENONE",
+    "period": "Nov'26",
+    "monthVal": 204.37,
+    "matVal": 2069.27,
+    "monthUnits": 233318.0,
+    "matUnits": 233318.0,
+    "growth": 39.3,
+    "companyCount": 3,
+    "companies": [
+      "INTAS PHARMA*",
+      "SUN*",
+      "UNIZA HEALTHCARE"
+    ]
+  },
+  {
+    "molecule": "BENZALKONIUM CHLORIDE + BORIC ACID + CHLORPHENAMINE + HYPROMELLOSE + PHENYLEPHRINE",
+    "period": "Nov'26",
+    "monthVal": 181.99,
+    "matVal": 1927.51,
+    "monthUnits": 3130768.0,
+    "matUnits": 3130768.0,
+    "growth": 166.4,
+    "companyCount": 1,
+    "companies": [
+      "INTAS PHARMA*"
+    ]
+  },
+  {
+    "molecule": "DULOXETINE + MECOBALAMIN + PREGABALIN",
+    "period": "Nov'26",
+    "monthVal": 162.86,
+    "matVal": 1911.2,
+    "monthUnits": 952942.0,
+    "matUnits": 952942.0,
+    "growth": 110.9,
+    "companyCount": 7,
+    "companies": [
+      "AAREEN HEALTHCARE",
+      "ALKEM*",
+      "ERIS LIFESCIENCES*",
+      "INTAS PHARMA*",
+      "LA RENON HEALTHCA.",
+      "MEDLEY PHARMA",
+      "TORRENT PHARMA*"
+    ]
+  },
+  {
+    "molecule": "METHENAMINE",
+    "period": "Nov'26",
+    "monthVal": 184.19,
+    "matVal": 1750.74,
+    "monthUnits": 801079.0,
+    "matUnits": 801079.0,
+    "growth": 1507.6,
+    "companyCount": 5,
+    "companies": [
+      "CIPLA*",
+      "DR.REDDYS LABS*",
+      "INTAS PHARMA*",
+      "MICRO LABS*",
+      "TORRENT PHARMA*"
+    ]
+  },
+  {
+    "molecule": "FOLIC ACID + PRASTERONE",
+    "period": "Nov'26",
+    "monthVal": 115.65,
+    "matVal": 1540.56,
+    "monthUnits": 903264.0,
+    "matUnits": 903264.0,
+    "growth": 76.9,
+    "companyCount": 5,
+    "companies": [
+      "ALEMBIC",
+      "HBC LIFESCIENCE",
+      "MANKIND",
+      "SUN*",
+      "SYNOKEM"
+    ]
+  },
+  {
+    "molecule": "ICOSAPENT",
+    "period": "Nov'26",
+    "monthVal": 113.68,
+    "matVal": 1485.07,
+    "monthUnits": 902258.0,
+    "matUnits": 902258.0,
+    "growth": 99.7,
+    "companyCount": 3,
+    "companies": [
+      "BDR PHARMA",
+      "DR.REDDYS LABS*",
+      "LLOYD HEALTHCARE"
+    ]
+  },
+  {
+    "molecule": "BISOPROLOL + DAPAGLIFLOZIN",
+    "period": "Nov'26",
+    "monthVal": 145.65,
+    "matVal": 1455.32,
+    "monthUnits": 889336.0,
+    "matUnits": 889336.0,
+    "growth": 229.9,
+    "companyCount": 12,
+    "companies": [
+      "ALKEM*",
+      "CIPLA*",
+      "DR.REDDYS LABS*",
+      "ERIS LIFESCIENCES*",
+      "LLOYD HEALTHCARE",
+      "MANKIND",
+      "MICRO LABS*",
+      "NATCO PHARMA",
+      "SUN*",
+      "TORRENT PHARMA*",
+      "WALRON HEALTHCARE",
+      "ZYDUS CADILA*"
+    ]
+  },
+  {
+    "molecule": "SELEXIPAG",
+    "period": "Nov'26",
+    "monthVal": 111.79,
+    "matVal": 1318.81,
+    "monthUnits": 154017.0,
+    "matUnits": 154017.0,
+    "growth": 32.6,
+    "companyCount": 3,
+    "companies": [
+      "CIPLA*",
+      "MSN LABS",
+      "WONSET HEALTHCARE"
+    ]
+  },
+  {
+    "molecule": "GUANYLIC ACID + LACTOFERRIN",
+    "period": "Nov'26",
+    "monthVal": 97.86,
+    "matVal": 1309.01,
+    "monthUnits": 241288.0,
+    "matUnits": 241288.0,
+    "growth": 0.7,
+    "companyCount": 1,
+    "companies": [
+      "LA RENON HEALTHCA."
+    ]
+  },
+  {
+    "molecule": "MELATONIN + UBIDECARENONE",
+    "period": "Nov'26",
+    "monthVal": 87.64,
+    "matVal": 1294.44,
+    "monthUnits": 344300.0,
+    "matUnits": 344300.0,
+    "growth": 71.5,
+    "companyCount": 3,
+    "companies": [
+      "MANKIND",
+      "SUN*",
+      "VASU ORGANICS"
+    ]
+  },
+  {
+    "molecule": "PLECANATIDE",
+    "period": "Nov'26",
+    "monthVal": 78.69,
+    "matVal": 992.07,
+    "monthUnits": 136412.0,
+    "matUnits": 136412.0,
+    "growth": 35.3,
+    "companyCount": 5,
+    "companies": [
+      "EMCURE*",
+      "ERIS LIFESCIENCES*",
+      "MSN LABS",
+      "NATCO PHARMA",
+      "ZYDUS CADILA*"
+    ]
+  },
+  {
+    "molecule": "FESOTERODINE",
+    "period": "Nov'26",
+    "monthVal": 71.34,
+    "matVal": 828.91,
+    "monthUnits": 507727.0,
+    "matUnits": 507727.0,
+    "growth": 22.6,
+    "companyCount": 1,
+    "companies": [
+      "MSN LABS"
+    ]
+  },
+  {
+    "molecule": "GUANYLIC ACID + LACTOFERRIN + MAGNESIUM",
+    "period": "Nov'26",
+    "monthVal": 73.84,
+    "matVal": 797.08,
+    "monthUnits": 122863.0,
+    "matUnits": 122863.0,
+    "growth": 122.8,
+    "companyCount": 1,
+    "companies": [
+      "LA RENON HEALTHCA."
+    ]
+  },
+  {
+    "molecule": "ALLANTOIN + ARBUTIN + ARGININE + CHONDRUS CRISPUS + CITRIC ACID + GLYCEROL + GLYCOLIC ACID",
+    "period": "Nov'26",
+    "monthVal": 75.5,
+    "matVal": 733.5,
+    "monthUnits": 127284.0,
+    "matUnits": 127284.0,
+    "growth": null,
+    "companyCount": 1,
+    "companies": [
+      "SUN*"
+    ]
+  },
+  {
+    "molecule": "COLECALCIFEROL + GLUTATHIONE + MAGNESIUM + MELATONIN + UBIDECARENONE",
+    "period": "Nov'26",
+    "monthVal": 86.49,
+    "matVal": 692.23,
+    "monthUnits": 45450.0,
+    "matUnits": 45450.0,
+    "growth": null,
+    "companyCount": 1,
+    "companies": [
+      "MEYER ORGANICS"
+    ]
+  },
+  {
+    "molecule": "ASCORBIC ACID + BOSWELLIA SERRATIA + COLLAGEN + CURCUMA LONGA + MUCOPOLYSACCHARIDASES",
+    "period": "Nov'26",
+    "monthVal": 116.78,
+    "matVal": 674.28,
+    "monthUnits": 161080.0,
+    "matUnits": 161080.0,
+    "growth": 25029.5,
+    "companyCount": 3,
+    "companies": [
+      "MACLEODS PHARMA",
+      "SUNDYOTA NUMANDIS",
+      "UNIVERSAL NUTRISC."
+    ]
+  },
+  {
+    "molecule": "INULIN + LACTITOL + PLANTAGO OVATA",
+    "period": "Nov'26",
+    "monthVal": 37.87,
+    "matVal": 524.39,
+    "monthUnits": 601744.0,
+    "matUnits": 601744.0,
+    "growth": 277.3,
+    "companyCount": 2,
+    "companies": [
+      "LA RENON HEALTHCA.",
+      "MEGHMANI LIFESCI."
+    ]
+  },
+  {
+    "molecule": "MELATONIN + MILK PROTEINS",
+    "period": "Nov'26",
+    "monthVal": 43.29,
+    "matVal": 523.33,
+    "monthUnits": 308768.0,
+    "matUnits": 308768.0,
+    "growth": 560.7,
+    "companyCount": 1,
+    "companies": [
+      "TORRENT PHARMA*"
+    ]
+  },
+  {
+    "molecule": "FLUORINE + SODIUM",
+    "period": "Nov'26",
+    "monthVal": 43.88,
+    "matVal": 480.02,
+    "monthUnits": 339143.0,
+    "matUnits": 339143.0,
+    "growth": 176.5,
+    "companyCount": 3,
+    "companies": [
+      "ABBOTT*",
+      "COLGATE-PALMOLIVE",
+      "DR.REDDYS LABS*"
+    ]
+  },
+  {
+    "molecule": "ALPHA-GALACTOSIDASE + DIASTASE + LIPASE + PAPAIN",
+    "period": "Nov'26",
+    "monthVal": 26.96,
+    "matVal": 395.37,
+    "monthUnits": 297087.0,
+    "matUnits": 297087.0,
+    "growth": 259.3,
+    "companyCount": 1,
+    "companies": [
+      "MACLEODS PHARMA"
+    ]
+  },
+  {
+    "molecule": "AMOXICILLIN + CLARITHROMYCIN + VONOPRAZAN",
+    "period": "Nov'26",
+    "monthVal": 304.5,
+    "matVal": 387.02,
+    "monthUnits": 260912.0,
+    "matUnits": 260912.0,
+    "growth": null,
+    "companyCount": 7,
+    "companies": [
+      "ERIS LIFESCIENCES*",
+      "HETERO HEALTHCARE*",
+      "LUPIN LIMITED",
+      "MACLEODS PHARMA",
+      "MANKIND",
+      "SANATRA HEALTHCARE",
+      "TORRENT PHARMA*"
+    ]
+  },
+  {
+    "molecule": "ISOLEUCINE + LEUCINE + VALINE + ZINC",
+    "period": "Nov'26",
+    "monthVal": 30.01,
+    "matVal": 378.42,
+    "monthUnits": 323011.0,
+    "matUnits": 323011.0,
+    "growth": 51.7,
+    "companyCount": 1,
+    "companies": [
+      "LA RENON HEALTHCA."
+    ]
+  },
+  {
+    "molecule": "BISOPROLOL + DAPAGLIFLOZIN + SACUBITRIL + VALSARTAN",
+    "period": "Nov'26",
+    "monthVal": 44.11,
+    "matVal": 378.26,
+    "monthUnits": 914007.0,
+    "matUnits": 914007.0,
+    "growth": null,
+    "companyCount": 1,
+    "companies": [
+      "ERIS LIFESCIENCES*"
+    ]
+  },
+  {
+    "molecule": "ASTAXANTHIN + LEVOCARNITINE + UBIQUINOL",
+    "period": "Nov'26",
+    "monthVal": 101.12,
+    "matVal": 266.21,
+    "monthUnits": 31764.0,
+    "matUnits": 31764.0,
+    "growth": null,
+    "companyCount": 1,
+    "companies": [
+      "SUN*"
+    ]
+  },
+  {
+    "molecule": "TAPINAROF",
+    "period": "Nov'26",
+    "monthVal": 138.63,
+    "matVal": 177.86,
+    "monthUnits": 21070.0,
+    "matUnits": 21070.0,
+    "growth": null,
+    "companyCount": 3,
+    "companies": [
+      "DR.REDDYS LABS*",
+      "ERIS LIFESCIENCES*",
+      "TORRENT PHARMA*"
+    ]
+  },
+  {
+    "molecule": "PELARGONIUM SIDOIDES",
+    "period": "Nov'26",
+    "monthVal": 30.95,
+    "matVal": 170.54,
+    "monthUnits": 142145.0,
+    "matUnits": 142145.0,
+    "growth": null,
+    "companyCount": 3,
+    "companies": [
+      "ARISTO PHARMA*",
+      "CIPLA*",
+      "SUN*"
+    ]
+  },
+  {
+    "molecule": "ACETYLCYSTEINE + ASCORBIC ACID + GLUTATHIONE + SELENIUM",
+    "period": "Nov'26",
+    "monthVal": 19.87,
+    "matVal": 144.4,
+    "monthUnits": 7745.0,
+    "matUnits": 7745.0,
+    "growth": null,
+    "companyCount": 1,
+    "companies": [
+      "ALKEM*"
+    ]
+  },
+  {
+    "molecule": "DIAZOXIDE",
+    "period": "Nov'26",
+    "monthVal": 21.95,
+    "matVal": 131.75,
+    "monthUnits": 8015.0,
+    "matUnits": 8015.0,
+    "growth": 84.0,
+    "companyCount": 2,
+    "companies": [
+      "JOLLY PHARMA",
+      "SAMARTH PHARMA"
+    ]
+  },
+  {
+    "molecule": "SERINE",
+    "period": "Nov'26",
+    "monthVal": 8.43,
+    "matVal": 121.09,
+    "monthUnits": 216104.0,
+    "matUnits": 216104.0,
+    "growth": 2904.8,
+    "companyCount": 1,
+    "companies": [
+      "MACLEODS PHARMA"
+    ]
+  },
+  {
+    "molecule": "GINKGO BILOBA EXTRACT + MAGNESIUM THREONATE",
+    "period": "Nov'26",
+    "monthVal": 8.43,
+    "matVal": 111.14,
+    "monthUnits": 29174.0,
+    "matUnits": 29174.0,
+    "growth": 725.1,
+    "companyCount": 1,
+    "companies": [
+      "ERIS LIFESCIENCES*"
+    ]
+  },
+  {
+    "molecule": "ACETYLCYSTEINE + HYALURONIC ACID",
+    "period": "Nov'26",
+    "monthVal": 11.91,
+    "matVal": 93.45,
+    "monthUnits": 44120.0,
+    "matUnits": 44120.0,
+    "growth": null,
+    "companyCount": 1,
+    "companies": [
+      "CIPLA*"
+    ]
+  },
+  {
+    "molecule": "GLIMEPIRIDE + METFORMIN + SITAGLIPTIN (XR)",
+    "period": "Nov'26",
+    "monthVal": 78.13,
+    "matVal": 85.77,
+    "monthUnits": 67327.0,
+    "matUnits": 67327.0,
+    "growth": null,
+    "companyCount": 3,
+    "companies": [
+      "ARISTO PHARMA*",
+      "SUN*",
+      "TORRENT PHARMA*"
+    ]
+  },
+  {
+    "molecule": "DERMATOPHAGOIDES FARINAE + DERMATOPHAGOIDES PTERONYSSINUS",
+    "period": "Nov'26",
+    "monthVal": 8.49,
+    "matVal": 85.55,
+    "monthUnits": 4154.0,
+    "matUnits": 4154.0,
+    "growth": 1125.4,
+    "companyCount": 1,
+    "companies": [
+      "DR.REDDYS LABS*"
+    ]
+  },
+  {
+    "molecule": "ESAXERENONE",
+    "period": "Nov'26",
+    "monthVal": 59.74,
+    "matVal": 82.98,
+    "monthUnits": 27228.0,
+    "matUnits": 27228.0,
+    "growth": null,
+    "companyCount": 1,
+    "companies": [
+      "ERIS LIFESCIENCES*"
+    ]
+  },
+  {
+    "molecule": "ELUXADOLINE",
+    "period": "Nov'26",
+    "monthVal": 36.99,
+    "matVal": 75.74,
+    "monthUnits": 13687.0,
+    "matUnits": 13687.0,
+    "growth": null,
+    "companyCount": 1,
+    "companies": [
+      "SUN*"
+    ]
+  },
+  {
+    "molecule": "GEFAPIXANT",
+    "period": "Nov'26",
+    "monthVal": 60.15,
+    "matVal": 60.15,
+    "monthUnits": 27223.0,
+    "matUnits": 27223.0,
+    "growth": null,
+    "companyCount": 1,
+    "companies": [
+      "SUN*"
+    ]
+  },
+  {
+    "molecule": "HYDROXYMETHYLBUTYRATE",
+    "period": "Nov'26",
+    "monthVal": 10.19,
+    "matVal": 55.7,
+    "monthUnits": 18745.0,
+    "matUnits": 18745.0,
+    "growth": null,
+    "companyCount": 1,
+    "companies": [
+      "TABLETS INDIA"
+    ]
+  },
+  {
+    "molecule": "CINNAMOMUM ZEYLANICUM + PRUNUS AMYGDALUS (DULCIS) + SYZYGIUM AROMATICUM",
+    "period": "Nov'26",
+    "monthVal": 0.33,
+    "matVal": 2.45,
+    "monthUnits": 2037.0,
+    "matUnits": 2037.0,
+    "growth": null,
+    "companyCount": 1,
+    "companies": [
+      "JAGSON PAL"
+    ]
+  },
+  {
+    "molecule": "FOSRAVUCONAZOLE",
+    "period": "Nov'26",
+    "monthVal": 0.1,
+    "matVal": 0.1,
+    "monthUnits": 26.0,
+    "matUnits": 26.0,
+    "growth": null,
+    "companyCount": 1,
+    "companies": [
+      "DR.REDDYS LABS*"
+    ]
+  }
+];
+
+    let sortState = { key: "matVal", dir: "desc" };
+
+    const els = {
+      matOp: document.getElementById("matOp"),
+      matVal: document.getElementById("matVal"),
+      monthOp: document.getElementById("monthOp"),
+      monthVal: document.getElementById("monthVal"),
+      growthOp: document.getElementById("growthOp"),
+      growthVal: document.getElementById("growthVal"),
+      compOp: document.getElementById("compOp"),
+      compVal: document.getElementById("compVal"),
+      searchInput: document.getElementById("searchInput"),
+      includeNaGrowth: document.getElementById("includeNaGrowth"),
+      resetBtn: document.getElementById("resetBtn"),
+      exportBtn: document.getElementById("exportBtn"),
+      tableBody: document.getElementById("tableBody"),
+      statCount: document.getElementById("statCount"),
+      statMat: document.getElementById("statMat"),
+      statMonth: document.getElementById("statMonth"),
+      statAvgComp: document.getElementById("statAvgComp"),
+      filterSummary: document.getElementById("filterSummary"),
+    };
+
+    function compare(value, op, threshold) {
+      if (Number.isNaN(threshold)) return true;
+      switch (op) {
+        case ">":  return value > threshold;
+        case ">=": return value >= threshold;
+        case "<":  return value < threshold;
+        case "<=": return value <= threshold;
+        case "=":  return value === threshold;
+        default:   return true;
+      }
+    }
+
+    function fmtNum(val, decimals = 2) {
+      return Number(val).toLocaleString("en-IN", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      });
+    }
+
+    function getFilteredData() {
+      const matT = parseFloat(els.matVal.value);
+      const monthT = parseFloat(els.monthVal.value);
+      const growthT = parseFloat(els.growthVal.value);
+      const compT = parseFloat(els.compVal.value);
+      const query = els.searchInput.value.trim().toLowerCase();
+      const includeNa = els.includeNaGrowth.checked;
+
+      const filtered = DRUG_DATA.filter((d) => {
+        if (!compare(d.matVal, els.matOp.value, matT)) return false;
+        if (!compare(d.monthVal, els.monthOp.value, monthT)) return false;
+        if (!compare(d.companyCount, els.compOp.value, compT)) return false;
+
+        if (d.growth === null) {
+          if (!includeNa) return false;
+        } else {
+          if (!compare(d.growth, els.growthOp.value, growthT)) return false;
+        }
+
+        if (query) {
+          const inMol = d.molecule.toLowerCase().includes(query);
+          const inComp = d.companies.some((c) => c.toLowerCase().includes(query));
+          if (!inMol && !inComp) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        const k = sortState.key;
+        const dir = sortState.dir === "asc" ? 1 : -1;
+        if (k === "molecule") {
+          return a.molecule.localeCompare(b.molecule) * dir;
+        }
+        const va = a[k] === null ? -Infinity : a[k];
+        const vb = b[k] === null ? -Infinity : b[k];
+        return (va - vb) * dir;
+      });
+
+      return filtered;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      const rows = getFilteredData();
+
+      // Update summary stats
+      const totalMat = rows.reduce((s, r) => s + r.matVal, 0);
+      const totalMonth = rows.reduce((s, r) => s + r.monthVal, 0);
+      const avgComp = rows.length ? rows.reduce((s, r) => s + r.companyCount, 0) / rows.length : 0;
+
+      els.statCount.textContent = `${rows.length} of ${DRUG_DATA.length}`;
+      els.statMat.textContent = `${fmtNum(totalMat)} Lacs (${fmtNum(totalMat / 100)} Cr)`;
+      els.statMonth.textContent = `${fmtNum(totalMonth)} Lacs`;
+      els.statAvgComp.textContent = fmtNum(avgComp, 1);
+
+      els.filterSummary.textContent =
+        `Active filter: MAT ${els.matOp.value} ${els.matVal.value || "any"} | ` +
+        `Month ${els.monthOp.value} ${els.monthVal.value || "any"} | ` +
+        `Growth ${els.growthOp.value} ${els.growthVal.value || "any"}% | ` +
+        `Companies ${els.compOp.value} ${els.compVal.value || "any"}`;
+
+      // Update sort indicators
+      document.querySelectorAll("thead th[data-key]").forEach((th) => {
+        const icon = th.querySelector(".sort-icon");
+        if (!icon) return;
+        if (th.dataset.key === sortState.key) {
+          icon.textContent = sortState.dir === "asc" ? "▲" : "▼";
+        } else {
+          icon.textContent = "⇅";
+        }
+      });
+
+      if (!rows.length) {
+        els.tableBody.innerHTML =
+          `<tr><td colspan="7" class="empty-state">No drugs match the current filter criteria. Try adjusting MAT, Month, Growth, or Companies above.</td></tr>`;
+        return;
+      }
+
+      els.tableBody.innerHTML = rows
+        .map((d, idx) => {
+          let growthHtml = '<span class="growth-na">N/A (New)</span>';
+          if (d.growth !== null) {
+            const cls = d.growth >= 0 ? "growth-pos" : "growth-neg";
+            growthHtml = `<span class="${cls}">${fmtNum(d.growth, 1)}%</span>`;
+          }
+          const pills = d.companies
+            .map((c) => `<span class="pill">${escapeHtml(c)}</span>`)
+            .join("");
+
+          return `
+            <tr>
+              <td class="num">${idx + 1}</td>
+              <td class="mol-name">${escapeHtml(d.molecule)}</td>
+              <td class="num">${fmtNum(d.matVal)}</td>
+              <td class="num">${fmtNum(d.monthVal)}</td>
+              <td class="num">${growthHtml}</td>
+              <td class="num"><span class="count-badge">${d.companyCount}</span></td>
+              <td><div class="company-pills">${pills}</div></td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    // Wire events
+    [
+      els.matOp, els.matVal,
+      els.monthOp, els.monthVal,
+      els.growthOp, els.growthVal,
+      els.compOp, els.compVal,
+      els.searchInput, els.includeNaGrowth
+    ].forEach((el) => el.addEventListener("input", render));
+
+    document.querySelectorAll("thead th[data-key]").forEach((th) => {
+      const key = th.dataset.key;
+      if (key === "rank" || key === "companies") return;
+      th.addEventListener("click", () => {
+        if (sortState.key === key) {
+          sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
+        } else {
+          sortState.key = key;
+          sortState.dir = key === "molecule" ? "asc" : "desc";
+        }
+        render();
+      });
+    });
+
+    els.resetBtn.addEventListener("click", () => {
+      els.matOp.value = ">";
+      els.matVal.value = "100";
+      els.monthOp.value = ">=";
+      els.monthVal.value = "0";
+      els.growthOp.value = ">";
+      els.growthVal.value = "15";
+      els.compOp.value = "<";
+      els.compVal.value = "6";
+      els.searchInput.value = "";
+      els.includeNaGrowth.checked = false;
+      sortState = { key: "matVal", dir: "desc" };
+      render();
+    });
+
+    els.exportBtn.addEventListener("click", () => {
+      const rows = getFilteredData();
+      const headers = ["Rank", "Molecule", "MAT Nov'26 (Lacs)", "Month Nov'26 (Lacs)", "MAT Growth (%)", "# Companies", "Companies"];
+      const csvRows = [headers.join(",")];
+      rows.forEach((d, i) => {
+        const line = [
+          i + 1,
+          `"${d.molecule.replace(/"/g, '""')}"`,
+          d.matVal,
+          d.monthVal,
+          d.growth === null ? "N/A" : d.growth,
+          d.companyCount,
+          `"${d.companies.join("; ").replace(/"/g, '""')}"`,
+        ];
+        csvRows.push(line.join(","));
+      });
+      const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "drug_opportunity_screener.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    render();
+  </script>
+</body>
+</html>
