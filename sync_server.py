@@ -105,6 +105,7 @@ class ScreenerHandler(SimpleHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
         if self.path.startswith("/data.js") or self.path.startswith("/patents.js") or self.path.startswith("/api/"):
             self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
         super().end_headers()
@@ -207,8 +208,11 @@ class ScreenerHandler(SimpleHTTPRequestHandler):
         self._send_json({"error": "Not found"}, status=404)
 
     def log_message(self, format, *args):
-        if args and str(args[0]).startswith(("POST /api/", "GET /api/health", "GET /api/report")):
-            super().log_message(format, *args)
+        try:
+            if args and str(args[0]).startswith(("POST /api/", "GET /api/health", "GET /api/report")):
+                super().log_message(format, *args)
+        except Exception:
+            pass
 
 
 def main():
