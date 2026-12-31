@@ -3,7 +3,7 @@ import os
 import re
 import sqlite3
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime
 
 import openpyxl
@@ -711,8 +711,48 @@ def match_exclude_files(ims_data, exclude_dir, progress_cb=None):
     return file_display_names, mol_to_file_ids
 
 
-def run_sync(progress_cb=None):
+def run_sync(progress_cb=None, scope="all"):
     t0 = time.time()
+    scope = (scope or "all").strip().lower()
+    if scope not in {"all", "ims", "sec_mom", "sec_apps", "patents"}:
+        scope = "all"
+
+    if scope == "sec_mom":
+        _emit(progress_cb, "Scanning 1 Search\\SEC\\MOM PDFs...", 15)
+        sec_mom_count = write_sec_mom_js()
+        elapsed = round(time.time() - t0, 1)
+        _emit(progress_cb, "SEC MOM sync complete.", 100)
+        return {
+            "scope": "sec_mom",
+            "syncedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "elapsedSec": elapsed,
+            "secMomCount": sec_mom_count,
+        }
+
+    if scope == "sec_apps":
+        _emit(progress_cb, "Scanning 1 Search\\SEC\\Applications files...", 15)
+        sec_apps_count = write_sec_apps_js()
+        elapsed = round(time.time() - t0, 1)
+        _emit(progress_cb, "SEC Applications sync complete.", 100)
+        return {
+            "scope": "sec_apps",
+            "syncedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "elapsedSec": elapsed,
+            "secAppsCount": sec_apps_count,
+        }
+
+    if scope == "patents":
+        _emit(progress_cb, "Scanning 1 Search\\Patent files...", 15)
+        patent_count = write_patents_js()
+        elapsed = round(time.time() - t0, 1)
+        _emit(progress_cb, "Patents sync complete.", 100)
+        return {
+            "scope": "patents",
+            "syncedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "elapsedSec": elapsed,
+            "patentCount": patent_count,
+        }
+
     ims_path, ni_path, tracker_path = find_measure_files(MEASURE_DIR)
 
     latest_period_iso, ims_data = scan_ims_total(ims_path, progress_cb=progress_cb)
@@ -723,14 +763,18 @@ def run_sync(progress_cb=None):
 
     excl_files, mol_to_excl_ids = match_exclude_files(ims_data, EXCLUDE_DIR, progress_cb=progress_cb)
 
-    _emit(progress_cb, "Scanning 1 Search\\Patent files...", 91)
-    patent_count = write_patents_js()
+    patent_count = None
+    sec_apps_count = None
+    sec_mom_count = None
+    if scope == "all":
+        _emit(progress_cb, "Scanning 1 Search\\Patent files...", 91)
+        patent_count = write_patents_js()
 
-    _emit(progress_cb, "Scanning 1 Search\\SEC\\Applications files...", 93)
-    sec_apps_count = write_sec_apps_js()
+        _emit(progress_cb, "Scanning 1 Search\\SEC\\Applications files...", 93)
+        sec_apps_count = write_sec_apps_js()
 
-    _emit(progress_cb, "Scanning 1 Search\\SEC\\MOM PDFs...", 95)
-    sec_mom_count = write_sec_mom_js()
+        _emit(progress_cb, "Scanning 1 Search\\SEC\\MOM PDFs...", 95)
+        sec_mom_count = write_sec_mom_js()
 
     _emit(progress_cb, "Writing compact data.js...", 98)
 
@@ -796,6 +840,7 @@ def run_sync(progress_cb=None):
 
     elapsed = round(time.time() - t0, 1)
     summary = {
+        "scope": scope,
         "syncedAt": synced_at,
         "periodDate": latest_period_iso,
         "elapsedSec": elapsed,
@@ -805,10 +850,13 @@ def run_sync(progress_cb=None):
         "excludeFileCount": len(excl_files),
         "excludeFiles": excl_files,
         "excludeMatchedMolecules": excl_count,
-        "patentCount": patent_count,
-        "secAppsCount": sec_apps_count,
-        "secMomCount": sec_mom_count,
     }
+    if patent_count is not None:
+        summary["patentCount"] = patent_count
+    if sec_apps_count is not None:
+        summary["secAppsCount"] = sec_apps_count
+    if sec_mom_count is not None:
+        summary["secMomCount"] = sec_mom_count
     _emit(progress_cb, "Sync complete.", 100)
     return summary
 
@@ -1427,6 +1475,9 @@ def scan_sec_mom_folder(mom_dir=SEC_MOM_DIR):
     seen = set()
     for rel in sorted(valid_keys):
         for it in cache.get(rel, {}).get("items", []):
+            # Skip leaked PDF header rows
+            if it["firm"].strip().lower() == "name of firm" and it["recommendation"].strip().lower() == "recommendations":
+                continue
             # Deduplicate duplicate PDF downloads like "(1).pdf"
             dkey = (it["date"], it["sec"].upper(), it["firm"].upper(), it["drug"][:80].upper(), it["recommendation"][:80].upper())
             if dkey in seen:
@@ -1438,11 +1489,214 @@ def scan_sec_mom_folder(mom_dir=SEC_MOM_DIR):
     return all_items
 
 
+_MOM_PREFIX_RE = re.compile(
+    r"^(?:"
+    r"F\.?\s*No\.?\s*:?\s*"
+    r"|File\s*No\.?\s*:?\s*"
+    r"|E-?Receipt\s*No\.?\s*:?\s*"
+    r"|E\s*Comp\.?\s*No\.?\s*:?\s*"
+    r"|Dated\s+\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\s*"
+    r"|Online\s+Submission\s*(?:\(\s*\d+\s*\))?\s*"
+    r"|\(\s*(?:Form\s+MD-\d+|FDC|SND|ND|CT|BIO|BABE|GCT|IMP|MD|MED|CI|VET|r-?\s*DNA|E)[^)]*\)\s*"
+    r"|(?:FDC|SND|ND|CT|BIO|BABE|GCT|IMP|MD|MED|CI|VET|r-?\s*DNA)(?:[/\-]\s*[A-Za-z0-9().]+(?:\s+\d{1,4})?)+(?:\s*-\s*eoffice)?\s*"
+    r"|(?:FDC|SND|ND|CT|BIO|BABE|GCT|IMP|MD|MED|CI|VET)[/\-][0-9A-Za-z/\-()]+(?:\s*-\s*eoffice)?\s*"
+    r"|E\s*-\s*\d{4,7}\s*"
+    r"|\d{5,7}/\d{4}/[A-Z]+\s*"
+    r"|\d{1,3}-\s*\d{1,4}/\d{4}-[A-Z]+\s*"
+    r"|\d{4,6}\s*(?=[A-Z])"
+    r"|and\s+(?=(?:FDC|SND|ND|CT|BIO|BABE)/)"
+    r"|Fixed\s+Dose\s+Combination\s+of\s+"
+    r"|FDC\s+of\s+"
+    r")+",
+    re.IGNORECASE,
+)
+
+_MOM_CUT_WORDS = (
+    r"tablets?|capsules?|caps?\b|injections?|inj\b|solutions?|suspensions?|creams?|ointments?|gels?|lotions?|"
+    r"sprays?|drops?|syrups?|powders?|inhalers?|inhalation|respules?|patches?|transdermal|suppositor(?:y|ies)|"
+    r"emulsions?|infusions?|concentrates?|pre-?filled|film[\s-]*coated|bilayer(?:ed)?|chewable|uncoated|"
+    r"dispersible|orally\s+disintegrating|extended[\s-]*release|sustained[\s-]*release|prolonged[\s-]*release|"
+    r"delayed[\s-]*release|controlled[\s-]*release|modified[\s-]*release|topical|ophthalmic|nasal|vaginal|"
+    r"rectal|sublingual|buccal|oral|intravenous|subcutaneous|intramuscular|intramammary|otic|liquid|"
+    r"pressurised|dry\s+powder|metered\s+dose|sterile|lyophilized|aqueous|lipid|soluble|coated|"
+    r"for\s+injection|for\s+infusion|for\s+oral|for\s+dogs|for\s+cows|for\s+cats|"
+    r"phase\s+[iv1-4]|permission\s+to|update\s+to|clinical\s+trial|protocol|delivered\s+by|"
+    r"susta\b|er\b|sr\b|pr\b|xr\b|cr\b|dr\b|mr\b"
+)
+_MOM_CUT_RE = re.compile(r"\b(?:" + _MOM_CUT_WORDS + r")\b.*", re.IGNORECASE)
+_MOM_NUM_CUT_RE = re.compile(
+    r"(?:\b\d+(?:[.,]\d+)?\s*(?:%|mg|mcg|ug|µg|g|gm|ml|l|iu|u|units?|million|billion|kcal|mmol|meq|kda|w/v|w/w|v/v)\b"
+    r"|\b\d+(?:\.\d+)?\s*(?:/\s*\d|%|per\b|\s*,\s*\d)).*",
+    re.IGNORECASE,
+)
+_MOM_PHARM_RE = re.compile(
+    r"\b(?:I\.?\s*P\.?|B\.?\s*P\.?|U\.?\s*S\.?\s*P\.?|Ph\.?\s*Eur\.?|E\.?\s*P\.?|J\.?\s*P\.?|I\.?\s*H\.?)\b",
+    re.IGNORECASE,
+)
+_MOM_SALT_WORDS = {
+    "hydrochloride", "hcl", "dihydrochloride", "fumarate", "hemifumarate",
+    "bisulphate", "bisulfate", "sulphate", "sulfate", "besylate", "besilate",
+    "succinate", "tartrate", "maleate", "mesylate", "citrate", "phosphate",
+    "acetate", "bromide", "chloride", "nitrate", "oxalate", "pamoate",
+    "dihydrate", "monohydrate", "trihydrate", "hydrate", "anhydrous",
+    "hemihydrate", "sesquihydrate", "trifenatate", "dipropionate", "propionate",
+    "furoate", "valerate", "acetonide", "propanediol", "tromethamine",
+    "meglumine", "benzoate", "tosylate", "lactate", "gluconate", "malate",
+    "hyclate", "subnitrate", "calcium", "sodium", "potassium", "disodium",
+    "dipotassium", "magnesium", "zinc", "as", "eq", "to", "equivalent",
+    "per", "in", "with", "of", "the", "for", "and",
+}
+_MOM_INORGANIC_FIRST = {
+    "calcium", "magnesium", "sodium", "potassium", "zinc", "aluminium",
+    "aluminum", "iron", "ferrous", "ferric", "lithium", "silver", "copper",
+    "barium", "bismuth",
+}
+_MOM_SYNONYMS = {
+    "glycopyrrolate": "Glycopyrronium",
+    "acetaminophen": "Paracetamol",
+}
+_MOM_BAD_AND_RIGHT = re.compile(
+    r"^(?:pre-?filled|single|multi|other|its|their|the|in|for|with|infusion|injection|solution|"
+    r"tablet|capsule|powder|suspension|cream|gel|ointment|pen|vial|syringe|cartridge|autoinjector|"
+    r"additional|revised|subsequent|market|manufacture|import)\b",
+    re.IGNORECASE,
+)
+
+
+def _mom_smart_title(s):
+    words = s.split()
+    out = []
+    for w in words:
+        if re.match(r"^[A-Z0-9]{2,}[-\dA-Z]*$", w) and any(ch.isdigit() for ch in w):
+            out.append(w)
+        elif w.upper() in {"HIV", "MMR", "HPV", "BCG", "COVID-19", "DNA", "RNA", "PFS", "SC", "IV", "IM", "MDI", "DPI", "HFO", "T4", "T3", "II", "III", "VIII", "IX", "B12", "D3", "K2", "IOL"}:
+            out.append(w.upper())
+        elif w.lower() in {"alfa", "beta", "gamma", "delta", "of", "and", "with", "in"}:
+            out.append(w.lower())
+        else:
+            out.append(w[0].upper() + w[1:].lower() if w else w)
+    res = " ".join(out)
+    return res[0].upper() + res[1:] if res else res
+
+
+def _clean_mom_component(comp):
+    c = comp.strip(" ,;:-•·/()[]")
+    if not c:
+        return ""
+    m_eq = re.search(r"\b(?:eq\.?|equivalent)\s+to\s+(.+)", c, re.IGNORECASE)
+    if m_eq:
+        c = m_eq.group(1).strip()
+    # Handle CODE (INN) pattern e.g. JNJ-61186372 (amivantamab) or PB016 (Vedolizumab)
+    m_code_inn = re.match(
+        r"^[A-Z0-9]{2,}(?:[-\s]?\d+[A-Z0-9]*)+(?:\s+or\s+[A-Z0-9-]+)?\s*\(\s*([A-Za-z][A-Za-z\s-]{3,40})\s*(?:\)|$)",
+        c,
+    )
+    if m_code_inn:
+        cand = m_code_inn.group(1).strip()
+        if not re.search(r"\b(?:mg|ml|mcg|iu|oral|topical|solution|injection|r-?dna|origin|er|sr)\b", cand, re.IGNORECASE):
+            c = cand
+    # Handle CODE / INN or INN / CODE
+    m_slash = re.match(r"^([A-Z]{2,}[-\s]?\d[\w-]*)\s*/\s*([A-Za-z][A-Za-z\s-]{3,})$", c)
+    if m_slash:
+        c = m_slash.group(2).strip()
+    m_slash2 = re.match(r"^([A-Za-z][A-Za-z\s-]{3,})\s*/\s*([A-Z]{2,}[-\s]?\d[\w-]*)$", c)
+    if m_slash2:
+        c = m_slash2.group(1).strip()
+    c = re.sub(r"\([^)]*\)", " ", c)
+    c = re.sub(r"\[[^\]]*\]", " ", c)
+    c = re.sub(r"\{[^}]*\}", " ", c)
+    c = _MOM_PHARM_RE.sub(" ", c)
+    c = _MOM_NUM_CUT_RE.sub("", c)
+    if "vaccine" not in c.lower():
+        c = _MOM_CUT_RE.sub("", c)
+    else:
+        c = re.sub(r"\b(?:phase\s+[iv1-4]|permission\s+to|update\s+to|clinical\s+trial|protocol).*", "", c, flags=re.IGNORECASE)
+    c = re.sub(r"\s+", " ", c).strip(" ,;:-•·/()[]®™")
+    words = c.split()
+    if words and words[0].lower() not in _MOM_INORGANIC_FIRST:
+        while len(words) > 1 and words[-1].lower().strip(".,") in _MOM_SALT_WORDS:
+            words.pop()
+    c = " ".join(words).strip(" ,;:-•·/()[]®™")
+    if not c or len(c) < 2:
+        return ""
+    low = c.lower()
+    if low in _MOM_SYNONYMS:
+        return _MOM_SYNONYMS[low]
+    return _mom_smart_title(c)
+
+
+def _extract_mom_molecule(drug_raw, rec_raw=""):
+    """Extract (display_name, canonical_key) for active molecule or combination."""
+    raw = (drug_raw or "").strip()
+    if not raw and rec_raw:
+        if re.match(r"^(?:FDC|SND|ND|CT|BIO|BABE|E-?\d)", rec_raw.strip(), re.IGNORECASE):
+            raw = rec_raw.strip()
+    if not raw:
+        return "", ""
+    low_raw = raw.lower()
+    if low_raw in {"no.", "no", "s.no.", "sr. no.", "file no.", "drug"} or "name of vaccine" in low_raw or "name of drug" in low_raw:
+        return "", ""
+    s = re.sub(r"\[\s*(?:BIO|FDC|SND|ND|CT|GCT|BABE)/[^\]]+\]", " ", raw, flags=re.IGNORECASE)
+    for _ in range(5):
+        ns = _MOM_PREFIX_RE.sub("", s).strip(" ,;:-")
+        if ns == s:
+            break
+        s = ns
+    m_num = re.match(r"^1\.\s*(.+?)(?:\s+2\.\s+.*)?$", s)
+    if m_num:
+        s = m_num.group(1).strip()
+    # Strip parenthetical strength blocks containing digits before splitting on +
+    s_clean = re.sub(r"\([^)]*\d[^)]*\)", " ", s)
+    s_clean = re.sub(r"\[[^\]]*\d[^\]]*\]", " ", s_clean)
+    # Normalize ", and " / ",and " in non-vaccine combinations (e.g. Budesonide, Glycopyrronium,and Formoterol)
+    if "vaccine" not in s_clean.lower() and re.search(r",\s*and\s+[A-Z]", s_clean):
+        s_clean = re.sub(r",\s*and\s+", " + ", s_clean)
+    parts = re.split(r"\s*\+\s*", s_clean)
+    if len(parts) == 1 and "vaccine" not in s_clean.lower():
+        # Split "DrugA / DrugB" when both sides are drug names (not sponsor codes)
+        m_sl = re.match(r"^([A-Za-z][A-Za-z\s-]{3,35})\s*/\s*([A-Za-z][A-Za-z\s-]{3,35})(?:\b.*)?$", parts[0].strip())
+        if m_sl and not re.search(r"\d", m_sl.group(1)) and not re.search(r"\d", m_sl.group(2)):
+            parts = [m_sl.group(1), m_sl.group(2)]
+        else:
+            m_and = re.split(r"\s+and\s+(?=[A-Z][a-z]{3,})", parts[0])
+            if len(m_and) > 1 and all(not _MOM_BAD_AND_RIGHT.match(p.strip()) for p in m_and[1:]):
+                parts = m_and
+    comps = []
+    seen_k = set()
+    for p in parts:
+        cl = _clean_mom_component(p)
+        if cl:
+            k = re.sub(r"[^A-Z0-9]+", " ", cl.upper()).strip()
+            if k and k not in seen_k:
+                seen_k.add(k)
+                comps.append((cl, k))
+    if not comps:
+        return "", ""
+    disp = " + ".join(c[0] for c in comps)
+    key = " + ".join(sorted(c[1] for c in comps))
+    return disp, key
+
+
 def write_sec_mom_js():
     recs = scan_sec_mom_folder(SEC_MOM_DIR)
-    # Compact dictionary encoding for sec & source to keep sec_mom.js small
+    # Compact dictionary encoding for sec & molecule to keep sec_mom.js small
     sec_list = sorted({r["sec"] for r in recs if r["sec"]})
     sec_to_id = {s: i for i, s in enumerate(sec_list)}
+
+    # Extract canonical molecule key & pick the cleanest/most frequent display name per key
+    extracted = [_extract_mom_molecule(r["drug"], r["recommendation"]) for r in recs]
+    disp_counts = defaultdict(Counter)
+    for disp, key in extracted:
+        if key:
+            disp_counts[key][disp] += 1
+    key_to_disp = {
+        k: sorted(cnt.items(), key=lambda x: (-x[1], len(x[0]), x[0]))[0][0]
+        for k, cnt in disp_counts.items()
+    }
+    mol_keys_sorted = sorted(key_to_disp.keys(), key=lambda k: key_to_disp[k].lower())
+    mol_list = [key_to_disp[k] for k in mol_keys_sorted]
+    key_to_mol_id = {k: i for i, k in enumerate(mol_keys_sorted)}
+
     compact = [
         [
             r["date"],
@@ -1452,12 +1706,14 @@ def write_sec_mom_js():
             r["firm"],
             r["recommendation"],
             r["source"],
+            key_to_mol_id.get(ext[1], -1),
         ]
-        for r in recs
+        for r, ext in zip(recs, extracted)
     ]
     payload = {
         "syncedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "secs": sec_list,
+        "mols": mol_list,
         "rows": compact,
     }
     tmp_path = SEC_MOM_JS_PATH + ".tmp"

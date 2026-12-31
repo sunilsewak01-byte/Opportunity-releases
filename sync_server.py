@@ -16,9 +16,12 @@ HOST = "127.0.0.1"
 PORT = 8765
 REPO_DIR = os.path.dirname(os.path.abspath(__file__))
 
+VALID_SYNC_SCOPES = {"all", "ims", "sec_mom", "sec_apps", "patents"}
+
 sync_lock = threading.Lock()
 sync_state = {
     "running": False,
+    "scope": "all",
     "stage": "Idle",
     "percent": 0,
     "startedAt": None,
@@ -27,7 +30,7 @@ sync_state = {
 }
 
 
-def _run_sync_worker():
+def _run_sync_worker(scope="all"):
     def on_progress(msg, pct=None):
         with sync_lock:
             sync_state["stage"] = msg
@@ -35,7 +38,7 @@ def _run_sync_worker():
                 sync_state["percent"] = max(0, min(100, int(pct)))
 
     try:
-        summary = sync_data.run_sync(progress_cb=on_progress)
+        summary = sync_data.run_sync(progress_cb=on_progress, scope=scope)
         with sync_lock:
             sync_state["running"] = False
             sync_state["stage"] = "Done"
@@ -158,6 +161,7 @@ class ScreenerHandler(SimpleHTTPRequestHandler):
                 )
                 payload = {
                     "running": sync_state["running"],
+                    "scope": sync_state["scope"],
                     "stage": sync_state["stage"],
                     "percent": sync_state["percent"],
                     "elapsedSec": elapsed,
@@ -174,19 +178,34 @@ class ScreenerHandler(SimpleHTTPRequestHandler):
         path = parsed.path
 
         if path == "/api/sync":
+            qs = urllib.parse.parse_qs(parsed.query)
+            scope = (qs.get("scope") or [""])[0].strip().lower()
+            if not scope:
+                try:
+                    length = int(self.headers.get("Content-Length", "0"))
+                    if length > 0:
+                        raw = self.rfile.read(length).decode("utf-8")
+                        body = json.loads(raw)
+                        scope = str(body.get("scope") or "").strip().lower()
+                except Exception:
+                    scope = ""
+            if scope not in VALID_SYNC_SCOPES:
+                scope = "all"
+
             with sync_lock:
                 if sync_state["running"]:
-                    self._send_json({"started": False, "alreadyRunning": True})
+                    self._send_json({"started": False, "alreadyRunning": True, "scope": sync_state["scope"]})
                     return
                 sync_state["running"] = True
+                sync_state["scope"] = scope
                 sync_state["stage"] = "Starting sync..."
                 sync_state["percent"] = 2
                 sync_state["startedAt"] = time.time()
                 sync_state["result"] = None
                 sync_state["error"] = None
-            t = threading.Thread(target=_run_sync_worker, daemon=True)
+            t = threading.Thread(target=_run_sync_worker, args=(scope,), daemon=True)
             t.start()
-            self._send_json({"started": True})
+            self._send_json({"started": True, "scope": scope})
             return
 
         if path == "/api/outlook-draft":

@@ -245,6 +245,77 @@
       cursor: wait;
     }
 
+    .sync-split-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: stretch;
+    }
+
+    .sync-split-wrap .btn-sync-main {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+      border-right: none;
+    }
+
+    .sync-split-wrap .btn-sync-caret {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+      padding: 0 9px;
+      border-left: 1px solid #86efac;
+      font-size: 0.78rem;
+    }
+
+    .sync-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 5px);
+      right: 0;
+      min-width: 250px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+      padding: 5px;
+      z-index: 60;
+    }
+
+    .sync-menu.open {
+      display: block;
+    }
+
+    .sync-menu-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      color: #0f172a;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .sync-menu-item:hover {
+      background: var(--soft-green);
+      color: var(--dark-green);
+    }
+
+    .sync-menu-sub {
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: #64748b;
+    }
+
+    .sync-menu-sep {
+      height: 1px;
+      background: #e2e8f0;
+      margin: 4px 6px;
+    }
+
     .sync-banner {
       display: none;
       margin-bottom: 12px;
@@ -1171,7 +1242,7 @@
 
     .mom-filters-grid {
       display: grid;
-      grid-template-columns: minmax(240px, 1.6fr) minmax(200px, 1.1fr) minmax(190px, 1fr) minmax(145px, auto);
+      grid-template-columns: minmax(210px, 1.5fr) minmax(170px, 1fr) minmax(175px, 0.9fr) auto minmax(150px, auto);
       gap: 10px;
       align-items: end;
     }
@@ -1181,6 +1252,144 @@
         grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       }
     }
+
+    .mom-view-toggle {
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+      height: 36px;
+      align-items: center;
+    }
+
+    .mom-view-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .mom-view-btn:hover {
+      color: #0f172a;
+    }
+
+    .mom-view-btn.active {
+      background: var(--dark-green);
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    #secMomTable tbody tr.mom-mol-row {
+      cursor: pointer;
+    }
+
+    #secMomTable tbody tr.mom-mol-row.expanded {
+      background-color: var(--soft-green);
+    }
+
+    #secMomTable tbody tr.mom-mol-row.expanded .chevron {
+      transform: rotate(90deg);
+      color: var(--dark-green);
+    }
+
+    .mom-mol-title {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 0.88rem;
+      line-height: 1.35;
+      overflow-wrap: break-word;
+    }
+
+    .mom-mol-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 5px;
+    }
+
+    .mom-count-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      background: #e6f4ea;
+      color: var(--dark-green);
+      border: 1px solid #b7dfc3;
+    }
+
+    .mom-count-pill.firms {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+
+    .mom-date-range-sub {
+      font-size: 0.72rem;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .mom-acc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .mom-acc-header .accordion-title {
+      margin-bottom: 0;
+    }
+
+    .mom-hist-toggle {
+      display: inline-flex;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mom-hist-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .mom-hist-btn.active {
+      background: var(--dark-green);
+      color: #ffffff;
+    }
+
+    .mom-firm-group-row td {
+      background: #eef6f0 !important;
+      color: var(--dark-green);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 7px 10px !important;
+      border-top: 1px solid #cde4d4;
+    }
+
+    .mom-sub-table th:nth-child(1) { width: 12%; }
+    .mom-sub-table th:nth-child(2) { width: 17%; }
+    .mom-sub-table th:nth-child(3) { width: 18%; }
+    .mom-sub-table th:nth-child(4) { width: 53%; }
 
     .mom-sec-name {
       font-weight: 600;
@@ -1389,7 +1598,33 @@
           <p class="subtitle" id="subtitleText">Source: IMS Total &bull; All Values in Crores (Cr)</p>
         </div>
         <div class="header-actions">
-          <button class="btn btn-sync" id="syncBtn" type="button" title="Re-scan 2 Measure and 3 Exclude Excel files">&#8635; Sync Data</button>
+          <div class="sync-split-wrap">
+            <button class="btn btn-sync btn-sync-main" id="syncBtn" type="button" title="Sync current tab">&#8635; Sync IMS Total</button>
+            <button class="btn btn-sync btn-sync-caret" id="syncMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Choose dataset to sync">&#9662;</button>
+            <div class="sync-menu" id="syncMenu" role="menu">
+              <button type="button" class="sync-menu-item" data-sync-scope="ims" role="menuitem">
+                <span>Sync IMS Total</span>
+                <span class="sync-menu-sub">IMS Total + NI, Tracker &amp; Exclude</span>
+              </button>
+              <button type="button" class="sync-menu-item" data-sync-scope="sec_mom" role="menuitem">
+                <span>Sync SEC MOM (PDFs)</span>
+                <span class="sync-menu-sub">Fast incremental PDF scan</span>
+              </button>
+              <button type="button" class="sync-menu-item" data-sync-scope="sec_apps" role="menuitem">
+                <span>Sync SEC Applications</span>
+                <span class="sync-menu-sub">1 Search\SEC\Applications</span>
+              </button>
+              <button type="button" class="sync-menu-item" data-sync-scope="patents" role="menuitem">
+                <span>Sync Patents</span>
+                <span class="sync-menu-sub">1 Search\Patent</span>
+              </button>
+              <div class="sync-menu-sep"></div>
+              <button type="button" class="sync-menu-item" data-sync-scope="all" role="menuitem">
+                <span>Sync All Datasets</span>
+                <span class="sync-menu-sub">Full refresh of all tabs</span>
+              </button>
+            </div>
+          </div>
           <button class="btn" id="resetBtn" type="button">Reset Defaults</button>
           <button class="btn btn-primary" id="exportBtn" type="button">Export CSV</button>
         </div>
@@ -1700,8 +1935,15 @@
                 <input type="month" id="momDateVal" value="" />
               </div>
             </div>
+            <div class="filter-group">
+              <label>View Mode</label>
+              <div class="mom-view-toggle" id="momViewToggle" role="group" aria-label="SEC MOM View Mode">
+                <button type="button" class="mom-view-btn active" data-mom-view="grouped">Grouped by Molecule</button>
+                <button type="button" class="mom-view-btn" data-mom-view="flat">All Meetings (Flat)</button>
+              </div>
+            </div>
             <div class="matching-box" aria-label="Matching SEC MOM Count">
-              <div class="matching-label">Matching Records</div>
+              <div class="matching-label" id="momStatLabel">Matching Molecules</div>
               <div class="matching-value" id="momStatCount">0</div>
             </div>
           </div>
@@ -1710,24 +1952,8 @@
         <section class="table-card">
           <div class="table-scroll">
             <table id="secMomTable">
-              <colgroup>
-                <col style="width: 4%;" />
-                <col style="width: 13%;" />
-                <col style="width: 12%;" />
-                <col style="width: 17%;" />
-                <col style="width: 17%;" />
-                <col style="width: 37%;" />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th class="num">#</th>
-                  <th data-mom-key="remark">Remark <span class="sort-icon"></span></th>
-                  <th data-mom-key="date">Date <span class="sort-icon"></span></th>
-                  <th data-mom-key="sec">SEC <span class="sort-icon"></span></th>
-                  <th data-mom-key="firm">Firm <span class="sort-icon"></span></th>
-                  <th data-mom-key="recommendation">Recommendations <span class="sort-icon"></span></th>
-                </tr>
-              </thead>
+              <colgroup id="secMomColGroup"></colgroup>
+              <thead id="secMomTableHead"></thead>
               <tbody id="secMomTableBody"></tbody>
             </table>
           </div>
@@ -1912,7 +2138,11 @@
       momSecFilter: document.getElementById("momSecFilter"),
       momDateOp: document.getElementById("momDateOp"),
       momDateVal: document.getElementById("momDateVal"),
+      momViewToggle: document.getElementById("momViewToggle"),
+      momStatLabel: document.getElementById("momStatLabel"),
       momStatCount: document.getElementById("momStatCount"),
+      secMomColGroup: document.getElementById("secMomColGroup"),
+      secMomTableHead: document.getElementById("secMomTableHead"),
       secMomTableBody: document.getElementById("secMomTableBody"),
       momLoadMoreBar: document.getElementById("momLoadMoreBar"),
       momLoadMoreText: document.getElementById("momLoadMoreText"),
@@ -1939,6 +2169,8 @@
       patStatCount: document.getElementById("patStatCount"),
       patentsTableBody: document.getElementById("patentsTableBody"),
       syncBtn: document.getElementById("syncBtn"),
+      syncMenuBtn: document.getElementById("syncMenuBtn"),
+      syncMenu: document.getElementById("syncMenu"),
       syncBanner: document.getElementById("syncBanner"),
       syncBannerText: document.getElementById("syncBannerText"),
       syncBannerClose: document.getElementById("syncBannerClose"),
@@ -2004,55 +2236,142 @@
       });
     }
 
-    async function reloadDataJs() {
+    async function reloadScopeScripts(scope) {
+      if (scope === "ims") {
+        await reloadScript("data.js");
+        hydrateDataset(window.IMS_DATASET);
+        return;
+      }
+      if (scope === "patents") {
+        await reloadScript("patents.js");
+        hydratePatents(window.PATENTS_DATASET);
+        return;
+      }
+      if (scope === "sec_apps") {
+        await reloadScript("sec_apps.js");
+        hydrateSecApps(window.SEC_APPS_DATASET);
+        return;
+      }
+      if (scope === "sec_mom") {
+        await reloadScript("sec_mom.js");
+        hydrateSecMom(window.SEC_MOM_DATASET);
+        return;
+      }
       await reloadScript("data.js");
       try { await reloadScript("patents.js"); } catch {}
       try { await reloadScript("sec_apps.js"); } catch {}
       try { await reloadScript("sec_mom.js"); } catch {}
+      hydrateDataset(window.IMS_DATASET);
+      hydratePatents(window.PATENTS_DATASET);
+      hydrateSecApps(window.SEC_APPS_DATASET);
+      hydrateSecMom(window.SEC_MOM_DATASET);
+    }
+
+    const SYNC_SCOPE_META = {
+      ims: { label: "Sync IMS Total", title: "Re-scan IMS Total, NI, Tracker & 3 Exclude files" },
+      sec_mom: { label: "Sync SEC MOM", title: "Incremental scan of 1 Search\\SEC\\MOM PDFs" },
+      sec_apps: { label: "Sync SEC Apps", title: "Re-scan 1 Search\\SEC\\Applications files" },
+      patents: { label: "Sync Patents", title: "Re-scan 1 Search\\Patent files" },
+      all: { label: "Sync All", title: "Full refresh of all datasets" },
+    };
+
+    function getActiveSyncScope() {
+      if (activePage === "sec_mom") return "sec_mom";
+      if (activePage === "sec_apps") return "sec_apps";
+      if (activePage === "patents") return "patents";
+      return "ims";
+    }
+
+    function updateSyncControls() {
+      const scope = getActiveSyncScope();
+      const meta = SYNC_SCOPE_META[scope] || SYNC_SCOPE_META.all;
+      if (!els.syncBtn.disabled) {
+        els.syncBtn.innerHTML = `&#8635; ${meta.label}`;
+        els.syncBtn.title = meta.title;
+      }
+      if (els.lastSyncedText) {
+        let ts = "";
+        let name = "IMS Total";
+        if (activePage === "sec_mom") {
+          ts = (window.SEC_MOM_DATASET && window.SEC_MOM_DATASET.syncedAt) || "";
+          name = "SEC MOM";
+        } else if (activePage === "sec_apps") {
+          ts = (window.SEC_APPS_DATASET && window.SEC_APPS_DATASET.syncedAt) || "";
+          name = "SEC Apps";
+        } else if (activePage === "patents") {
+          ts = (window.PATENTS_DATASET && window.PATENTS_DATASET.syncedAt) || "";
+          name = "Patents";
+        } else {
+          ts = (window.IMS_DATASET && window.IMS_DATASET.syncedAt) || "";
+          name = "IMS Total";
+        }
+        els.lastSyncedText.textContent = ts ? `${name} synced: ${ts}` : "";
+      }
+    }
+
+    function setSyncButtonsBusy(busy, pct = 2) {
+      els.syncBtn.disabled = busy;
+      els.syncMenuBtn.disabled = busy;
+      if (busy) {
+        els.syncBtn.innerHTML = `<span class="btn-spinner"></span> Syncing ${pct}%`;
+      } else {
+        updateSyncControls();
+      }
     }
 
     const isLocalHost = ["127.0.0.1", "localhost"].includes(window.location.hostname);
     const API_BASE = isLocalHost ? "" : "http://127.0.0.1:8765";
 
     let syncPollTimer = null;
+    let activeSyncScope = "all";
+
+    function formatSyncCompleteMsg(scope, r) {
+      const sec = r.elapsedSec || 0;
+      if (scope === "sec_mom") {
+        return `SEC MOM sync complete in ${sec}s — ${(r.secMomCount || 0).toLocaleString("en-IN")} recommendations.`;
+      }
+      if (scope === "sec_apps") {
+        return `SEC Applications sync complete in ${sec}s — ${(r.secAppsCount || 0).toLocaleString("en-IN")} molecules.`;
+      }
+      if (scope === "patents") {
+        return `Patents sync complete in ${sec}s — ${(r.patentCount || 0).toLocaleString("en-IN")} records.`;
+      }
+      if (scope === "ims") {
+        return `IMS Total sync complete in ${sec}s — IMS: ${(r.imsCount || 0).toLocaleString("en-IN")}, NI: ${(r.niCount || 0).toLocaleString("en-IN")}, Tracker: ${r.trackerCount || 0}, Exclude files: ${r.excludeFileCount || 0}.`;
+      }
+      return `Full sync complete in ${sec}s — IMS: ${(r.imsCount || 0).toLocaleString("en-IN")}, SEC MOM: ${(r.secMomCount || 0).toLocaleString("en-IN")}, SEC Apps: ${(r.secAppsCount || 0).toLocaleString("en-IN")}, Patents: ${(r.patentCount || 0).toLocaleString("en-IN")}.`;
+    }
 
     async function pollSyncStatus() {
       try {
         const res = await fetch(`${API_BASE}/api/sync/status`, { cache: "no-store" });
         const st = await res.json();
+        const scope = st.scope || activeSyncScope || "all";
         if (st.running) {
           const pct = typeof st.percent === "number" ? st.percent : 5;
-          els.syncBtn.innerHTML = `<span class="btn-spinner"></span> Syncing ${pct}%`;
+          setSyncButtonsBusy(true, pct);
           showSyncBanner(`Syncing ${pct}% — ${st.stage} (${st.elapsedSec}s)`, "", pct);
           syncPollTimer = setTimeout(pollSyncStatus, 900);
           return;
         }
-        els.syncBtn.disabled = false;
-        els.syncBtn.innerHTML = "&#8635; Sync Data";
+        setSyncButtonsBusy(false);
         if (st.error) {
           showSyncBanner(`Sync failed: ${st.error}`, "err", null);
           return;
         }
-        await reloadDataJs();
-        hydrateDataset(window.IMS_DATASET);
-        hydratePatents(window.PATENTS_DATASET);
-        hydrateSecApps(window.SEC_APPS_DATASET);
-        hydrateSecMom(window.SEC_MOM_DATASET);
+        await reloadScopeScripts(scope);
         render();
         const r = st.result || {};
-        showSyncBanner(
-          `Sync 100% complete in ${r.elapsedSec || 0}s — IMS Total: ${(r.imsCount || 0).toLocaleString("en-IN")}, NI: ${(r.niCount || 0).toLocaleString("en-IN")}, Tracker: ${r.trackerCount || 0}, Exclude files: ${r.excludeFileCount || 0}, Patents: ${r.patentCount || 0}.`,
-          "",
-          100
-        );
+        showSyncBanner(formatSyncCompleteMsg(scope, r), "", 100);
       } catch (err) {
-        els.syncBtn.disabled = false;
-        els.syncBtn.innerHTML = "&#8635; Sync Data";
+        setSyncButtonsBusy(false);
         showSyncBanner(`Sync status error: ${err.message}`, "err");
       }
     }
 
-    els.syncBtn.addEventListener("click", async () => {
+    async function triggerScopedSync(scope) {
+      els.syncMenu.classList.remove("open");
+      els.syncMenuBtn.setAttribute("aria-expanded", "false");
       try {
         const health = await fetch(`${API_BASE}/api/health`, { cache: "no-store" });
         if (!health.ok) throw new Error("not-local");
@@ -2064,23 +2383,51 @@
         return;
       }
 
-      els.syncBtn.disabled = true;
-      els.syncBtn.innerHTML = '<span class="btn-spinner"></span> Syncing 2%';
-      showSyncBanner("Syncing 2% — Starting sync of 2 Measure, 3 Exclude, and 1 Search\\Patent...", "", 2);
+      activeSyncScope = scope;
+      const meta = SYNC_SCOPE_META[scope] || SYNC_SCOPE_META.all;
+      setSyncButtonsBusy(true, 2);
+      showSyncBanner(`Syncing 2% — Starting ${meta.label}...`, "", 2);
       try {
-        await fetch(`${API_BASE}/api/sync`, { method: "POST" });
+        await fetch(`${API_BASE}/api/sync`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ scope }),
+        });
         if (syncPollTimer) clearTimeout(syncPollTimer);
         syncPollTimer = setTimeout(pollSyncStatus, 600);
       } catch (err) {
-        els.syncBtn.disabled = false;
-        els.syncBtn.innerHTML = "&#8635; Sync Data";
+        setSyncButtonsBusy(false);
         showSyncBanner(`Could not start sync: ${err.message}`, "err", null);
+      }
+    }
+
+    els.syncBtn.addEventListener("click", () => {
+      triggerScopedSync(getActiveSyncScope());
+    });
+
+    els.syncMenuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = els.syncMenu.classList.toggle("open");
+      els.syncMenuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+
+    els.syncMenu.addEventListener("click", (e) => {
+      const item = e.target.closest(".sync-menu-item");
+      if (!item) return;
+      triggerScopedSync(item.dataset.syncScope || "all");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".sync-split-wrap")) {
+        els.syncMenu.classList.remove("open");
+        els.syncMenuBtn.setAttribute("aria-expanded", "false");
       }
     });
 
     function updatePageHeader() {
       const meta = PAGE_META[activePage];
       els.pageTitle.textContent = meta.title;
+      updateSyncControls();
       if (activePage === "patents") {
         els.subtitleText.textContent =
           `${meta.desc} (${PATENT_ROWS.length.toLocaleString("en-IN")} Records)`;
@@ -2895,13 +3242,14 @@
       }
       if (activePage === "sec_mom") {
         const rows = getFilteredSecMom();
-        const headers = ["Rank", "Remark", "Date", "SEC", "Division", "Firm", "Drug / File", "Recommendations", "Source PDF"];
+        const headers = ["Rank", "Remark", "Molecule", "Date", "SEC", "Division", "Firm", "Drug / File", "Recommendations", "Source PDF"];
         const csvRows = [headers.join(",")];
         rows.forEach((m, i) => {
-          const remark = (momRemarksMap[m.rKey] || "").replace(/"/g, '""');
+          const remark = (momRemarksMap[m.rKey] || momMolRemarksMap[m.molKey] || "").replace(/"/g, '""');
           csvRows.push([
             i + 1,
             `"${remark}"`,
+            `"${(m.molecule || "Unclassified").replace(/"/g, '""')}"`,
             `"${formatSpaceDate(m.date)}"`,
             `"${m.sec.replace(/"/g, '""')}"`,
             `"${m.division.replace(/"/g, '""')}"`,
@@ -3360,11 +3708,19 @@
 
     // ================= SEC MOM PAGE LOGIC =================
     const MOM_REMARKS_KEY = "sec_mom_remarks_v1";
+    const MOM_MOL_REMARKS_KEY = "sec_mom_mol_remarks_v1";
     let SEC_MOM_ROWS = [];
     let momRemarksMap = (() => {
       try { return JSON.parse(localStorage.getItem(MOM_REMARKS_KEY) || "{}"); } catch { return {}; }
     })();
+    let momMolRemarksMap = (() => {
+      try { return JSON.parse(localStorage.getItem(MOM_MOL_REMARKS_KEY) || "{}"); } catch { return {}; }
+    })();
+    let momViewMode = "grouped"; // "grouped" | "flat"
     let momSortState = { key: "date", dir: "desc" };
+    let momGroupSortState = { key: "latestDate", dir: "desc" };
+    const expandedMomMols = new Set();
+    const momHistoryModeMap = new Map(); // molKey -> "date" | "applicant"
     const expandedMomRecs = new Set();
     let momVisibleLimit = 200;
 
@@ -3379,9 +3735,13 @@
 
     function hydrateSecMom(ds) {
       const secs = (ds && Array.isArray(ds.secs)) ? ds.secs : [];
+      const mols = (ds && Array.isArray(ds.mols)) ? ds.mols : [];
       const rows = (ds && Array.isArray(ds.rows)) ? ds.rows : [];
       SEC_MOM_ROWS = rows.map((r, idx) => {
         const sec = secs[r[1]] || "";
+        const molId = typeof r[7] === "number" ? r[7] : -1;
+        const molecule = (molId >= 0 && mols[molId]) ? mols[molId] : "Unclassified";
+        const molKey = molId >= 0 ? `mol_${molId}` : "mol_unclassified";
         return {
           date: r[0] || "",
           sec,
@@ -3390,6 +3750,8 @@
           firm: r[4] || "",
           recommendation: r[5] || "",
           source: r[6] || "",
+          molecule,
+          molKey,
           rKey: `${r[0]}||${sec}||${r[4]}||${(r[3] || "").slice(0, 50)}||${idx}`,
         };
       });
@@ -3416,7 +3778,7 @@
           if (els.momDateOp.value === "<=" && ym > dtT) return false;
         }
         if (q) {
-          const hay = `${m.sec} ${m.division} ${m.firm} ${m.drug} ${m.recommendation} ${momRemarksMap[m.rKey] || ""}`.toLowerCase();
+          const hay = `${m.molecule} ${m.sec} ${m.division} ${m.firm} ${m.drug} ${m.recommendation} ${momRemarksMap[m.rKey] || ""} ${momMolRemarksMap[m.molKey] || ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -3441,20 +3803,331 @@
       return filtered;
     }
 
+    function normMomFirmKey(firm) {
+      return (firm || "")
+        .toLowerCase()
+        .replace(/^m\/s\.?\s*/i, "")
+        .replace(/&/g, " and ")
+        .replace(/[.,]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function getGroupedSecMom(filteredRows) {
+      const map = new Map();
+      for (const m of filteredRows) {
+        let g = map.get(m.molKey);
+        if (!g) {
+          g = {
+            molKey: m.molKey,
+            molecule: m.molecule,
+            items: [],
+            firmsMap: new Map(),
+            secsSet: new Set(),
+            divsSet: new Set(),
+            latestDate: "",
+            firstDate: "",
+          };
+          map.set(m.molKey, g);
+        }
+        g.items.push(m);
+        if (m.firm && m.firm.trim()) {
+          const fk = normMomFirmKey(m.firm);
+          if (fk && !g.firmsMap.has(fk)) g.firmsMap.set(fk, m.firm.trim());
+        }
+        if (m.sec) g.secsSet.add(m.sec);
+        if (m.division) g.divsSet.add(m.division);
+        if (m.date) {
+          if (!g.latestDate || m.date > g.latestDate) g.latestDate = m.date;
+          if (!g.firstDate || m.date < g.firstDate) g.firstDate = m.date;
+        }
+      }
+
+      const groups = Array.from(map.values()).map((g) => {
+        g.items.sort((a, b) => (b.date || "").localeCompare(a.date || "") || (a.firm || "").localeCompare(b.firm || ""));
+        g.firms = Array.from(g.firmsMap.values());
+        g.secs = Array.from(g.secsSet);
+        g.divs = Array.from(g.divsSet);
+        g.count = g.items.length;
+        g.latestRec = g.items[0] ? g.items[0].recommendation : "";
+        return g;
+      });
+
+      const k = momGroupSortState.key;
+      const dir = momGroupSortState.dir === "asc" ? 1 : -1;
+      groups.sort((a, b) => {
+        // Keep Unclassified at the bottom unless sorting by count
+        if (a.molKey === "mol_unclassified" && b.molKey !== "mol_unclassified") return 1;
+        if (b.molKey === "mol_unclassified" && a.molKey !== "mol_unclassified") return -1;
+        if (k === "count") {
+          return (a.count - b.count) * dir || b.latestDate.localeCompare(a.latestDate);
+        }
+        let va = "", vb = "";
+        if (k === "remark") {
+          va = (momMolRemarksMap[a.molKey] || "").trim();
+          vb = (momMolRemarksMap[b.molKey] || "").trim();
+        } else if (k === "molecule") {
+          va = a.molecule || "";
+          vb = b.molecule || "";
+        } else if (k === "latestDate") {
+          va = a.latestDate || "";
+          vb = b.latestDate || "";
+        } else if (k === "sec") {
+          va = a.secs[0] || "";
+          vb = b.secs[0] || "";
+        } else if (k === "firm") {
+          va = a.firms[0] || "";
+          vb = b.firms[0] || "";
+        }
+        if (!va && vb) return 1;
+        if (va && !vb) return -1;
+        return va.localeCompare(vb) * dir || (b.count - a.count);
+      });
+
+      return groups;
+    }
+
+    function renderMomRecBlock(m) {
+      const recText = m.recommendation || "—";
+      const isLong = recText.length > 220;
+      const isExp = expandedMomRecs.has(m.rKey);
+      const recHtml = isLong
+        ? `<div class="mom-rec-text${isExp ? "" : " clamped"}">${escapeHtml(recText)}</div>
+           <button type="button" class="pat-ind-toggle mom-rec-toggle" data-rkey="${escapeHtml(m.rKey)}">${isExp ? "Show less" : "Show more"}</button>`
+        : `<div class="mom-rec-text">${escapeHtml(recText)}</div>`;
+      return `${m.drug ? `<div class="mom-drug-line">${escapeHtml(m.drug)}</div>` : ""}${recHtml}`;
+    }
+
+    function renderMomAccordion(g) {
+      const histMode = momHistoryModeMap.get(g.molKey) || "date";
+      let bodyRowsHtml = "";
+
+      if (histMode === "applicant") {
+        const byFirm = new Map();
+        for (const it of g.items) {
+          const fk = normMomFirmKey(it.firm) || "__none__";
+          if (!byFirm.has(fk)) byFirm.set(fk, { label: (it.firm || "—").trim() || "—", items: [] });
+          byFirm.get(fk).items.push(it);
+        }
+        const firmEntries = Array.from(byFirm.values()).sort((a, b) => b.items.length - a.items.length || a.label.localeCompare(b.label));
+        bodyRowsHtml = firmEntries
+          .map(({ label: firmName, items }) => {
+            const headerRow = `
+              <tr class="mom-firm-group-row">
+                <td colspan="4">${escapeHtml(firmName)} &mdash; ${items.length} ${items.length === 1 ? "Meeting" : "Meetings"}</td>
+              </tr>`;
+            const subRows = items
+              .map((m) => `
+                <tr>
+                  <td>${m.date ? `<span class="date-pill"><span class="date-pill-icon">&#128197;</span>${formatSpaceDate(m.date)}</span>` : "—"}</td>
+                  <td>
+                    <div class="mom-sec-name">${escapeHtml(m.sec)}</div>
+                    ${m.division ? `<div><span class="mom-div-tag">${escapeHtml(m.division)}</span></div>` : ""}
+                  </td>
+                  <td class="mom-firm">${escapeHtml(m.firm || "—")}</td>
+                  <td>${renderMomRecBlock(m)}</td>
+                </tr>`)
+              .join("");
+            return headerRow + subRows;
+          })
+          .join("");
+      } else {
+        bodyRowsHtml = g.items
+          .map((m) => `
+            <tr>
+              <td>${m.date ? `<span class="date-pill"><span class="date-pill-icon">&#128197;</span>${formatSpaceDate(m.date)}</span>` : "—"}</td>
+              <td>
+                <div class="mom-sec-name">${escapeHtml(m.sec)}</div>
+                ${m.division ? `<div><span class="mom-div-tag">${escapeHtml(m.division)}</span></div>` : ""}
+              </td>
+              <td class="mom-firm">${escapeHtml(m.firm || "—")}</td>
+              <td>${renderMomRecBlock(m)}</td>
+            </tr>`)
+          .join("");
+      }
+
+      return `
+        <tr class="accordion-row">
+          <td colspan="7">
+            <div class="accordion-wrap">
+              <div class="mom-acc-header">
+                <div class="accordion-title">
+                  Individual History — ${escapeHtml(g.molecule)} (${g.count} ${g.count === 1 ? "Meeting" : "Meetings"} &middot; ${g.firms.length} ${g.firms.length === 1 ? "Applicant" : "Applicants"})
+                </div>
+                <div class="mom-hist-toggle" role="group" aria-label="History grouping">
+                  <button type="button" class="mom-hist-btn${histMode === "date" ? " active" : ""}" data-molkey="${escapeHtml(g.molKey)}" data-hmode="date">By Date</button>
+                  <button type="button" class="mom-hist-btn${histMode === "applicant" ? " active" : ""}" data-molkey="${escapeHtml(g.molKey)}" data-hmode="applicant">By Applicant</button>
+                </div>
+              </div>
+              <table class="sub-table mom-sub-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>SEC / Division</th>
+                    <th>Applicant (Firm)</th>
+                    <th>Drug / File &amp; Recommendations</th>
+                  </tr>
+                </thead>
+                <tbody>${bodyRowsHtml}</tbody>
+              </table>
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+
+    function renderSecMomHeader() {
+      if (momViewMode === "grouped") {
+        els.secMomColGroup.innerHTML = `
+          <col style="width: 5%;" />
+          <col style="width: 12%;" />
+          <col style="width: 24%;" />
+          <col style="width: 12%;" />
+          <col style="width: 14%;" />
+          <col style="width: 17%;" />
+          <col style="width: 16%;" />
+        `;
+        els.secMomTableHead.innerHTML = `
+          <tr>
+            <th class="num">#</th>
+            <th data-mom-gkey="remark">Remark <span class="sort-icon"></span></th>
+            <th data-mom-gkey="molecule">Molecule <span class="sort-icon"></span></th>
+            <th data-mom-gkey="latestDate">Latest Date <span class="sort-icon"></span></th>
+            <th data-mom-gkey="sec">SEC <span class="sort-icon"></span></th>
+            <th data-mom-gkey="firm">Applicants <span class="sort-icon"></span></th>
+            <th data-mom-gkey="count">History <span class="sort-icon"></span></th>
+          </tr>
+        `;
+        els.secMomTableHead.querySelectorAll("th[data-mom-gkey]").forEach((th) => {
+          const icon = th.querySelector(".sort-icon");
+          if (icon) {
+            icon.textContent = th.dataset.momGkey === momGroupSortState.key
+              ? (momGroupSortState.dir === "asc" ? "▲" : "▼")
+              : "⇅";
+          }
+        });
+      } else {
+        els.secMomColGroup.innerHTML = `
+          <col style="width: 4%;" />
+          <col style="width: 11%;" />
+          <col style="width: 16%;" />
+          <col style="width: 11%;" />
+          <col style="width: 14%;" />
+          <col style="width: 14%;" />
+          <col style="width: 30%;" />
+        `;
+        els.secMomTableHead.innerHTML = `
+          <tr>
+            <th class="num">#</th>
+            <th data-mom-key="remark">Remark <span class="sort-icon"></span></th>
+            <th data-mom-key="molecule">Molecule <span class="sort-icon"></span></th>
+            <th data-mom-key="date">Date <span class="sort-icon"></span></th>
+            <th data-mom-key="sec">SEC <span class="sort-icon"></span></th>
+            <th data-mom-key="firm">Firm <span class="sort-icon"></span></th>
+            <th data-mom-key="recommendation">Recommendations <span class="sort-icon"></span></th>
+          </tr>
+        `;
+        els.secMomTableHead.querySelectorAll("th[data-mom-key]").forEach((th) => {
+          const icon = th.querySelector(".sort-icon");
+          if (icon) {
+            icon.textContent = th.dataset.momKey === momSortState.key
+              ? (momSortState.dir === "asc" ? "▲" : "▼")
+              : "⇅";
+          }
+        });
+      }
+    }
+
     function renderSecMom() {
       const rows = getFilteredSecMom();
-      els.momStatCount.textContent = `${rows.length.toLocaleString("en-IN")} of ${SEC_MOM_ROWS.length.toLocaleString("en-IN")}`;
-      els.filterSummary.textContent = `SEC MOM filter: Committee = ${els.momSecFilter.value}`;
-
-      document.querySelectorAll("thead th[data-mom-key]").forEach((th) => {
-        const icon = th.querySelector(".sort-icon");
-        if (!icon) return;
-        icon.textContent = th.dataset.momKey === momSortState.key ? (momSortState.dir === "asc" ? "▲" : "▼") : "⇅";
+      els.filterSummary.textContent = `SEC MOM filter: Committee = ${els.momSecFilter.value} · View = ${momViewMode === "grouped" ? "Grouped by Molecule" : "All Meetings"}`;
+      els.momViewToggle.querySelectorAll(".mom-view-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.momView === momViewMode);
       });
+
+      renderSecMomHeader();
+
+      if (momViewMode === "grouped") {
+        const groups = getGroupedSecMom(rows);
+        els.momStatLabel.textContent = "Matching Molecules";
+        els.momStatCount.textContent = `${groups.length.toLocaleString("en-IN")} (${rows.length.toLocaleString("en-IN")} mtgs)`;
+
+        if (!groups.length) {
+          els.secMomTableBody.innerHTML =
+            `<tr><td colspan="7" class="empty-state">No SEC MOM molecules match the current filters.</td></tr>`;
+          els.momLoadMoreBar.classList.remove("visible");
+          return;
+        }
+
+        const slice = groups.slice(0, momVisibleLimit);
+        els.secMomTableBody.innerHTML = slice
+          .map((g, idx) => {
+            const isExp = expandedMomMols.has(g.molKey);
+            const remarkVal = momMolRemarksMap[g.molKey] || "";
+            const latestPill = g.latestDate
+              ? `<span class="date-pill"><span class="date-pill-icon">&#128197;</span>${formatSpaceDate(g.latestDate)}</span>`
+              : "—";
+            const firstSub = (g.firstDate && g.firstDate !== g.latestDate)
+              ? `<div class="mom-date-range-sub">First: ${formatSpaceDate(g.firstDate)}</div>`
+              : "";
+
+            const shownSecs = g.secs.slice(0, 2).map((s) => `<div class="mom-sec-name">${escapeHtml(s)}</div>`).join("");
+            const extraSecs = g.secs.length > 2 ? `<span class="sec-more-tag">+${g.secs.length - 2} more</span>` : "";
+            const divTags = g.divs.slice(0, 2).map((d) => `<span class="mom-div-tag">${escapeHtml(d)}</span>`).join(" ");
+
+            const shownFirms = g.firms.slice(0, 2).map((f) => escapeHtml(f)).join(", ");
+            const extraFirms = g.firms.length > 2 ? `<span class="sec-more-tag">+${g.firms.length - 2} more</span>` : "";
+
+            const latestRecPreview = g.latestRec
+              ? `<div class="mom-rec-text clamped" style="-webkit-line-clamp:2;">${escapeHtml(g.latestRec)}</div>`
+              : `<span style="color:#94a3b8;">Click to view history</span>`;
+
+            const mainRow = `
+              <tr class="mom-mol-row${isExp ? " expanded" : ""}" data-molkey="${escapeHtml(g.molKey)}">
+                <td class="num rank-cell"><span class="chevron">▸</span>${idx + 1}</td>
+                <td class="pat-remark-cell">
+                  <input
+                    type="text"
+                    class="remark-input mom-mol-remark-input"
+                    data-molkey="${escapeHtml(g.molKey)}"
+                    value="${escapeHtml(remarkVal)}"
+                    placeholder="Add remark..."
+                    aria-label="Remark for ${escapeHtml(g.molecule)}"
+                  />
+                </td>
+                <td>
+                  <div class="mom-mol-title">${escapeHtml(g.molecule)}</div>
+                  <div class="mom-mol-meta">
+                    <span class="mom-count-pill">${g.count} ${g.count === 1 ? "meeting" : "meetings"}</span>
+                    <span class="mom-count-pill firms">${g.firms.length} ${g.firms.length === 1 ? "applicant" : "applicants"}</span>
+                  </div>
+                </td>
+                <td>${latestPill}${firstSub}</td>
+                <td>${shownSecs}${extraSecs}${divTags ? `<div style="margin-top:2px;">${divTags}</div>` : ""}</td>
+                <td class="mom-firm">${shownFirms || "—"}${extraFirms}</td>
+                <td>${latestRecPreview}</td>
+              </tr>
+            `;
+            return isExp ? mainRow + renderMomAccordion(g) : mainRow;
+          })
+          .join("");
+
+        if (groups.length > momVisibleLimit) {
+          els.momLoadMoreText.textContent = `Showing ${slice.length.toLocaleString("en-IN")} of ${groups.length.toLocaleString("en-IN")} molecules`;
+          els.momLoadMoreBar.classList.add("visible");
+        } else {
+          els.momLoadMoreBar.classList.remove("visible");
+        }
+        return;
+      }
+
+      // Flat mode (All Meetings)
+      els.momStatLabel.textContent = "Matching Records";
+      els.momStatCount.textContent = `${rows.length.toLocaleString("en-IN")} of ${SEC_MOM_ROWS.length.toLocaleString("en-IN")}`;
 
       if (!rows.length) {
         els.secMomTableBody.innerHTML =
-          `<tr><td colspan="6" class="empty-state">No SEC MOM records match the current filters.</td></tr>`;
+          `<tr><td colspan="7" class="empty-state">No SEC MOM records match the current filters.</td></tr>`;
         els.momLoadMoreBar.classList.remove("visible");
         return;
       }
@@ -3466,13 +4139,6 @@
           const datePill = m.date
             ? `<span class="date-pill"><span class="date-pill-icon">&#128197;</span>${formatSpaceDate(m.date)}</span>`
             : "—";
-          const recText = m.recommendation || "—";
-          const isLong = recText.length > 220;
-          const isExp = expandedMomRecs.has(m.rKey);
-          const recHtml = isLong
-            ? `<div class="mom-rec-text${isExp ? "" : " clamped"}">${escapeHtml(recText)}</div>
-               <button type="button" class="pat-ind-toggle mom-rec-toggle" data-rkey="${escapeHtml(m.rKey)}">${isExp ? "Show less" : "Show more"}</button>`
-            : `<div class="mom-rec-text">${escapeHtml(recText)}</div>`;
 
           return `
             <tr>
@@ -3487,16 +4153,14 @@
                   aria-label="Remark for ${escapeHtml(m.firm)}"
                 />
               </td>
+              <td><div class="mom-mol-title">${escapeHtml(m.molecule)}</div></td>
               <td>${datePill}</td>
               <td>
                 <div class="mom-sec-name">${escapeHtml(m.sec)}</div>
                 ${m.division ? `<div><span class="mom-div-tag">${escapeHtml(m.division)}</span></div>` : ""}
               </td>
               <td class="mom-firm">${escapeHtml(m.firm || "—")}</td>
-              <td>
-                ${m.drug ? `<div class="mom-drug-line">${escapeHtml(m.drug)}</div>` : ""}
-                ${recHtml}
-              </td>
+              <td>${renderMomRecBlock(m)}</td>
             </tr>
           `;
         })
@@ -3510,16 +4174,75 @@
       }
     }
 
-    els.secMomTableBody.addEventListener("click", (e) => {
-      const btn = e.target.closest(".mom-rec-toggle");
+    els.momViewToggle.addEventListener("click", (e) => {
+      const btn = e.target.closest(".mom-view-btn");
       if (!btn) return;
-      const rKey = btn.dataset.rkey;
-      if (expandedMomRecs.has(rKey)) expandedMomRecs.delete(rKey);
-      else expandedMomRecs.add(rKey);
-      renderSecMom();
+      const mode = btn.dataset.momView;
+      if (mode && mode !== momViewMode) {
+        momViewMode = mode;
+        momVisibleLimit = 200;
+        renderSecMom();
+      }
+    });
+
+    els.secMomTableHead.addEventListener("click", (e) => {
+      const th = e.target.closest("th");
+      if (!th) return;
+      if (th.dataset.momGkey) {
+        const key = th.dataset.momGkey;
+        if (momGroupSortState.key === key) {
+          momGroupSortState.dir = momGroupSortState.dir === "asc" ? "desc" : "asc";
+        } else {
+          momGroupSortState.key = key;
+          momGroupSortState.dir = (key === "latestDate" || key === "count") ? "desc" : "asc";
+        }
+        renderSecMom();
+      } else if (th.dataset.momKey) {
+        const key = th.dataset.momKey;
+        if (momSortState.key === key) {
+          momSortState.dir = momSortState.dir === "asc" ? "desc" : "asc";
+        } else {
+          momSortState.key = key;
+          momSortState.dir = key === "date" ? "desc" : "asc";
+        }
+        renderSecMom();
+      }
+    });
+
+    els.secMomTableBody.addEventListener("click", (e) => {
+      const recBtn = e.target.closest(".mom-rec-toggle");
+      if (recBtn) {
+        const rKey = recBtn.dataset.rkey;
+        if (expandedMomRecs.has(rKey)) expandedMomRecs.delete(rKey);
+        else expandedMomRecs.add(rKey);
+        renderSecMom();
+        return;
+      }
+      const histBtn = e.target.closest(".mom-hist-btn");
+      if (histBtn) {
+        momHistoryModeMap.set(histBtn.dataset.molkey, histBtn.dataset.hmode);
+        renderSecMom();
+        return;
+      }
+      if (e.target.closest(".mom-mol-remark-input") || e.target.closest(".mom-remark-input") || e.target.closest(".accordion-row")) return;
+      const molRow = e.target.closest("tr.mom-mol-row");
+      if (molRow) {
+        const mk = molRow.dataset.molkey;
+        if (expandedMomMols.has(mk)) expandedMomMols.delete(mk);
+        else expandedMomMols.add(mk);
+        renderSecMom();
+      }
     });
 
     els.secMomTableBody.addEventListener("input", (e) => {
+      if (e.target.classList.contains("mom-mol-remark-input")) {
+        const mk = e.target.dataset.molkey;
+        const val = e.target.value;
+        if (val.trim()) momMolRemarksMap[mk] = val;
+        else delete momMolRemarksMap[mk];
+        try { localStorage.setItem(MOM_MOL_REMARKS_KEY, JSON.stringify(momMolRemarksMap)); } catch {}
+        return;
+      }
       if (!e.target.classList.contains("mom-remark-input")) return;
       const rKey = e.target.dataset.rkey;
       const val = e.target.value;
@@ -3537,19 +4260,6 @@
 
     els.momLoadMoreBtn.addEventListener("click", () => { momVisibleLimit += 200; renderSecMom(); });
     els.momShowAllBtn.addEventListener("click", () => { momVisibleLimit = Number.MAX_SAFE_INTEGER; renderSecMom(); });
-
-    document.querySelectorAll("thead th[data-mom-key]").forEach((th) => {
-      th.addEventListener("click", () => {
-        const key = th.dataset.momKey;
-        if (momSortState.key === key) {
-          momSortState.dir = momSortState.dir === "asc" ? "desc" : "asc";
-        } else {
-          momSortState.key = key;
-          momSortState.dir = key === "date" ? "desc" : "asc";
-        }
-        renderSecMom();
-      });
-    });
 
     hydrateSecMom(window.SEC_MOM_DATASET);
 
