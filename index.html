@@ -1260,11 +1260,13 @@
       });
     }
 
+    const API_BASE = window.location.protocol === "file:" ? "http://127.0.0.1:8765" : "";
+
     let syncPollTimer = null;
 
     async function pollSyncStatus() {
       try {
-        const res = await fetch("/api/sync/status", { cache: "no-store" });
+        const res = await fetch(`${API_BASE}/api/sync/status`, { cache: "no-store" });
         const st = await res.json();
         if (st.running) {
           showSyncBanner(`Syncing... ${st.stage} (${st.elapsedSec}s)`);
@@ -1292,19 +1294,12 @@
     }
 
     els.syncBtn.addEventListener("click", async () => {
-      if (window.location.protocol === "file:") {
-        showSyncBanner(
-          "To enable one-click Sync Data, double-click 'Launch Screener.bat' in the Opportunity-releases folder (opens http://127.0.0.1:8765).",
-          "warn"
-        );
-        return;
-      }
       try {
-        const health = await fetch("/api/health", { cache: "no-store" });
+        const health = await fetch(`${API_BASE}/api/health`, { cache: "no-store" });
         if (!health.ok) throw new Error("not-local");
       } catch {
         showSyncBanner(
-          "Local sync server is not running. Double-click 'Launch Screener.bat' in Opportunity-releases to re-scan Excel files.",
+          "Local sync server is not running. Double-click 'Launch Screener.bat' in Opportunity-releases to start it.",
           "warn"
         );
         return;
@@ -1314,7 +1309,7 @@
       els.syncBtn.textContent = "Syncing...";
       showSyncBanner("Starting sync of 2 Measure and 3 Exclude folders...");
       try {
-        await fetch("/api/sync", { method: "POST" });
+        await fetch(`${API_BASE}/api/sync`, { method: "POST" });
         if (syncPollTimer) clearTimeout(syncPollTimer);
         syncPollTimer = setTimeout(pollSyncStatus, 800);
       } catch (err) {
@@ -1861,19 +1856,17 @@
 
       const subject = `IMS Market Report — ${titleCaseMol(molecule)} (MAT ${LATEST_LABEL})`;
 
-      if (window.location.protocol !== "file:") {
-        try {
-          const res = await fetch(`/api/report?molecule=${encodeURIComponent(molecule)}`, { cache: "no-store" });
-          if (res.ok) {
-            const rep = await res.json();
-            const built = buildEmailReportHtml(rep);
-            currentReportState = { molecule, subject, fullHtml: built.fullHtml, tableHtml: built.tableHtml };
-            reportModalBody.innerHTML = built.fullHtml;
-            return;
-          }
-        } catch {
-          // Fall back to company-level report below
+      try {
+        const res = await fetch(`${API_BASE}/api/report?molecule=${encodeURIComponent(molecule)}`, { cache: "no-store" });
+        if (res.ok) {
+          const rep = await res.json();
+          const built = buildEmailReportHtml(rep);
+          currentReportState = { molecule, subject, fullHtml: built.fullHtml, tableHtml: built.tableHtml };
+          reportModalBody.innerHTML = built.fullHtml;
+          return;
         }
+      } catch {
+        // Fall back to company-level report below
       }
 
       const fallback = buildFallbackHtml(drug);
@@ -1914,15 +1907,11 @@
     copyTableBtn.addEventListener("click", () => copyRichHtml(currentReportState.tableHtml, "Report Table"));
 
     outlookDraftBtn.addEventListener("click", async () => {
-      if (window.location.protocol === "file:") {
-        setModalStatus("To open a Classic Outlook draft directly, launch via 'Launch Screener.bat' (or use Copy for Email).", true);
-        return;
-      }
       outlookDraftBtn.disabled = true;
       outlookDraftBtn.textContent = "Opening Outlook...";
       setModalStatus("Creating draft email in Classic Outlook...");
       try {
-        const res = await fetch("/api/outlook-draft", {
+        const res = await fetch(`${API_BASE}/api/outlook-draft`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -1934,7 +1923,7 @@
         if (!res.ok || data.error) throw new Error(data.error || "Failed to create Outlook draft");
         setModalStatus("Classic Outlook draft opened!");
       } catch (err) {
-        setModalStatus(`Could not open Outlook draft: ${err.message}. You can still use 'Copy for Email'.`, true);
+        setModalStatus(`Could not reach local server (${err.message}). Double-click 'Launch Screener.bat' or use 'Copy for Email'.`, true);
       } finally {
         outlookDraftBtn.disabled = false;
         outlookDraftBtn.innerHTML = "&#9993; Draft in Classic Outlook";

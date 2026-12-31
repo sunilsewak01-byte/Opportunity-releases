@@ -98,9 +98,16 @@ class ScreenerHandler(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=REPO_DIR, **kwargs)
 
     def end_headers(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
         if self.path.startswith("/data.js") or self.path.startswith("/api/"):
             self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
         super().end_headers()
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.end_headers()
 
     def _send_json(self, payload, status=200):
         body = json.dumps(payload).encode("utf-8")
