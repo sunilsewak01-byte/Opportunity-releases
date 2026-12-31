@@ -1606,6 +1606,10 @@
                 <span>Sync IMS Total</span>
                 <span class="sync-menu-sub">Market (IMS, NI, Tracker) &amp; Known Products</span>
               </button>
+              <button type="button" class="sync-menu-item" data-sync-scope="known_products" role="menuitem">
+                <span>Sync Known Products</span>
+                <span class="sync-menu-sub">Fast refresh of Known Products files</span>
+              </button>
               <button type="button" class="sync-menu-item" data-sync-scope="sec_mom" role="menuitem">
                 <span>Sync SEC MOM (PDFs)</span>
                 <span class="sync-menu-sub">Fast incremental PDF scan</span>
@@ -2237,7 +2241,7 @@
     }
 
     async function reloadScopeScripts(scope) {
-      if (scope === "ims") {
+      if (scope === "ims" || scope === "known_products") {
         await reloadScript("data.js");
         hydrateDataset(window.IMS_DATASET);
         return;
@@ -2269,13 +2273,19 @@
 
     const SYNC_SCOPE_META = {
       ims: { label: "Sync IMS Total", title: "Re-scan Market (IMS Total, NI, Tracker) & Known Products files" },
+      known_products: { label: "Sync Known Products", title: "Fast re-scan of Known Products files without re-reading IMS Total" },
       sec_mom: { label: "Sync SEC MOM", title: "Incremental scan of SEC\\MOM PDFs" },
       sec_apps: { label: "Sync SEC Apps", title: "Re-scan SEC\\Applications files" },
       patents: { label: "Sync Patents", title: "Re-scan Patent files" },
       all: { label: "Sync All", title: "Full refresh of all datasets" },
     };
 
+    let selectedSyncScope = null;
+
     function getActiveSyncScope() {
+      if (selectedSyncScope && SYNC_SCOPE_META[selectedSyncScope]) {
+        return selectedSyncScope;
+      }
       if (activePage === "sec_mom") return "sec_mom";
       if (activePage === "sec_apps") return "sec_apps";
       if (activePage === "patents") return "patents";
@@ -2335,6 +2345,9 @@
       }
       if (scope === "patents") {
         return `Patents sync complete in ${sec}s — ${(r.patentCount || 0).toLocaleString("en-IN")} records.`;
+      }
+      if (scope === "known_products") {
+        return `Known Products sync complete in ${sec}s — ${r.excludeFileCount || 0} files scanned, ${(r.excludeMatchedMolecules || 0).toLocaleString("en-IN")} molecules tagged.`;
       }
       if (scope === "ims") {
         return `IMS Total sync complete in ${sec}s — IMS: ${(r.imsCount || 0).toLocaleString("en-IN")}, NI: ${(r.niCount || 0).toLocaleString("en-IN")}, Tracker: ${r.trackerCount || 0}, Exclude files: ${r.excludeFileCount || 0}.`;
@@ -2414,7 +2427,9 @@
     els.syncMenu.addEventListener("click", (e) => {
       const item = e.target.closest(".sync-menu-item");
       if (!item) return;
-      triggerScopedSync(item.dataset.syncScope || "all");
+      selectedSyncScope = item.dataset.syncScope || "all";
+      updateSyncControls();
+      triggerScopedSync(selectedSyncScope);
     });
 
     document.addEventListener("click", (e) => {
@@ -2730,6 +2745,7 @@
         const next = btn.dataset.page;
         if (next === activePage) return;
         activePage = next;
+        selectedSyncScope = null;
         document.querySelectorAll(".nav-btn[data-page]").forEach((b) => {
           b.classList.toggle("active", b.dataset.page === activePage);
         });

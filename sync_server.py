@@ -16,7 +16,7 @@ HOST = "127.0.0.1"
 PORT = 8765
 REPO_DIR = os.path.dirname(os.path.abspath(__file__))
 
-VALID_SYNC_SCOPES = {"all", "ims", "sec_mom", "sec_apps", "patents"}
+VALID_SYNC_SCOPES = {"all", "ims", "known_products", "sec_mom", "sec_apps", "patents"}
 
 sync_lock = threading.Lock()
 sync_state = {

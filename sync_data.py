@@ -634,7 +634,7 @@ def extract_exclude_records_from_file(path):
     return list(dict.fromkeys(records))
 
 
-def match_exclude_files(ims_data, exclude_dir, progress_cb=None):
+def match_exclude_files(ims_data, exclude_dir, progress_cb=None, pct_start=76, pct_end=89):
     files = list_excel_files(exclude_dir)
     file_display_names = [os.path.splitext(os.path.basename(p))[0] for p in files]
 
@@ -642,8 +642,9 @@ def match_exclude_files(ims_data, exclude_dir, progress_cb=None):
     file_token_to_rec_ids = {}
 
     total_excl = max(1, len(files))
+    span = max(1, pct_end - pct_start)
     for idx, (path, disp) in enumerate(zip(files, file_display_names), 1):
-        pct = int(76 + (idx / float(total_excl)) * 12)
+        pct = int(pct_start + (idx / float(total_excl)) * span)
         _emit(progress_cb, f"Scanning Known Products ({idx}/{total_excl}): {os.path.basename(path)}...", pct)
         try:
             recs = extract_exclude_records_from_file(path)
@@ -656,7 +657,7 @@ def match_exclude_files(ims_data, exclude_dir, progress_cb=None):
                 tok_map[tok].add(rid)
         file_token_to_rec_ids[disp] = tok_map
 
-    _emit(progress_cb, f"Matching {len(ims_data):,} molecules against {len(files)} Exclude files...", 89)
+    _emit(progress_cb, f"Matching {len(ims_data):,} molecules against {len(files)} Known Products files...", pct_end)
 
     def clean_part(p):
         p = re.sub(r"\([^)]*\)", " ", p).strip()
@@ -712,11 +713,74 @@ def match_exclude_files(ims_data, exclude_dir, progress_cb=None):
     return file_display_names, mol_to_file_ids
 
 
+def sync_known_products_only(progress_cb=None):
+    t0 = time.time()
+    data_js_path = os.path.join(REPO_DIR, "data.js")
+    if not os.path.exists(data_js_path):
+        raise FileNotFoundError("data.js not found. Please run 'Sync IMS Total' first.")
+
+    _emit(progress_cb, "Loading existing IMS molecule list...", 6)
+    with open(data_js_path, "r", encoding="utf-8") as f:
+        raw = f.read().strip()
+    prefix = "window.IMS_DATASET="
+    if raw.startswith(prefix):
+        raw = raw[len(prefix):]
+    if raw.endswith(";"):
+        raw = raw[:-1]
+    payload = json.loads(raw)
+
+    rows = payload.get("rows", [])
+    ims_stub = [{"molecule": r[0]} for r in rows]
+
+    excl_files, mol_to_excl_ids = match_exclude_files(
+        ims_stub, EXCLUDE_DIR, progress_cb=progress_cb, pct_start=10, pct_end=92
+    )
+
+    _emit(progress_cb, "Updating data.js with Known Products matches...", 96)
+    excl_count = 0
+    for r in rows:
+        ef_ids = mol_to_excl_ids.get(r[0], [])
+        if ef_ids:
+            excl_count += 1
+        if len(r) > 7:
+            r[7] = ef_ids
+        else:
+            while len(r) < 7:
+                r.append(0)
+            r.append(ef_ids)
+
+    synced_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    payload["excludeFiles"] = excl_files
+    payload["syncedAt"] = synced_at
+
+    tmp_path = data_js_path + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        f.write("window.IMS_DATASET=")
+        json.dump(payload, f, separators=(",", ":"))
+        f.write(";\n")
+    os.replace(tmp_path, data_js_path)
+
+    elapsed = round(time.time() - t0, 1)
+    _emit(progress_cb, "Known Products sync complete.", 100)
+    return {
+        "scope": "known_products",
+        "syncedAt": synced_at,
+        "elapsedSec": elapsed,
+        "imsCount": len(rows),
+        "excludeFileCount": len(excl_files),
+        "excludeFiles": excl_files,
+        "excludeMatchedMolecules": excl_count,
+    }
+
+
 def run_sync(progress_cb=None, scope="all"):
     t0 = time.time()
     scope = (scope or "all").strip().lower()
-    if scope not in {"all", "ims", "sec_mom", "sec_apps", "patents"}:
+    if scope not in {"all", "ims", "known_products", "sec_mom", "sec_apps", "patents"}:
         scope = "all"
+
+    if scope == "known_products":
+        return sync_known_products_only(progress_cb=progress_cb)
 
     if scope == "sec_mom":
         _emit(progress_cb, "Scanning SEC\\MOM PDFs...", 15)
@@ -1727,5 +1791,7 @@ def write_sec_mom_js():
 
 
 if __name__ == "__main__":
-    res = run_sync(progress_cb=lambda msg: print(f"[SYNC] {msg}", flush=True))
+    import sys
+    cli_scope = sys.argv[1] if len(sys.argv) > 1 else "all"
+    res = run_sync(progress_cb=lambda msg, pct=None: print(f"[SYNC] {msg}", flush=True), scope=cli_scope)
     print(json.dumps(res, indent=2))
