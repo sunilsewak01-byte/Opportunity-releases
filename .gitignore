@@ -1,4 +1,5 @@
 .report_cache.db
 .report_cache.db.tmp
+.mom_pdf_cache.json
 __pycache__/
 *.pyc

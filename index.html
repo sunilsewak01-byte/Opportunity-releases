@@ -1142,6 +1142,97 @@
       font-size: 0.78rem;
     }
 
+    /* SEC MOM Table */
+    #secMomTable {
+      table-layout: fixed;
+      width: 100%;
+      min-width: 980px;
+    }
+
+    #secMomTable thead th {
+      padding: 10px 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #secMomTable tbody td {
+      padding: 9px 12px;
+      vertical-align: top;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    #secMomTable tbody tr:nth-child(even) {
+      background-color: #f9fafb;
+    }
+
+    #secMomTable tbody tr:hover {
+      background-color: var(--soft-green);
+    }
+
+    .mom-filters-grid {
+      display: grid;
+      grid-template-columns: minmax(240px, 1.6fr) minmax(200px, 1.1fr) minmax(190px, 1fr) minmax(145px, auto);
+      gap: 10px;
+      align-items: end;
+    }
+
+    @media (max-width: 1120px) {
+      .mom-filters-grid {
+        grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      }
+    }
+
+    .mom-sec-name {
+      font-weight: 600;
+      color: #0f172a;
+      font-size: 0.86rem;
+      line-height: 1.35;
+      overflow-wrap: break-word;
+    }
+
+    .mom-div-tag {
+      display: inline-block;
+      margin-top: 4px;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .mom-firm {
+      font-size: 0.85rem;
+      color: #1f2937;
+      font-weight: 500;
+      line-height: 1.4;
+      overflow-wrap: break-word;
+    }
+
+    .mom-drug-line {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--dark-green);
+      margin-bottom: 4px;
+      line-height: 1.35;
+      overflow-wrap: break-word;
+    }
+
+    .mom-rec-text {
+      font-size: 0.84rem;
+      color: #374151;
+      line-height: 1.45;
+      overflow-wrap: break-word;
+    }
+
+    .mom-rec-text.clamped {
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
     .pat-filters-grid {
       display: grid;
       grid-template-columns: minmax(220px, 1.4fr) minmax(170px, 1fr) minmax(180px, 1fr) minmax(180px, 1fr) minmax(145px, auto);
@@ -1278,6 +1369,10 @@
         <button class="nav-btn" data-page="sec_apps" type="button">
           <span>SEC Applications</span>
           <span class="nav-count" id="navCountSecApps">0</span>
+        </button>
+        <button class="nav-btn" data-page="sec_mom" type="button">
+          <span>SEC MOM</span>
+          <span class="nav-count" id="navCountSecMom">0</span>
         </button>
       </nav>
 
@@ -1581,6 +1676,69 @@
         </section>
       </div>
 
+      <!-- SEC MOM Page View -->
+      <div id="secMomView" class="hidden">
+        <section class="controls-card" aria-label="SEC MOM Filter Controls">
+          <div class="mom-filters-grid">
+            <div class="filter-group">
+              <label for="momSearch">Search</label>
+              <input type="text" id="momSearch" placeholder="Search drug, firm, recommendation, SEC, or remark..." />
+            </div>
+            <div class="filter-group">
+              <label for="momSecFilter">SEC Committee</label>
+              <select id="momSecFilter" class="full">
+                <option value="ALL">All Committees</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="momDateVal">Meeting Date</label>
+              <div class="input-combo">
+                <select id="momDateOp" aria-label="Meeting date operator">
+                  <option value=">=" selected>&ge;</option>
+                  <option value="<=">&le;</option>
+                </select>
+                <input type="month" id="momDateVal" value="" />
+              </div>
+            </div>
+            <div class="matching-box" aria-label="Matching SEC MOM Count">
+              <div class="matching-label">Matching Records</div>
+              <div class="matching-value" id="momStatCount">0</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="table-card">
+          <div class="table-scroll">
+            <table id="secMomTable">
+              <colgroup>
+                <col style="width: 4%;" />
+                <col style="width: 13%;" />
+                <col style="width: 12%;" />
+                <col style="width: 17%;" />
+                <col style="width: 17%;" />
+                <col style="width: 37%;" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th class="num">#</th>
+                  <th data-mom-key="remark">Remark <span class="sort-icon"></span></th>
+                  <th data-mom-key="date">Date <span class="sort-icon"></span></th>
+                  <th data-mom-key="sec">SEC <span class="sort-icon"></span></th>
+                  <th data-mom-key="firm">Firm <span class="sort-icon"></span></th>
+                  <th data-mom-key="recommendation">Recommendations <span class="sort-icon"></span></th>
+                </tr>
+              </thead>
+              <tbody id="secMomTableBody"></tbody>
+            </table>
+          </div>
+          <div class="load-more-bar" id="momLoadMoreBar">
+            <span id="momLoadMoreText"></span>
+            <button class="btn" id="momLoadMoreBtn" type="button">Show 200 More</button>
+            <button class="btn" id="momShowAllBtn" type="button">Show All</button>
+          </div>
+        </section>
+      </div>
+
       <footer>
         <span>Click any row to expand company-wise breakdown. Click &#9993; before a molecule to open the Email Report / Outlook draft.</span>
         <span id="filterSummary"></span>
@@ -1611,6 +1769,7 @@
   <script src="data.js"></script>
   <script src="patents.js"></script>
   <script src="sec_apps.js"></script>
+  <script src="sec_mom.js"></script>
   <script>
     let LATEST_PERIOD_ISO = "";
     let LATEST_LABEL = "Latest";
@@ -1693,6 +1852,11 @@
         desc: "Source: 1 Search\\SEC\\Applications (FDC / ND / SND Applications)",
         csvPrefix: "sec_applications",
       },
+      sec_mom: {
+        title: "SEC MOM — Minutes of Meetings",
+        desc: "Source: 1 Search\\SEC\\MOM (CDSCO SEC Recommendation PDFs)",
+        csvPrefix: "sec_mom",
+      },
     };
 
     let activePage = "ims";
@@ -1739,9 +1903,21 @@
       navCountTracker: document.getElementById("navCountTracker"),
       navCountPatents: document.getElementById("navCountPatents"),
       navCountSecApps: document.getElementById("navCountSecApps"),
+      navCountSecMom: document.getElementById("navCountSecMom"),
       imsView: document.getElementById("imsView"),
       patentsView: document.getElementById("patentsView"),
       secAppsView: document.getElementById("secAppsView"),
+      secMomView: document.getElementById("secMomView"),
+      momSearch: document.getElementById("momSearch"),
+      momSecFilter: document.getElementById("momSecFilter"),
+      momDateOp: document.getElementById("momDateOp"),
+      momDateVal: document.getElementById("momDateVal"),
+      momStatCount: document.getElementById("momStatCount"),
+      secMomTableBody: document.getElementById("secMomTableBody"),
+      momLoadMoreBar: document.getElementById("momLoadMoreBar"),
+      momLoadMoreText: document.getElementById("momLoadMoreText"),
+      momLoadMoreBtn: document.getElementById("momLoadMoreBtn"),
+      momShowAllBtn: document.getElementById("momShowAllBtn"),
       secSearch: document.getElementById("secSearch"),
       secTypeFilter: document.getElementById("secTypeFilter"),
       secFirstOp: document.getElementById("secFirstOp"),
@@ -1832,6 +2008,7 @@
       await reloadScript("data.js");
       try { await reloadScript("patents.js"); } catch {}
       try { await reloadScript("sec_apps.js"); } catch {}
+      try { await reloadScript("sec_mom.js"); } catch {}
     }
 
     const isLocalHost = ["127.0.0.1", "localhost"].includes(window.location.hostname);
@@ -1860,6 +2037,7 @@
         hydrateDataset(window.IMS_DATASET);
         hydratePatents(window.PATENTS_DATASET);
         hydrateSecApps(window.SEC_APPS_DATASET);
+        hydrateSecMom(window.SEC_MOM_DATASET);
         render();
         const r = st.result || {};
         showSyncBanner(
@@ -1911,6 +2089,11 @@
       if (activePage === "sec_apps") {
         els.subtitleText.textContent =
           `${meta.desc} (${SEC_APP_ROWS.length.toLocaleString("en-IN")} Molecules)`;
+        return;
+      }
+      if (activePage === "sec_mom") {
+        els.subtitleText.textContent =
+          `${meta.desc} (${SEC_MOM_ROWS.length.toLocaleString("en-IN")} Recommendations)`;
         return;
       }
       const universe = PAGE_UNIVERSES[activePage];
@@ -2082,15 +2265,21 @@
       updatePageHeader();
       const isPatents = activePage === "patents";
       const isSecApps = activePage === "sec_apps";
-      els.imsView.classList.toggle("hidden", isPatents || isSecApps);
+      const isSecMom = activePage === "sec_mom";
+      els.imsView.classList.toggle("hidden", isPatents || isSecApps || isSecMom);
       els.patentsView.classList.toggle("hidden", !isPatents);
       els.secAppsView.classList.toggle("hidden", !isSecApps);
+      els.secMomView.classList.toggle("hidden", !isSecMom);
       if (isPatents) {
         renderPatents();
         return;
       }
       if (isSecApps) {
         renderSecApps();
+        return;
+      }
+      if (isSecMom) {
+        renderSecMom();
         return;
       }
       const universe = PAGE_UNIVERSES[activePage] || [];
@@ -2619,6 +2808,17 @@
         renderSecApps();
         return;
       }
+      if (activePage === "sec_mom") {
+        els.momSearch.value = "";
+        els.momSecFilter.value = "ALL";
+        els.momDateOp.value = ">=";
+        els.momDateVal.value = "";
+        expandedMomRecs.clear();
+        momVisibleLimit = 200;
+        momSortState = { key: "date", dir: "desc" };
+        renderSecMom();
+        return;
+      }
       els.matOp.value = ">";
       els.matVal.value = "100";
       els.monthOp.value = ">=";
@@ -2689,6 +2889,33 @@
         const a = document.createElement("a");
         a.href = url;
         a.download = `sec_applications_${LATEST_PERIOD_ISO || "latest"}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        return;
+      }
+      if (activePage === "sec_mom") {
+        const rows = getFilteredSecMom();
+        const headers = ["Rank", "Remark", "Date", "SEC", "Division", "Firm", "Drug / File", "Recommendations", "Source PDF"];
+        const csvRows = [headers.join(",")];
+        rows.forEach((m, i) => {
+          const remark = (momRemarksMap[m.rKey] || "").replace(/"/g, '""');
+          csvRows.push([
+            i + 1,
+            `"${remark}"`,
+            `"${formatSpaceDate(m.date)}"`,
+            `"${m.sec.replace(/"/g, '""')}"`,
+            `"${m.division.replace(/"/g, '""')}"`,
+            `"${m.firm.replace(/"/g, '""')}"`,
+            `"${m.drug.replace(/"/g, '""')}"`,
+            `"${m.recommendation.replace(/"/g, '""')}"`,
+            `"${m.source.replace(/"/g, '""')}"`,
+          ].join(","));
+        });
+        const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `sec_mom_${LATEST_PERIOD_ISO || "latest"}.csv`;
         a.click();
         URL.revokeObjectURL(url);
         return;
@@ -3130,6 +3357,201 @@
     });
 
     hydrateSecApps(window.SEC_APPS_DATASET);
+
+    // ================= SEC MOM PAGE LOGIC =================
+    const MOM_REMARKS_KEY = "sec_mom_remarks_v1";
+    let SEC_MOM_ROWS = [];
+    let momRemarksMap = (() => {
+      try { return JSON.parse(localStorage.getItem(MOM_REMARKS_KEY) || "{}"); } catch { return {}; }
+    })();
+    let momSortState = { key: "date", dir: "desc" };
+    const expandedMomRecs = new Set();
+    let momVisibleLimit = 200;
+
+    function formatSpaceDate(iso) {
+      if (!iso) return "—";
+      const parts = iso.split("-");
+      if (parts.length < 3) return iso;
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const m = months[Number(parts[1]) - 1] || parts[1];
+      return `${Number(parts[2])} ${m} ${parts[0]}`;
+    }
+
+    function hydrateSecMom(ds) {
+      const secs = (ds && Array.isArray(ds.secs)) ? ds.secs : [];
+      const rows = (ds && Array.isArray(ds.rows)) ? ds.rows : [];
+      SEC_MOM_ROWS = rows.map((r, idx) => {
+        const sec = secs[r[1]] || "";
+        return {
+          date: r[0] || "",
+          sec,
+          division: r[2] || "",
+          drug: r[3] || "",
+          firm: r[4] || "",
+          recommendation: r[5] || "",
+          source: r[6] || "",
+          rKey: `${r[0]}||${sec}||${r[4]}||${(r[3] || "").slice(0, 50)}||${idx}`,
+        };
+      });
+      els.navCountSecMom.textContent = SEC_MOM_ROWS.length.toLocaleString("en-IN");
+
+      const prev = els.momSecFilter.value;
+      els.momSecFilter.innerHTML =
+        '<option value="ALL">All Committees</option>' +
+        secs.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      if (prev && secs.includes(prev)) els.momSecFilter.value = prev;
+    }
+
+    function getFilteredSecMom() {
+      const q = els.momSearch.value.trim().toLowerCase();
+      const secF = els.momSecFilter.value;
+      const dtT = els.momDateVal.value;
+
+      const filtered = SEC_MOM_ROWS.filter((m) => {
+        if (secF !== "ALL" && m.sec !== secF) return false;
+        if (dtT) {
+          const ym = (m.date || "").slice(0, 7);
+          if (!ym) return false;
+          if (els.momDateOp.value === ">=" && ym < dtT) return false;
+          if (els.momDateOp.value === "<=" && ym > dtT) return false;
+        }
+        if (q) {
+          const hay = `${m.sec} ${m.division} ${m.firm} ${m.drug} ${m.recommendation} ${momRemarksMap[m.rKey] || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        const k = momSortState.key;
+        const dir = momSortState.dir === "asc" ? 1 : -1;
+        let va, vb;
+        if (k === "remark") {
+          va = (momRemarksMap[a.rKey] || "").trim();
+          vb = (momRemarksMap[b.rKey] || "").trim();
+        } else {
+          va = a[k] || "";
+          vb = b[k] || "";
+        }
+        if (!va && vb) return 1;
+        if (va && !vb) return -1;
+        return va.localeCompare(vb) * dir;
+      });
+
+      return filtered;
+    }
+
+    function renderSecMom() {
+      const rows = getFilteredSecMom();
+      els.momStatCount.textContent = `${rows.length.toLocaleString("en-IN")} of ${SEC_MOM_ROWS.length.toLocaleString("en-IN")}`;
+      els.filterSummary.textContent = `SEC MOM filter: Committee = ${els.momSecFilter.value}`;
+
+      document.querySelectorAll("thead th[data-mom-key]").forEach((th) => {
+        const icon = th.querySelector(".sort-icon");
+        if (!icon) return;
+        icon.textContent = th.dataset.momKey === momSortState.key ? (momSortState.dir === "asc" ? "▲" : "▼") : "⇅";
+      });
+
+      if (!rows.length) {
+        els.secMomTableBody.innerHTML =
+          `<tr><td colspan="6" class="empty-state">No SEC MOM records match the current filters.</td></tr>`;
+        els.momLoadMoreBar.classList.remove("visible");
+        return;
+      }
+
+      const slice = rows.slice(0, momVisibleLimit);
+      els.secMomTableBody.innerHTML = slice
+        .map((m, idx) => {
+          const remarkVal = momRemarksMap[m.rKey] || "";
+          const datePill = m.date
+            ? `<span class="date-pill"><span class="date-pill-icon">&#128197;</span>${formatSpaceDate(m.date)}</span>`
+            : "—";
+          const recText = m.recommendation || "—";
+          const isLong = recText.length > 220;
+          const isExp = expandedMomRecs.has(m.rKey);
+          const recHtml = isLong
+            ? `<div class="mom-rec-text${isExp ? "" : " clamped"}">${escapeHtml(recText)}</div>
+               <button type="button" class="pat-ind-toggle mom-rec-toggle" data-rkey="${escapeHtml(m.rKey)}">${isExp ? "Show less" : "Show more"}</button>`
+            : `<div class="mom-rec-text">${escapeHtml(recText)}</div>`;
+
+          return `
+            <tr>
+              <td class="num">${idx + 1}</td>
+              <td class="pat-remark-cell">
+                <input
+                  type="text"
+                  class="remark-input mom-remark-input"
+                  data-rkey="${escapeHtml(m.rKey)}"
+                  value="${escapeHtml(remarkVal)}"
+                  placeholder="Add remark..."
+                  aria-label="Remark for ${escapeHtml(m.firm)}"
+                />
+              </td>
+              <td>${datePill}</td>
+              <td>
+                <div class="mom-sec-name">${escapeHtml(m.sec)}</div>
+                ${m.division ? `<div><span class="mom-div-tag">${escapeHtml(m.division)}</span></div>` : ""}
+              </td>
+              <td class="mom-firm">${escapeHtml(m.firm || "—")}</td>
+              <td>
+                ${m.drug ? `<div class="mom-drug-line">${escapeHtml(m.drug)}</div>` : ""}
+                ${recHtml}
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      if (rows.length > momVisibleLimit) {
+        els.momLoadMoreText.textContent = `Showing ${slice.length.toLocaleString("en-IN")} of ${rows.length.toLocaleString("en-IN")} records`;
+        els.momLoadMoreBar.classList.add("visible");
+      } else {
+        els.momLoadMoreBar.classList.remove("visible");
+      }
+    }
+
+    els.secMomTableBody.addEventListener("click", (e) => {
+      const btn = e.target.closest(".mom-rec-toggle");
+      if (!btn) return;
+      const rKey = btn.dataset.rkey;
+      if (expandedMomRecs.has(rKey)) expandedMomRecs.delete(rKey);
+      else expandedMomRecs.add(rKey);
+      renderSecMom();
+    });
+
+    els.secMomTableBody.addEventListener("input", (e) => {
+      if (!e.target.classList.contains("mom-remark-input")) return;
+      const rKey = e.target.dataset.rkey;
+      const val = e.target.value;
+      if (val.trim()) momRemarksMap[rKey] = val;
+      else delete momRemarksMap[rKey];
+      try { localStorage.setItem(MOM_REMARKS_KEY, JSON.stringify(momRemarksMap)); } catch {}
+    });
+
+    [els.momSearch, els.momSecFilter, els.momDateOp, els.momDateVal].forEach((el) =>
+      el.addEventListener("input", () => {
+        momVisibleLimit = 200;
+        renderSecMom();
+      })
+    );
+
+    els.momLoadMoreBtn.addEventListener("click", () => { momVisibleLimit += 200; renderSecMom(); });
+    els.momShowAllBtn.addEventListener("click", () => { momVisibleLimit = Number.MAX_SAFE_INTEGER; renderSecMom(); });
+
+    document.querySelectorAll("thead th[data-mom-key]").forEach((th) => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.momKey;
+        if (momSortState.key === key) {
+          momSortState.dir = momSortState.dir === "asc" ? "desc" : "asc";
+        } else {
+          momSortState.key = key;
+          momSortState.dir = key === "date" ? "desc" : "asc";
+        }
+        renderSecMom();
+      });
+    });
+
+    hydrateSecMom(window.SEC_MOM_DATASET);
 
     render();
   </script>

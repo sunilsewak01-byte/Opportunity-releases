@@ -13,9 +13,12 @@ MEASURE_DIR = r"D:\Opportunity Tauri\Sunil\Data\Opportunity\2 Measure"
 EXCLUDE_DIR = r"D:\Opportunity Tauri\Sunil\Data\Opportunity\3 Exclude"
 PATENT_DIR = r"D:\Opportunity Tauri\Sunil\Data\Opportunity\1 Search\Patent"
 SEC_APPS_DIR = r"D:\Opportunity Tauri\Sunil\Data\Opportunity\1 Search\SEC\Applications"
+SEC_MOM_DIR = r"D:\Opportunity Tauri\Sunil\Data\Opportunity\1 Search\SEC\MOM"
 REPORT_DB_PATH = os.path.join(REPO_DIR, ".report_cache.db")
 PATENTS_JS_PATH = os.path.join(REPO_DIR, "patents.js")
 SEC_APPS_JS_PATH = os.path.join(REPO_DIR, "sec_apps.js")
+SEC_MOM_JS_PATH = os.path.join(REPO_DIR, "sec_mom.js")
+MOM_CACHE_PATH = os.path.join(REPO_DIR, ".mom_pdf_cache.json")
 
 try:
     from python_calamine import CalamineWorkbook
@@ -723,10 +726,13 @@ def run_sync(progress_cb=None):
     _emit(progress_cb, "Scanning 1 Search\\Patent files...", 91)
     patent_count = write_patents_js()
 
-    _emit(progress_cb, "Scanning 1 Search\\SEC\\Applications files...", 94)
+    _emit(progress_cb, "Scanning 1 Search\\SEC\\Applications files...", 93)
     sec_apps_count = write_sec_apps_js()
 
-    _emit(progress_cb, "Writing compact data.js...", 97)
+    _emit(progress_cb, "Scanning 1 Search\\SEC\\MOM PDFs...", 95)
+    sec_mom_count = write_sec_mom_js()
+
+    _emit(progress_cb, "Writing compact data.js...", 98)
 
     comp_set = sorted({c["company"] for d in ims_data for c in d["companyDetails"]})
     comp_to_id = {c: i for i, c in enumerate(comp_set)}
@@ -801,6 +807,7 @@ def run_sync(progress_cb=None):
         "excludeMatchedMolecules": excl_count,
         "patentCount": patent_count,
         "secAppsCount": sec_apps_count,
+        "secMomCount": sec_mom_count,
     }
     _emit(progress_cb, "Sync complete.", 100)
     return summary
@@ -1272,6 +1279,194 @@ def write_sec_apps_js():
         f.write(";\n")
     os.replace(tmp_path, SEC_APPS_JS_PATH)
     return len(recs)
+
+
+def _parse_single_mom_pdf(pdf_path):
+    """Parse one SEC MOM PDF and return list of dicts."""
+    import pdfplumber
+
+    fname = os.path.basename(pdf_path)
+    items = []
+    sec_name = ""
+    date_iso = ""
+
+    try:
+        with pdfplumber.open(pdf_path) as pdf:
+            if not pdf.pages:
+                return []
+            first_txt = pdf.pages[0].extract_text() or ""
+            # Extract SEC committee name from "SEC (Dermatology & Allergy)"
+            m_sec = re.search(r"SEC\s*\(([^)]+)\)", first_txt, re.IGNORECASE)
+            if m_sec:
+                sec_name = _clean_pat_str(m_sec.group(1))
+            else:
+                # Fallback from filename (strip date and copy suffixes)
+                base = os.path.splitext(fname)[0]
+                base = re.sub(r"\s*\(\d+\)", "", base)
+                base = re.sub(r"\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b", "", base)
+                sec_name = _clean_pat_str(base) or "SEC"
+
+            # Extract meeting date from "held on 10.12.2026" (or filename fallback)
+            m_dt = re.search(
+                r"held\s+on\s+([0-9]{1,2}[./-][0-9]{1,2}[./-][0-9]{2,4}|[0-9]{1,2}\s+[A-Za-z]+\s+[0-9]{4})",
+                first_txt,
+                re.IGNORECASE,
+            )
+            if m_dt:
+                ds = _extract_pat_dates(m_dt.group(1))
+                date_iso = ds[0] if ds else ""
+            if not date_iso:
+                ds = _extract_pat_dates(first_txt[:350])
+                date_iso = ds[0] if ds else ""
+            if not date_iso:
+                ds = _extract_pat_dates(fname)
+                date_iso = ds[0] if ds else ""
+
+            current_div = ""
+            for page in pdf.pages:
+                tables = page.extract_tables() or []
+                for tbl in tables:
+                    for row in tbl:
+                        if not row:
+                            continue
+                        cells = [_clean_pat_str(c) for c in row]
+                        non_empty = [c for c in cells if c]
+                        if not non_empty:
+                            continue
+                        joined_up = " ".join(non_empty).upper()
+                        if "FIRM NAME" in joined_up and "RECOMMENDATION" in joined_up:
+                            continue
+                        if len(non_empty) == 1 and ("DIVISION" in joined_up or len(non_empty[0]) < 45):
+                            if "DIVISION" in joined_up:
+                                current_div = non_empty[0]
+                                continue
+
+                        if len(cells) >= 4:
+                            sno, drug, firm, rec = cells[0], cells[1], cells[2], cells[3]
+                        elif len(cells) == 3:
+                            sno, drug, firm, rec = "", cells[0], cells[1], cells[2]
+                        else:
+                            continue
+
+                        # Continuation row from previous page (no sno and no firm)
+                        if not sno and not firm and items:
+                            if drug:
+                                items[-1]["drug"] = (items[-1]["drug"] + " " + drug).strip()
+                            if rec:
+                                items[-1]["recommendation"] = (items[-1]["recommendation"] + " " + rec).strip()
+                            continue
+
+                        if not firm and not rec:
+                            continue
+
+                        items.append({
+                            "date": date_iso,
+                            "sec": sec_name,
+                            "division": current_div,
+                            "drug": drug,
+                            "firm": firm,
+                            "recommendation": rec,
+                            "source": fname,
+                        })
+    except Exception:
+        return []
+
+    return items
+
+
+def scan_sec_mom_folder(mom_dir=SEC_MOM_DIR):
+    if not os.path.isdir(mom_dir):
+        return []
+
+    from concurrent.futures import ProcessPoolExecutor
+
+    # Load mtime cache so unchanged PDFs aren't re-parsed on subsequent syncs
+    cache = {}
+    if os.path.exists(MOM_CACHE_PATH):
+        try:
+            with open(MOM_CACHE_PATH, "r", encoding="utf-8") as f:
+                cache = json.load(f)
+        except Exception:
+            cache = {}
+
+    pdf_paths = []
+    for root, _, files in os.walk(mom_dir):
+        for f in sorted(files):
+            if f.startswith("~$") or not f.lower().endswith(".pdf"):
+                continue
+            pdf_paths.append(os.path.join(root, f))
+
+    to_parse = []
+    valid_keys = set()
+    for p in pdf_paths:
+        rel = os.path.relpath(p, mom_dir)
+        mtime = round(os.path.getmtime(p), 2)
+        valid_keys.add(rel)
+        entry = cache.get(rel)
+        if not entry or entry.get("mtime") != mtime:
+            to_parse.append((rel, p, mtime))
+
+    # Prune deleted PDFs from cache
+    for k in list(cache.keys()):
+        if k not in valid_keys:
+            del cache[k]
+
+    if to_parse:
+        workers = max(1, min(6, (os.cpu_count() or 2)))
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            results = list(ex.map(_parse_single_mom_pdf, [x[1] for x in to_parse]))
+        for (rel, _, mtime), items in zip(to_parse, results):
+            cache[rel] = {"mtime": mtime, "items": items}
+        try:
+            with open(MOM_CACHE_PATH, "w", encoding="utf-8") as f:
+                json.dump(cache, f, separators=(",", ":"))
+        except Exception:
+            pass
+
+    all_items = []
+    seen = set()
+    for rel in sorted(valid_keys):
+        for it in cache.get(rel, {}).get("items", []):
+            # Deduplicate duplicate PDF downloads like "(1).pdf"
+            dkey = (it["date"], it["sec"].upper(), it["firm"].upper(), it["drug"][:80].upper(), it["recommendation"][:80].upper())
+            if dkey in seen:
+                continue
+            seen.add(dkey)
+            all_items.append(it)
+
+    all_items.sort(key=lambda x: (x["date"] or "", x["sec"], x["firm"]), reverse=True)
+    return all_items
+
+
+def write_sec_mom_js():
+    recs = scan_sec_mom_folder(SEC_MOM_DIR)
+    # Compact dictionary encoding for sec & source to keep sec_mom.js small
+    sec_list = sorted({r["sec"] for r in recs if r["sec"]})
+    sec_to_id = {s: i for i, s in enumerate(sec_list)}
+    compact = [
+        [
+            r["date"],
+            sec_to_id.get(r["sec"], 0),
+            r["division"],
+            r["drug"],
+            r["firm"],
+            r["recommendation"],
+            r["source"],
+        ]
+        for r in recs
+    ]
+    payload = {
+        "syncedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "secs": sec_list,
+        "rows": compact,
+    }
+    tmp_path = SEC_MOM_JS_PATH + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        f.write("window.SEC_MOM_DATASET=")
+        json.dump(payload, f, separators=(",", ":"))
+        f.write(";\n")
+    os.replace(tmp_path, SEC_MOM_JS_PATH)
+    return len(compact)
 
 
 if __name__ == "__main__":
