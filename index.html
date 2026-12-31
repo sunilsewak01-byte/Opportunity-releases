@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SEC Opportunity Analyser — Drug Screener (MAT Nov'26)</title>
+  <title>SEC Opportunity Analyser — Drug Screener (Latest MAT)</title>
   <style>
     :root {
       --dark-green: #14532d;
@@ -358,7 +358,7 @@
     <header>
       <div>
         <h1>Drug Opportunity Screener</h1>
-        <p class="subtitle">Source: Tracker Nov'26 (IMS_Master) &bull; Values in Lacs &bull; Growth = Unit Growth MAT</p>
+        <p class="subtitle" id="subtitleText">Source: IMS Tracker &bull; Values in Crores (Cr) &bull; Growth = Unit Growth MAT</p>
       </div>
       <div class="header-actions">
         <button class="btn" id="resetBtn" type="button">Reset Defaults</button>
@@ -369,7 +369,7 @@
     <section class="controls-card" aria-label="Filter Controls">
       <div class="filters-grid">
         <div class="filter-group">
-          <label for="matVal">MAT (Lacs)</label>
+          <label for="matVal">Latest MAT (Cr)</label>
           <div class="input-combo">
             <select id="matOp" aria-label="MAT comparison operator">
               <option value=">" selected>&gt;</option>
@@ -377,12 +377,12 @@
               <option value="<">&lt;</option>
               <option value="<=">&le;</option>
             </select>
-            <input type="number" id="matVal" value="100" step="10" />
+            <input type="number" id="matVal" value="1" step="0.5" />
           </div>
         </div>
 
         <div class="filter-group">
-          <label for="monthVal">Month (Nov'26 Lacs)</label>
+          <label for="monthVal">Latest Month (Cr)</label>
           <div class="input-combo">
             <select id="monthOp" aria-label="Month comparison operator">
               <option value=">=" selected>&ge;</option>
@@ -390,7 +390,7 @@
               <option value="<">&lt;</option>
               <option value="<=">&le;</option>
             </select>
-            <input type="number" id="monthVal" value="0" step="5" />
+            <input type="number" id="monthVal" value="0" step="0.1" />
           </div>
         </div>
 
@@ -439,12 +439,12 @@
         <div class="stat-value" id="statCount">0</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Total MAT Nov'26</div>
-        <div class="stat-value" id="statMat">0 Lacs</div>
+        <div class="stat-label">Total Latest MAT</div>
+        <div class="stat-value" id="statMat">0.00 Cr</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Total Month Nov'26</div>
-        <div class="stat-value" id="statMonth">0 Lacs</div>
+        <div class="stat-label">Total Latest Month</div>
+        <div class="stat-value" id="statMonth">0.00 Cr</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Avg Companies / Drug</div>
@@ -459,8 +459,8 @@
             <tr>
               <th class="num" data-key="rank">#</th>
               <th data-key="molecule">Molecule <span class="sort-icon"></span></th>
-              <th class="num" data-key="matVal">MAT Nov'26 (Lacs) <span class="sort-icon"></span></th>
-              <th class="num" data-key="monthVal">Month Nov'26 (Lacs) <span class="sort-icon"></span></th>
+              <th class="num" data-key="matValCr">Latest MAT (Cr) <span class="sort-icon"></span></th>
+              <th class="num" data-key="monthValCr">Latest Month (Cr) <span class="sort-icon"></span></th>
               <th class="num" data-key="growth">MAT Growth (%) <span class="sort-icon"></span></th>
               <th class="num" data-key="companyCount"># Companies <span class="sort-icon"></span></th>
               <th data-key="companies">Companies Promoting</th>
@@ -478,14 +478,12 @@
   </div>
 
   <script>
-    const DRUG_DATA = [
+    const RAW_DATA = [
   {
+    "periodDate": "2026-11-01",
     "molecule": "TOFACITINIB",
-    "period": "Nov'26",
-    "monthVal": 3707.52,
-    "matVal": 46588.97,
-    "monthUnits": 17134359.0,
-    "matUnits": 17134359.0,
+    "monthValCr": 37.08,
+    "matValCr": 465.89,
     "growth": 13.3,
     "companyCount": 77,
     "companies": [
@@ -569,12 +567,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "ACECLOFENAC + CHYMOTRYPSIN + PARACETAMOL + TRYPSIN",
-    "period": "Nov'26",
-    "monthVal": 1194.07,
-    "matVal": 13274.36,
-    "monthUnits": 9990459.0,
-    "matUnits": 9990459.0,
+    "monthValCr": 11.94,
+    "matValCr": 132.74,
     "growth": 25.4,
     "companyCount": 47,
     "companies": [
@@ -628,12 +624,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "DAIDZEIN + GENISTEIN + PALMITOYLETHANOLAMIDE",
-    "period": "Nov'26",
-    "monthVal": 904.03,
-    "matVal": 9976.09,
-    "monthUnits": 2515409.0,
-    "matUnits": 2515409.0,
+    "monthValCr": 9.04,
+    "matValCr": 99.76,
     "growth": 15.1,
     "companyCount": 3,
     "companies": [
@@ -643,12 +637,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "OLAPARIB",
-    "period": "Nov'26",
-    "monthVal": 770.08,
-    "matVal": 8638.25,
-    "monthUnits": 148257.0,
-    "matUnits": 148257.0,
+    "monthValCr": 7.7,
+    "matValCr": 86.38,
     "growth": 42.6,
     "companyCount": 15,
     "companies": [
@@ -670,12 +662,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "AZELASTINE + FLUTICASONE FUROATE",
-    "period": "Nov'26",
-    "monthVal": 692.63,
-    "matVal": 6877.24,
-    "monthUnits": 1708015.0,
-    "matUnits": 1708015.0,
+    "monthValCr": 6.93,
+    "matValCr": 68.77,
     "growth": 12.1,
     "companyCount": 23,
     "companies": [
@@ -705,12 +695,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "OZENOXACIN",
-    "period": "Nov'26",
-    "monthVal": 407.34,
-    "matVal": 5096.14,
-    "monthUnits": 3957331.0,
-    "matUnits": 3957331.0,
+    "monthValCr": 4.07,
+    "matValCr": 50.96,
     "growth": -5.7,
     "companyCount": 27,
     "companies": [
@@ -744,12 +732,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "ZIRCONIUM CYCLOSILICATE",
-    "period": "Nov'26",
-    "monthVal": 668.45,
-    "matVal": 4775.47,
-    "monthUnits": 910898.0,
-    "matUnits": 910898.0,
+    "monthValCr": 6.68,
+    "matValCr": 47.75,
     "growth": null,
     "companyCount": 2,
     "companies": [
@@ -758,12 +744,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "ATROPINE",
-    "period": "Nov'26",
-    "monthVal": 363.01,
-    "matVal": 4393.89,
-    "monthUnits": 6384383.0,
-    "matUnits": 6384383.0,
+    "monthValCr": 3.63,
+    "matValCr": 43.94,
     "growth": 10.2,
     "companyCount": 27,
     "companies": [
@@ -797,12 +781,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "MAGNESIUM",
-    "period": "Nov'26",
-    "monthVal": 292.68,
-    "matVal": 3661.11,
-    "monthUnits": 7098721.0,
-    "matUnits": 7098721.0,
+    "monthValCr": 2.93,
+    "matValCr": 36.61,
     "growth": 15.9,
     "companyCount": 21,
     "companies": [
@@ -830,12 +812,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "DANAZOL",
-    "period": "Nov'26",
-    "monthVal": 261.52,
-    "matVal": 3647.55,
-    "monthUnits": 1244254.0,
-    "matUnits": 1244254.0,
+    "monthValCr": 2.62,
+    "matValCr": 36.48,
     "growth": -17.4,
     "companyCount": 8,
     "companies": [
@@ -850,12 +830,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "DAPAGLIFLOZIN + SACUBITRIL + VALSARTAN",
-    "period": "Nov'26",
-    "monthVal": 337.82,
-    "matVal": 2440.44,
-    "monthUnits": 1210347.0,
-    "matUnits": 1210347.0,
+    "monthValCr": 3.38,
+    "matValCr": 24.4,
     "growth": null,
     "companyCount": 7,
     "companies": [
@@ -869,12 +847,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "TUCATINIB",
-    "period": "Nov'26",
-    "monthVal": 254.91,
-    "matVal": 2301.61,
-    "monthUnits": 13147.0,
-    "matUnits": 13147.0,
+    "monthValCr": 2.55,
+    "matValCr": 23.02,
     "growth": 388.0,
     "companyCount": 6,
     "companies": [
@@ -887,12 +863,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "ACETYL-L-CARNITINE + BOSWELLIA SERRATIA + CURCUMA LONGA + PALMITOYLETHANOLAMIDE + URIDINE",
-    "period": "Nov'26",
-    "monthVal": 213.0,
-    "matVal": 2130.38,
-    "monthUnits": 691778.0,
-    "matUnits": 691778.0,
+    "monthValCr": 2.13,
+    "matValCr": 21.3,
     "growth": 91.9,
     "companyCount": 3,
     "companies": [
@@ -902,12 +876,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "MAGNESIUM + MELATONIN + UBIDECARENONE",
-    "period": "Nov'26",
-    "monthVal": 204.37,
-    "matVal": 2069.27,
-    "monthUnits": 233318.0,
-    "matUnits": 233318.0,
+    "monthValCr": 2.04,
+    "matValCr": 20.69,
     "growth": 39.3,
     "companyCount": 3,
     "companies": [
@@ -917,12 +889,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "BENZALKONIUM CHLORIDE + BORIC ACID + CHLORPHENAMINE + HYPROMELLOSE + PHENYLEPHRINE",
-    "period": "Nov'26",
-    "monthVal": 181.99,
-    "matVal": 1927.51,
-    "monthUnits": 3130768.0,
-    "matUnits": 3130768.0,
+    "monthValCr": 1.82,
+    "matValCr": 19.28,
     "growth": 166.4,
     "companyCount": 1,
     "companies": [
@@ -930,12 +900,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "DULOXETINE + MECOBALAMIN + PREGABALIN",
-    "period": "Nov'26",
-    "monthVal": 162.86,
-    "matVal": 1911.2,
-    "monthUnits": 952942.0,
-    "matUnits": 952942.0,
+    "monthValCr": 1.63,
+    "matValCr": 19.11,
     "growth": 110.9,
     "companyCount": 7,
     "companies": [
@@ -949,12 +917,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "METHENAMINE",
-    "period": "Nov'26",
-    "monthVal": 184.19,
-    "matVal": 1750.74,
-    "monthUnits": 801079.0,
-    "matUnits": 801079.0,
+    "monthValCr": 1.84,
+    "matValCr": 17.51,
     "growth": 1507.6,
     "companyCount": 5,
     "companies": [
@@ -966,12 +932,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "FOLIC ACID + PRASTERONE",
-    "period": "Nov'26",
-    "monthVal": 115.65,
-    "matVal": 1540.56,
-    "monthUnits": 903264.0,
-    "matUnits": 903264.0,
+    "monthValCr": 1.16,
+    "matValCr": 15.41,
     "growth": 76.9,
     "companyCount": 5,
     "companies": [
@@ -983,12 +947,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "ICOSAPENT",
-    "period": "Nov'26",
-    "monthVal": 113.68,
-    "matVal": 1485.07,
-    "monthUnits": 902258.0,
-    "matUnits": 902258.0,
+    "monthValCr": 1.14,
+    "matValCr": 14.85,
     "growth": 99.7,
     "companyCount": 3,
     "companies": [
@@ -998,12 +960,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "BISOPROLOL + DAPAGLIFLOZIN",
-    "period": "Nov'26",
-    "monthVal": 145.65,
-    "matVal": 1455.32,
-    "monthUnits": 889336.0,
-    "matUnits": 889336.0,
+    "monthValCr": 1.46,
+    "matValCr": 14.55,
     "growth": 229.9,
     "companyCount": 12,
     "companies": [
@@ -1022,12 +982,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "SELEXIPAG",
-    "period": "Nov'26",
-    "monthVal": 111.79,
-    "matVal": 1318.81,
-    "monthUnits": 154017.0,
-    "matUnits": 154017.0,
+    "monthValCr": 1.12,
+    "matValCr": 13.19,
     "growth": 32.6,
     "companyCount": 3,
     "companies": [
@@ -1037,12 +995,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "GUANYLIC ACID + LACTOFERRIN",
-    "period": "Nov'26",
-    "monthVal": 97.86,
-    "matVal": 1309.01,
-    "monthUnits": 241288.0,
-    "matUnits": 241288.0,
+    "monthValCr": 0.98,
+    "matValCr": 13.09,
     "growth": 0.7,
     "companyCount": 1,
     "companies": [
@@ -1050,12 +1006,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "MELATONIN + UBIDECARENONE",
-    "period": "Nov'26",
-    "monthVal": 87.64,
-    "matVal": 1294.44,
-    "monthUnits": 344300.0,
-    "matUnits": 344300.0,
+    "monthValCr": 0.88,
+    "matValCr": 12.94,
     "growth": 71.5,
     "companyCount": 3,
     "companies": [
@@ -1065,12 +1019,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "PLECANATIDE",
-    "period": "Nov'26",
-    "monthVal": 78.69,
-    "matVal": 992.07,
-    "monthUnits": 136412.0,
-    "matUnits": 136412.0,
+    "monthValCr": 0.79,
+    "matValCr": 9.92,
     "growth": 35.3,
     "companyCount": 5,
     "companies": [
@@ -1082,12 +1034,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "FESOTERODINE",
-    "period": "Nov'26",
-    "monthVal": 71.34,
-    "matVal": 828.91,
-    "monthUnits": 507727.0,
-    "matUnits": 507727.0,
+    "monthValCr": 0.71,
+    "matValCr": 8.29,
     "growth": 22.6,
     "companyCount": 1,
     "companies": [
@@ -1095,12 +1045,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "GUANYLIC ACID + LACTOFERRIN + MAGNESIUM",
-    "period": "Nov'26",
-    "monthVal": 73.84,
-    "matVal": 797.08,
-    "monthUnits": 122863.0,
-    "matUnits": 122863.0,
+    "monthValCr": 0.74,
+    "matValCr": 7.97,
     "growth": 122.8,
     "companyCount": 1,
     "companies": [
@@ -1108,12 +1056,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "ALLANTOIN + ARBUTIN + ARGININE + CHONDRUS CRISPUS + CITRIC ACID + GLYCEROL + GLYCOLIC ACID",
-    "period": "Nov'26",
-    "monthVal": 75.5,
-    "matVal": 733.5,
-    "monthUnits": 127284.0,
-    "matUnits": 127284.0,
+    "monthValCr": 0.75,
+    "matValCr": 7.33,
     "growth": null,
     "companyCount": 1,
     "companies": [
@@ -1121,12 +1067,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "COLECALCIFEROL + GLUTATHIONE + MAGNESIUM + MELATONIN + UBIDECARENONE",
-    "period": "Nov'26",
-    "monthVal": 86.49,
-    "matVal": 692.23,
-    "monthUnits": 45450.0,
-    "matUnits": 45450.0,
+    "monthValCr": 0.86,
+    "matValCr": 6.92,
     "growth": null,
     "companyCount": 1,
     "companies": [
@@ -1134,12 +1078,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "ASCORBIC ACID + BOSWELLIA SERRATIA + COLLAGEN + CURCUMA LONGA + MUCOPOLYSACCHARIDASES",
-    "period": "Nov'26",
-    "monthVal": 116.78,
-    "matVal": 674.28,
-    "monthUnits": 161080.0,
-    "matUnits": 161080.0,
+    "monthValCr": 1.17,
+    "matValCr": 6.74,
     "growth": 25029.5,
     "companyCount": 3,
     "companies": [
@@ -1149,12 +1091,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "INULIN + LACTITOL + PLANTAGO OVATA",
-    "period": "Nov'26",
-    "monthVal": 37.87,
-    "matVal": 524.39,
-    "monthUnits": 601744.0,
-    "matUnits": 601744.0,
+    "monthValCr": 0.38,
+    "matValCr": 5.24,
     "growth": 277.3,
     "companyCount": 2,
     "companies": [
@@ -1163,12 +1103,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "MELATONIN + MILK PROTEINS",
-    "period": "Nov'26",
-    "monthVal": 43.29,
-    "matVal": 523.33,
-    "monthUnits": 308768.0,
-    "matUnits": 308768.0,
+    "monthValCr": 0.43,
+    "matValCr": 5.23,
     "growth": 560.7,
     "companyCount": 1,
     "companies": [
@@ -1176,12 +1114,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "FLUORINE + SODIUM",
-    "period": "Nov'26",
-    "monthVal": 43.88,
-    "matVal": 480.02,
-    "monthUnits": 339143.0,
-    "matUnits": 339143.0,
+    "monthValCr": 0.44,
+    "matValCr": 4.8,
     "growth": 176.5,
     "companyCount": 3,
     "companies": [
@@ -1191,12 +1127,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "ALPHA-GALACTOSIDASE + DIASTASE + LIPASE + PAPAIN",
-    "period": "Nov'26",
-    "monthVal": 26.96,
-    "matVal": 395.37,
-    "monthUnits": 297087.0,
-    "matUnits": 297087.0,
+    "monthValCr": 0.27,
+    "matValCr": 3.95,
     "growth": 259.3,
     "companyCount": 1,
     "companies": [
@@ -1204,12 +1138,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "AMOXICILLIN + CLARITHROMYCIN + VONOPRAZAN",
-    "period": "Nov'26",
-    "monthVal": 304.5,
-    "matVal": 387.02,
-    "monthUnits": 260912.0,
-    "matUnits": 260912.0,
+    "monthValCr": 3.04,
+    "matValCr": 3.87,
     "growth": null,
     "companyCount": 7,
     "companies": [
@@ -1223,25 +1155,10 @@
     ]
   },
   {
-    "molecule": "ISOLEUCINE + LEUCINE + VALINE + ZINC",
-    "period": "Nov'26",
-    "monthVal": 30.01,
-    "matVal": 378.42,
-    "monthUnits": 323011.0,
-    "matUnits": 323011.0,
-    "growth": 51.7,
-    "companyCount": 1,
-    "companies": [
-      "LA RENON HEALTHCA."
-    ]
-  },
-  {
+    "periodDate": "2026-11-01",
     "molecule": "BISOPROLOL + DAPAGLIFLOZIN + SACUBITRIL + VALSARTAN",
-    "period": "Nov'26",
-    "monthVal": 44.11,
-    "matVal": 378.26,
-    "monthUnits": 914007.0,
-    "matUnits": 914007.0,
+    "monthValCr": 0.44,
+    "matValCr": 3.78,
     "growth": null,
     "companyCount": 1,
     "companies": [
@@ -1249,12 +1166,21 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
+    "molecule": "ISOLEUCINE + LEUCINE + VALINE + ZINC",
+    "monthValCr": 0.3,
+    "matValCr": 3.78,
+    "growth": 51.7,
+    "companyCount": 1,
+    "companies": [
+      "LA RENON HEALTHCA."
+    ]
+  },
+  {
+    "periodDate": "2026-11-01",
     "molecule": "ASTAXANTHIN + LEVOCARNITINE + UBIQUINOL",
-    "period": "Nov'26",
-    "monthVal": 101.12,
-    "matVal": 266.21,
-    "monthUnits": 31764.0,
-    "matUnits": 31764.0,
+    "monthValCr": 1.01,
+    "matValCr": 2.66,
     "growth": null,
     "companyCount": 1,
     "companies": [
@@ -1262,12 +1188,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "TAPINAROF",
-    "period": "Nov'26",
-    "monthVal": 138.63,
-    "matVal": 177.86,
-    "monthUnits": 21070.0,
-    "matUnits": 21070.0,
+    "monthValCr": 1.39,
+    "matValCr": 1.78,
     "growth": null,
     "companyCount": 3,
     "companies": [
@@ -1277,12 +1201,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "PELARGONIUM SIDOIDES",
-    "period": "Nov'26",
-    "monthVal": 30.95,
-    "matVal": 170.54,
-    "monthUnits": 142145.0,
-    "matUnits": 142145.0,
+    "monthValCr": 0.31,
+    "matValCr": 1.71,
     "growth": null,
     "companyCount": 3,
     "companies": [
@@ -1292,12 +1214,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "ACETYLCYSTEINE + ASCORBIC ACID + GLUTATHIONE + SELENIUM",
-    "period": "Nov'26",
-    "monthVal": 19.87,
-    "matVal": 144.4,
-    "monthUnits": 7745.0,
-    "matUnits": 7745.0,
+    "monthValCr": 0.2,
+    "matValCr": 1.44,
     "growth": null,
     "companyCount": 1,
     "companies": [
@@ -1305,12 +1225,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "DIAZOXIDE",
-    "period": "Nov'26",
-    "monthVal": 21.95,
-    "matVal": 131.75,
-    "monthUnits": 8015.0,
-    "matUnits": 8015.0,
+    "monthValCr": 0.22,
+    "matValCr": 1.32,
     "growth": 84.0,
     "companyCount": 2,
     "companies": [
@@ -1319,12 +1237,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "SERINE",
-    "period": "Nov'26",
-    "monthVal": 8.43,
-    "matVal": 121.09,
-    "monthUnits": 216104.0,
-    "matUnits": 216104.0,
+    "monthValCr": 0.08,
+    "matValCr": 1.21,
     "growth": 2904.8,
     "companyCount": 1,
     "companies": [
@@ -1332,12 +1248,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "GINKGO BILOBA EXTRACT + MAGNESIUM THREONATE",
-    "period": "Nov'26",
-    "monthVal": 8.43,
-    "matVal": 111.14,
-    "monthUnits": 29174.0,
-    "matUnits": 29174.0,
+    "monthValCr": 0.08,
+    "matValCr": 1.11,
     "growth": 725.1,
     "companyCount": 1,
     "companies": [
@@ -1345,12 +1259,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "ACETYLCYSTEINE + HYALURONIC ACID",
-    "period": "Nov'26",
-    "monthVal": 11.91,
-    "matVal": 93.45,
-    "monthUnits": 44120.0,
-    "matUnits": 44120.0,
+    "monthValCr": 0.12,
+    "matValCr": 0.93,
     "growth": null,
     "companyCount": 1,
     "companies": [
@@ -1358,12 +1270,21 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
+    "molecule": "DERMATOPHAGOIDES FARINAE + DERMATOPHAGOIDES PTERONYSSINUS",
+    "monthValCr": 0.08,
+    "matValCr": 0.86,
+    "growth": 1125.4,
+    "companyCount": 1,
+    "companies": [
+      "DR.REDDYS LABS*"
+    ]
+  },
+  {
+    "periodDate": "2026-11-01",
     "molecule": "GLIMEPIRIDE + METFORMIN + SITAGLIPTIN (XR)",
-    "period": "Nov'26",
-    "monthVal": 78.13,
-    "matVal": 85.77,
-    "monthUnits": 67327.0,
-    "matUnits": 67327.0,
+    "monthValCr": 0.78,
+    "matValCr": 0.86,
     "growth": null,
     "companyCount": 3,
     "companies": [
@@ -1373,25 +1294,10 @@
     ]
   },
   {
-    "molecule": "DERMATOPHAGOIDES FARINAE + DERMATOPHAGOIDES PTERONYSSINUS",
-    "period": "Nov'26",
-    "monthVal": 8.49,
-    "matVal": 85.55,
-    "monthUnits": 4154.0,
-    "matUnits": 4154.0,
-    "growth": 1125.4,
-    "companyCount": 1,
-    "companies": [
-      "DR.REDDYS LABS*"
-    ]
-  },
-  {
+    "periodDate": "2026-11-01",
     "molecule": "ESAXERENONE",
-    "period": "Nov'26",
-    "monthVal": 59.74,
-    "matVal": 82.98,
-    "monthUnits": 27228.0,
-    "matUnits": 27228.0,
+    "monthValCr": 0.6,
+    "matValCr": 0.83,
     "growth": null,
     "companyCount": 1,
     "companies": [
@@ -1399,12 +1305,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "ELUXADOLINE",
-    "period": "Nov'26",
-    "monthVal": 36.99,
-    "matVal": 75.74,
-    "monthUnits": 13687.0,
-    "matUnits": 13687.0,
+    "monthValCr": 0.37,
+    "matValCr": 0.76,
     "growth": null,
     "companyCount": 1,
     "companies": [
@@ -1412,12 +1316,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "GEFAPIXANT",
-    "period": "Nov'26",
-    "monthVal": 60.15,
-    "matVal": 60.15,
-    "monthUnits": 27223.0,
-    "matUnits": 27223.0,
+    "monthValCr": 0.6,
+    "matValCr": 0.6,
     "growth": null,
     "companyCount": 1,
     "companies": [
@@ -1425,12 +1327,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "HYDROXYMETHYLBUTYRATE",
-    "period": "Nov'26",
-    "monthVal": 10.19,
-    "matVal": 55.7,
-    "monthUnits": 18745.0,
-    "matUnits": 18745.0,
+    "monthValCr": 0.1,
+    "matValCr": 0.56,
     "growth": null,
     "companyCount": 1,
     "companies": [
@@ -1438,12 +1338,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "CINNAMOMUM ZEYLANICUM + PRUNUS AMYGDALUS (DULCIS) + SYZYGIUM AROMATICUM",
-    "period": "Nov'26",
-    "monthVal": 0.33,
-    "matVal": 2.45,
-    "monthUnits": 2037.0,
-    "matUnits": 2037.0,
+    "monthValCr": 0.0,
+    "matValCr": 0.02,
     "growth": null,
     "companyCount": 1,
     "companies": [
@@ -1451,12 +1349,10 @@
     ]
   },
   {
+    "periodDate": "2026-11-01",
     "molecule": "FOSRAVUCONAZOLE",
-    "period": "Nov'26",
-    "monthVal": 0.1,
-    "matVal": 0.1,
-    "monthUnits": 26.0,
-    "matUnits": 26.0,
+    "monthValCr": 0.0,
+    "matValCr": 0.0,
     "growth": null,
     "companyCount": 1,
     "companies": [
@@ -1465,9 +1361,27 @@
   }
 ];
 
-    let sortState = { key: "matVal", dir: "desc" };
+    // Dynamically determine the latest available period from the dataset
+    const LATEST_PERIOD_ISO = RAW_DATA.reduce(
+      (max, d) => (d.periodDate > max ? d.periodDate : max),
+      ""
+    );
+    const DRUG_DATA = RAW_DATA.filter((d) => d.periodDate === LATEST_PERIOD_ISO);
+
+    function formatPeriodLabel(iso) {
+      if (!iso) return "Latest";
+      const [y, m] = iso.split("-").map(Number);
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const mName = months[(m || 1) - 1] || "";
+      return `${mName}'${String(y).slice(-2)}`;
+    }
+
+    const LATEST_LABEL = formatPeriodLabel(LATEST_PERIOD_ISO);
+
+    let sortState = { key: "matValCr", dir: "desc" };
 
     const els = {
+      subtitleText: document.getElementById("subtitleText"),
       matOp: document.getElementById("matOp"),
       matVal: document.getElementById("matVal"),
       monthOp: document.getElementById("monthOp"),
@@ -1487,6 +1401,9 @@
       statAvgComp: document.getElementById("statAvgComp"),
       filterSummary: document.getElementById("filterSummary"),
     };
+
+    els.subtitleText.textContent =
+      `Source: IMS Tracker (Latest Period: ${LATEST_LABEL}) • All Values in Crores (Cr) • Growth = Unit Growth MAT`;
 
     function compare(value, op, threshold) {
       if (Number.isNaN(threshold)) return true;
@@ -1516,8 +1433,8 @@
       const includeNa = els.includeNaGrowth.checked;
 
       const filtered = DRUG_DATA.filter((d) => {
-        if (!compare(d.matVal, els.matOp.value, matT)) return false;
-        if (!compare(d.monthVal, els.monthOp.value, monthT)) return false;
+        if (!compare(d.matValCr, els.matOp.value, matT)) return false;
+        if (!compare(d.monthValCr, els.monthOp.value, monthT)) return false;
         if (!compare(d.companyCount, els.compOp.value, compT)) return false;
 
         if (d.growth === null) {
@@ -1559,23 +1476,21 @@
     function render() {
       const rows = getFilteredData();
 
-      // Update summary stats
-      const totalMat = rows.reduce((s, r) => s + r.matVal, 0);
-      const totalMonth = rows.reduce((s, r) => s + r.monthVal, 0);
+      const totalMatCr = rows.reduce((s, r) => s + r.matValCr, 0);
+      const totalMonthCr = rows.reduce((s, r) => s + r.monthValCr, 0);
       const avgComp = rows.length ? rows.reduce((s, r) => s + r.companyCount, 0) / rows.length : 0;
 
       els.statCount.textContent = `${rows.length} of ${DRUG_DATA.length}`;
-      els.statMat.textContent = `${fmtNum(totalMat)} Lacs (${fmtNum(totalMat / 100)} Cr)`;
-      els.statMonth.textContent = `${fmtNum(totalMonth)} Lacs`;
+      els.statMat.textContent = `${fmtNum(totalMatCr)} Cr`;
+      els.statMonth.textContent = `${fmtNum(totalMonthCr)} Cr`;
       els.statAvgComp.textContent = fmtNum(avgComp, 1);
 
       els.filterSummary.textContent =
-        `Active filter: MAT ${els.matOp.value} ${els.matVal.value || "any"} | ` +
-        `Month ${els.monthOp.value} ${els.monthVal.value || "any"} | ` +
+        `Active filter: Latest MAT ${els.matOp.value} ${els.matVal.value || "any"} Cr | ` +
+        `Latest Month ${els.monthOp.value} ${els.monthVal.value || "any"} Cr | ` +
         `Growth ${els.growthOp.value} ${els.growthVal.value || "any"}% | ` +
         `Companies ${els.compOp.value} ${els.compVal.value || "any"}`;
 
-      // Update sort indicators
       document.querySelectorAll("thead th[data-key]").forEach((th) => {
         const icon = th.querySelector(".sort-icon");
         if (!icon) return;
@@ -1607,8 +1522,8 @@
             <tr>
               <td class="num">${idx + 1}</td>
               <td class="mol-name">${escapeHtml(d.molecule)}</td>
-              <td class="num">${fmtNum(d.matVal)}</td>
-              <td class="num">${fmtNum(d.monthVal)}</td>
+              <td class="num">${fmtNum(d.matValCr)}</td>
+              <td class="num">${fmtNum(d.monthValCr)}</td>
               <td class="num">${growthHtml}</td>
               <td class="num"><span class="count-badge">${d.companyCount}</span></td>
               <td><div class="company-pills">${pills}</div></td>
@@ -1618,7 +1533,6 @@
         .join("");
     }
 
-    // Wire events
     [
       els.matOp, els.matVal,
       els.monthOp, els.monthVal,
@@ -1643,7 +1557,7 @@
 
     els.resetBtn.addEventListener("click", () => {
       els.matOp.value = ">";
-      els.matVal.value = "100";
+      els.matVal.value = "1";
       els.monthOp.value = ">=";
       els.monthVal.value = "0";
       els.growthOp.value = ">";
@@ -1652,20 +1566,20 @@
       els.compVal.value = "6";
       els.searchInput.value = "";
       els.includeNaGrowth.checked = false;
-      sortState = { key: "matVal", dir: "desc" };
+      sortState = { key: "matValCr", dir: "desc" };
       render();
     });
 
     els.exportBtn.addEventListener("click", () => {
       const rows = getFilteredData();
-      const headers = ["Rank", "Molecule", "MAT Nov'26 (Lacs)", "Month Nov'26 (Lacs)", "MAT Growth (%)", "# Companies", "Companies"];
+      const headers = ["Rank", "Molecule", "Latest MAT (Cr)", "Latest Month (Cr)", "MAT Growth (%)", "# Companies", "Companies"];
       const csvRows = [headers.join(",")];
       rows.forEach((d, i) => {
         const line = [
           i + 1,
           `"${d.molecule.replace(/"/g, '""')}"`,
-          d.matVal,
-          d.monthVal,
+          d.matValCr,
+          d.monthValCr,
           d.growth === null ? "N/A" : d.growth,
           d.companyCount,
           `"${d.companies.join("; ").replace(/"/g, '""')}"`,
@@ -1676,7 +1590,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "drug_opportunity_screener.csv";
+      a.download = `drug_opportunity_screener_${LATEST_PERIOD_ISO || "latest"}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     });
