@@ -341,7 +341,7 @@
     .search-wrap {
       flex: 1;
       min-width: 220px;
-      max-width: 380px;
+      max-width: 420px;
     }
 
     .search-wrap input {
@@ -575,7 +575,27 @@
     .mol-name {
       font-weight: 600;
       color: #111827;
-      min-width: 210px;
+      min-width: 220px;
+    }
+
+    .exclude-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .exclude-tag {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      line-height: 1.35;
+      white-space: nowrap;
     }
 
     .dol-cell {
@@ -693,7 +713,7 @@
       </nav>
 
       <div class="sidebar-footer">
-        All values &amp; company counts are sourced from <strong>IMS Total</strong>. NI and Tracker filter to their respective molecule lists.
+        All values &amp; company counts are sourced from <strong>IMS Total</strong>. Amber tags under a molecule indicate matches in <strong>3 Exclude</strong> files.
       </div>
     </aside>
 
@@ -786,7 +806,7 @@
 
         <div class="secondary-bar">
           <div class="search-wrap">
-            <input type="text" id="searchInput" placeholder="Search molecule, company, or remark..." />
+            <input type="text" id="searchInput" placeholder="Search molecule, company, exclude file, or remark..." />
           </div>
           <label class="checkbox-label">
             <input type="checkbox" id="includeNaGrowth" />
@@ -830,8 +850,9 @@
 
   <script src="data.js"></script>
   <script>
-    const DATASET = window.IMS_DATASET || { periodDate: "", companies: [], rows: [] };
+    const DATASET = window.IMS_DATASET || { periodDate: "", companies: [], excludeFiles: [], rows: [] };
     const COMP_DICT = DATASET.companies || [];
+    const EXCL_DICT = DATASET.excludeFiles || [];
     const LATEST_PERIOD_ISO = DATASET.periodDate || "";
 
     // Hydrate compact rows into objects once on load
@@ -847,6 +868,7 @@
       }));
       const companies = details.map((c) => c.company);
       const flags = r[6] || 0;
+      const excludeFiles = (r[7] || []).map((id) => EXCL_DICT[id]).filter(Boolean);
       return {
         molecule: r[0],
         matValCr: r[1],
@@ -858,6 +880,7 @@
         companyDetails: details,
         inNi: (flags & 1) !== 0,
         inTracker: (flags & 2) !== 0,
+        excludeFiles,
       };
     });
 
@@ -1029,8 +1052,9 @@
         if (query) {
           const inMol = d.molecule.toLowerCase().includes(query);
           const inComp = d.companies.some((c) => c.toLowerCase().includes(query));
+          const inExcl = d.excludeFiles.some((f) => f.toLowerCase().includes(query));
           const inRemark = (remarksMap[d.molecule] || "").toLowerCase().includes(query);
-          if (!inMol && !inComp && !inRemark) return false;
+          if (!inMol && !inComp && !inExcl && !inRemark) return false;
         }
         return true;
       });
@@ -1167,6 +1191,12 @@
             (extraCount > 0 ? `<span class="pill pill-more">+${extraCount} more</span>` : "");
           const remarkVal = remarksMap[d.molecule] || "";
 
+          const exclHtml = d.excludeFiles.length
+            ? `<div class="exclude-tags">${d.excludeFiles
+                .map((fn) => `<span class="exclude-tag" title="Mentioned in 3 Exclude/${escapeHtml(fn)}">${escapeHtml(fn)}</span>`)
+                .join("")}</div>`
+            : "";
+
           const mainRow = `
             <tr class="drug-row${isExpanded ? " expanded" : ""}" data-mol="${escapeHtml(d.molecule)}" aria-expanded="${isExpanded}">
               <td class="num rank-cell"><span class="chevron">▸</span>${idx + 1}</td>
@@ -1180,7 +1210,10 @@
                   aria-label="Remark for ${escapeHtml(d.molecule)}"
                 />
               </td>
-              <td class="mol-name">${escapeHtml(d.molecule)}</td>
+              <td class="mol-name">
+                <div>${escapeHtml(d.molecule)}</div>
+                ${exclHtml}
+              </td>
               <td class="num">${fmtNum(d.matValCr)}</td>
               <td class="num">${fmtNum(d.monthValCr)}</td>
               <td class="num">${formatGrowthHtml(d.growth)}</td>
@@ -1301,7 +1334,7 @@
 
     els.exportBtn.addEventListener("click", () => {
       const rows = getFilteredData();
-      const headers = ["Rank", "Remark", "Molecule", "Latest MAT (Cr)", "Latest Month (Cr)", "MAT Growth (%)", "# Companies", "First DOL", "Companies"];
+      const headers = ["Rank", "Remark", "Molecule", "Exclude Files", "Latest MAT (Cr)", "Latest Month (Cr)", "MAT Growth (%)", "# Companies", "First DOL", "Companies"];
       const csvRows = [headers.join(",")];
       rows.forEach((d, i) => {
         const remark = (remarksMap[d.molecule] || "").replace(/"/g, '""');
@@ -1309,6 +1342,7 @@
           i + 1,
           `"${remark}"`,
           `"${d.molecule.replace(/"/g, '""')}"`,
+          `"${d.excludeFiles.join("; ").replace(/"/g, '""')}"`,
           d.matValCr,
           d.monthValCr,
           d.growth === null ? "N/A" : d.growth,
