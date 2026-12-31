@@ -28,7 +28,7 @@
     }
 
     .container {
-      max-width: 1400px;
+      max-width: 1480px;
       margin: 0 auto;
       padding: 24px 20px 40px;
     }
@@ -286,6 +286,33 @@
       background-color: var(--soft-green);
     }
 
+    .remark-cell {
+      min-width: 190px;
+      max-width: 260px;
+    }
+
+    .remark-input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 5px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: var(--text);
+      background: #ffffff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .remark-input:focus {
+      outline: none;
+      border-color: var(--accent-green);
+      box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.16);
+    }
+
+    .remark-input::placeholder {
+      color: #9ca3af;
+    }
+
     .mol-name {
       font-weight: 600;
       color: #111827;
@@ -446,7 +473,7 @@
 
       <div class="secondary-bar">
         <div class="search-wrap">
-          <input type="text" id="searchInput" placeholder="Search molecule or company name..." />
+          <input type="text" id="searchInput" placeholder="Search molecule, company, or remark..." />
         </div>
         <label class="checkbox-label">
           <input type="checkbox" id="includeNaGrowth" />
@@ -480,6 +507,7 @@
           <thead>
             <tr>
               <th class="num" data-key="rank">#</th>
+              <th data-key="remark">Remark <span class="sort-icon"></span></th>
               <th data-key="molecule">Molecule <span class="sort-icon"></span></th>
               <th class="num" data-key="matValCr">Latest MAT (Cr) <span class="sort-icon"></span></th>
               <th class="num" data-key="monthValCr">Latest Month (Cr) <span class="sort-icon"></span></th>
@@ -495,7 +523,7 @@
     </section>
 
     <footer>
-      <span>Click any column header to sort.</span>
+      <span>Click any column header to sort. Remarks are auto-saved in your browser and included in CSV export.</span>
       <span id="filterSummary"></span>
     </footer>
   </div>
@@ -1435,6 +1463,25 @@
     "latestDol": "2026-10"
   }
 ];
+    const REMARKS_STORAGE_KEY = "sec_drug_screener_remarks_v1";
+
+    function loadRemarks() {
+      try {
+        return JSON.parse(localStorage.getItem(REMARKS_STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveRemarks(map) {
+      try {
+        localStorage.setItem(REMARKS_STORAGE_KEY, JSON.stringify(map));
+      } catch {
+        // Ignore storage quota / privacy mode errors
+      }
+    }
+
+    let remarksMap = loadRemarks();
 
     // Dynamically determine the latest available period from the dataset
     const LATEST_PERIOD_ISO = RAW_DATA.reduce(
@@ -1538,7 +1585,8 @@
         if (query) {
           const inMol = d.molecule.toLowerCase().includes(query);
           const inComp = d.companies.some((c) => c.toLowerCase().includes(query));
-          if (!inMol && !inComp) return false;
+          const inRemark = (remarksMap[d.molecule] || "").toLowerCase().includes(query);
+          if (!inMol && !inComp && !inRemark) return false;
         }
         return true;
       });
@@ -1546,6 +1594,11 @@
       filtered.sort((a, b) => {
         const k = sortState.key;
         const dir = sortState.dir === "asc" ? 1 : -1;
+        if (k === "remark") {
+          const ra = (remarksMap[a.molecule] || "").trim();
+          const rb = (remarksMap[b.molecule] || "").trim();
+          return ra.localeCompare(rb) * dir;
+        }
         if (k === "molecule" || k === "latestDol") {
           const sa = a[k] || "";
           const sb = b[k] || "";
@@ -1599,7 +1652,7 @@
 
       if (!rows.length) {
         els.tableBody.innerHTML =
-          `<tr><td colspan="8" class="empty-state">No drugs match the current filter criteria. Try adjusting MAT, Month, Growth, Companies, or Latest DOL above.</td></tr>`;
+          `<tr><td colspan="9" class="empty-state">No drugs match the current filter criteria. Try adjusting MAT, Month, Growth, Companies, or Latest DOL above.</td></tr>`;
         return;
       }
 
@@ -1613,10 +1666,21 @@
           const pills = d.companies
             .map((c) => `<span class="pill">${escapeHtml(c)}</span>`)
             .join("");
+          const remarkVal = remarksMap[d.molecule] || "";
 
           return `
             <tr>
               <td class="num">${idx + 1}</td>
+              <td class="remark-cell">
+                <input
+                  type="text"
+                  class="remark-input"
+                  data-mol="${escapeHtml(d.molecule)}"
+                  value="${escapeHtml(remarkVal)}"
+                  placeholder="Add remark..."
+                  aria-label="Remark for ${escapeHtml(d.molecule)}"
+                />
+              </td>
               <td class="mol-name">${escapeHtml(d.molecule)}</td>
               <td class="num">${fmtNum(d.matValCr)}</td>
               <td class="num">${fmtNum(d.monthValCr)}</td>
@@ -1629,6 +1693,19 @@
         })
         .join("");
     }
+
+    // Persist remark edits without re-rendering (keeps cursor focus smooth)
+    els.tableBody.addEventListener("input", (e) => {
+      if (!e.target.classList.contains("remark-input")) return;
+      const mol = e.target.dataset.mol;
+      const val = e.target.value;
+      if (val.trim()) {
+        remarksMap[mol] = val;
+      } else {
+        delete remarksMap[mol];
+      }
+      saveRemarks(remarksMap);
+    });
 
     [
       els.matOp, els.matVal,
@@ -1672,11 +1749,13 @@
 
     els.exportBtn.addEventListener("click", () => {
       const rows = getFilteredData();
-      const headers = ["Rank", "Molecule", "Latest MAT (Cr)", "Latest Month (Cr)", "MAT Growth (%)", "# Companies", "Latest DOL", "Companies"];
+      const headers = ["Rank", "Remark", "Molecule", "Latest MAT (Cr)", "Latest Month (Cr)", "MAT Growth (%)", "# Companies", "Latest DOL", "Companies"];
       const csvRows = [headers.join(",")];
       rows.forEach((d, i) => {
+        const remark = (remarksMap[d.molecule] || "").replace(/"/g, '""');
         const line = [
           i + 1,
+          `"${remark}"`,
           `"${d.molecule.replace(/"/g, '""')}"`,
           d.matValCr,
           d.monthValCr,
