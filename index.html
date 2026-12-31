@@ -846,22 +846,48 @@
       max-width: 300px;
     }
 
-    .pat-indication {
-      font-size: 0.85rem;
-      color: #374151;
-      width: 240px;
-      min-width: 200px;
-      max-width: 260px;
-      word-break: break-word;
+    /* Patents Table Fixed Layout & Proportions */
+    #patentsTable {
+      table-layout: fixed;
+      width: 100%;
+      min-width: 960px;
+    }
+
+    #patentsTable thead th {
+      padding: 10px 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #patentsTable tbody td {
+      padding: 9px 12px;
+      vertical-align: top;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    #patentsTable tbody tr:nth-child(even) {
+      background-color: #f9fafb;
+    }
+
+    #patentsTable tbody tr:hover {
+      background-color: var(--soft-green);
+    }
+
+    #patentsTable .pat-remark-cell {
+      padding: 7px 10px;
+    }
+
+    #patentsTable .pat-remark-input {
+      width: 100%;
+      padding: 5px 8px;
+      font-size: 0.83rem;
     }
 
     .pat-mol-cell {
       position: relative;
       font-weight: 600;
       color: #111827;
-      width: 240px;
-      min-width: 200px;
-      max-width: 260px;
+      overflow-wrap: break-word;
       word-break: break-word;
       cursor: help;
     }
@@ -869,12 +895,45 @@
     .pat-mol-name {
       border-bottom: 1px dashed #9ca3af;
       display: inline;
+      line-height: 1.4;
+    }
+
+    .pat-indication {
+      font-size: 0.84rem;
+      color: #374151;
+      line-height: 1.42;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .pat-ind-text.clamped {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .pat-ind-toggle {
+      margin-top: 3px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--accent-green);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pat-ind-toggle:hover {
+      text-decoration: underline;
+      color: var(--dark-green);
     }
 
     .pat-tooltip {
       display: none;
       position: absolute;
-      left: 12px;
+      left: 10px;
       top: calc(100% - 4px);
       z-index: 30;
       width: 340px;
@@ -907,6 +966,7 @@
       font-variant-numeric: tabular-nums;
       color: #1f2937;
       font-weight: 500;
+      font-size: 0.86rem;
     }
 
     .pat-filters-grid {
@@ -1234,12 +1294,20 @@
         <section class="table-card">
           <div class="table-scroll">
             <table id="patentsTable">
+              <colgroup>
+                <col style="width: 4%;" />
+                <col style="width: 14%;" />
+                <col style="width: 25%;" />
+                <col style="width: 29%;" />
+                <col style="width: 14%;" />
+                <col style="width: 14%;" />
+              </colgroup>
               <thead>
                 <tr>
                   <th class="num">#</th>
                   <th data-pat-key="remark">Remark <span class="sort-icon"></span></th>
-                  <th data-pat-key="molecule" style="width:240px;">Molecule <span class="sort-icon"></span></th>
-                  <th data-pat-key="indication" style="width:240px;">Indication <span class="sort-icon"></span></th>
+                  <th data-pat-key="molecule">Molecule <span class="sort-icon"></span></th>
+                  <th data-pat-key="indication">Indication <span class="sort-icon"></span></th>
                   <th data-pat-key="earlyExpiry">Early Expiry Date <span class="sort-icon"></span></th>
                   <th data-pat-key="lateExpiry">Late Expiry Date <span class="sort-icon"></span></th>
                 </tr>
@@ -2220,6 +2288,7 @@
         els.patEarlyVal.value = "";
         els.patLateOp.value = "<=";
         els.patLateVal.value = "";
+        expandedPatInds.clear();
         patSortState = { key: "earlyExpiry", dir: "asc" };
         renderPatents();
         return;
@@ -2306,6 +2375,7 @@
       try { return JSON.parse(localStorage.getItem(PAT_REMARKS_KEY) || "{}"); } catch { return {}; }
     })();
     let patSortState = { key: "earlyExpiry", dir: "asc" };
+    const expandedPatInds = new Set();
 
     function hydratePatents(ds) {
       PATENT_ROWS = (ds && Array.isArray(ds.rows)) ? ds.rows : [];
@@ -2398,10 +2468,18 @@
           const remarkVal = patRemarksMap[rKey] || "";
           const badgeCls = patentBadgeClass(p.statusCat);
           const showDetail = p.status && p.status.toLowerCase() !== p.statusCat.toLowerCase();
+          const indText = p.indication || "—";
+          const isLongInd = indText.length > 130;
+          const isIndExpanded = expandedPatInds.has(rKey);
+          const indHtml = isLongInd
+            ? `<div class="pat-ind-text${isIndExpanded ? "" : " clamped"}">${escapeHtml(indText)}</div>
+               <button type="button" class="pat-ind-toggle" data-rkey="${escapeHtml(rKey)}">${isIndExpanded ? "Show less" : "Show more"}</button>`
+            : `<div class="pat-ind-text">${escapeHtml(indText)}</div>`;
+
           return `
             <tr>
               <td class="num">${idx + 1}</td>
-              <td class="remark-cell">
+              <td class="pat-remark-cell">
                 <input
                   type="text"
                   class="remark-input pat-remark-input"
@@ -2420,7 +2498,7 @@
                   ${showDetail ? `<div class="pat-status-detail">${escapeHtml(p.status)}</div>` : ""}
                 </div>
               </td>
-              <td class="pat-indication">${escapeHtml(p.indication || "—")}</td>
+              <td class="pat-indication">${indHtml}</td>
               <td class="pat-date">${formatIsoDate(p.earlyExpiry)}</td>
               <td class="pat-date">${formatIsoDate(p.lateExpiry)}</td>
             </tr>
@@ -2428,6 +2506,18 @@
         })
         .join("");
     }
+
+    els.patentsTableBody.addEventListener("click", (e) => {
+      const btn = e.target.closest(".pat-ind-toggle");
+      if (!btn) return;
+      const rKey = btn.dataset.rkey;
+      if (expandedPatInds.has(rKey)) {
+        expandedPatInds.delete(rKey);
+      } else {
+        expandedPatInds.add(rKey);
+      }
+      renderPatents();
+    });
 
     els.patentsTableBody.addEventListener("input", (e) => {
       if (!e.target.classList.contains("pat-remark-input")) return;
