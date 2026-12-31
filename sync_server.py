@@ -215,11 +215,15 @@ class ScreenerHandler(SimpleHTTPRequestHandler):
             pass
 
 
+class LocalHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = False
+
+
 def main():
     no_browser = "--no-browser" in sys.argv
     url = f"http://{HOST}:{PORT}/"
     try:
-        server = ThreadingHTTPServer((HOST, PORT), ScreenerHandler)
+        server = LocalHTTPServer((HOST, PORT), ScreenerHandler)
     except OSError:
         print(f"Screener server is already running at {url}")
         if not no_browser:
