@@ -1,8 +1,12 @@
 import json
 import os
+import sqlite3
+import subprocess
 import sys
+import tempfile
 import threading
 import time
+import urllib.parse
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
@@ -41,12 +45,59 @@ def _run_sync_worker():
             sync_state["error"] = str(exc)
 
 
+def get_molecule_report(molecule):
+    if not os.path.exists(sync_data.REPORT_DB_PATH):
+        return None
+    conn = sqlite3.connect(sync_data.REPORT_DB_PATH)
+    cur = conn.cursor()
+    cur.execute("SELECT payload FROM mol_reports WHERE molecule = ?", (molecule,))
+    row = cur.fetchone()
+    conn.close()
+    if not row:
+        return None
+    return json.loads(row[0])
+
+
+def create_outlook_draft(subject, html_body):
+    fd, html_path = tempfile.mkstemp(suffix=".html", prefix="sec_report_")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(html_body)
+
+        ps_script = (
+            "$ErrorActionPreference = 'Stop'; "
+            "$html = Get-Content -LiteralPath $env:SEC_HTML_PATH -Raw -Encoding UTF8; "
+            "$outlook = New-Object -ComObject Outlook.Application; "
+            "$mail = $outlook.CreateItem(0); "
+            "$mail.Subject = $env:SEC_SUBJECT; "
+            "$mail.HTMLBody = $html; "
+            "$mail.Display();"
+        )
+        env = os.environ.copy()
+        env["SEC_HTML_PATH"] = html_path
+        env["SEC_SUBJECT"] = subject
+        proc = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", ps_script],
+            capture_output=True,
+            text=True,
+            env=env,
+            timeout=25,
+        )
+        if proc.returncode != 0:
+            err = (proc.stderr or proc.stdout or "Unknown Outlook COM error").strip()
+            raise RuntimeError(err)
+    finally:
+        try:
+            os.remove(html_path)
+        except OSError:
+            pass
+
+
 class ScreenerHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=REPO_DIR, **kwargs)
 
     def end_headers(self):
-        # Prevent stale caching of data.js after a sync
         if self.path.startswith("/data.js") or self.path.startswith("/api/"):
             self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
         super().end_headers()
@@ -60,11 +111,33 @@ class ScreenerHandler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path == "/api/health":
-            self._send_json({"ok": True, "mode": "local-sync"})
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+
+        if path == "/api/health":
+            self._send_json(
+                {
+                    "ok": True,
+                    "mode": "local-sync",
+                    "hasReportCache": os.path.exists(sync_data.REPORT_DB_PATH),
+                }
+            )
             return
 
-        if self.path == "/api/sync/status":
+        if path == "/api/report":
+            qs = urllib.parse.parse_qs(parsed.query)
+            mol = (qs.get("molecule") or [""])[0].strip()
+            if not mol:
+                self._send_json({"error": "Missing molecule parameter"}, status=400)
+                return
+            report = get_molecule_report(mol)
+            if not report:
+                self._send_json({"error": "Report not found in cache. Click Sync Data first."}, status=404)
+                return
+            self._send_json(report)
+            return
+
+        if path == "/api/sync/status":
             with sync_lock:
                 elapsed = (
                     round(time.time() - sync_state["startedAt"], 1)
@@ -84,7 +157,10 @@ class ScreenerHandler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
-        if self.path == "/api/sync":
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+
+        if path == "/api/sync":
             with sync_lock:
                 if sync_state["running"]:
                     self._send_json({"started": False, "alreadyRunning": True})
@@ -99,11 +175,26 @@ class ScreenerHandler(SimpleHTTPRequestHandler):
             self._send_json({"started": True})
             return
 
+        if path == "/api/outlook-draft":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                raw = self.rfile.read(length).decode("utf-8")
+                body = json.loads(raw)
+                subject = body.get("subject", "Molecule Report")
+                html_body = body.get("htmlBody", "")
+                if not html_body:
+                    self._send_json({"error": "Empty HTML body"}, status=400)
+                    return
+                create_outlook_draft(subject, html_body)
+                self._send_json({"ok": True})
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, status=500)
+            return
+
         self._send_json({"error": "Not found"}, status=404)
 
     def log_message(self, format, *args):
-        # Keep console output clean
-        if args and str(args[0]).startswith(("POST /api/sync", "GET /api/health")):
+        if args and str(args[0]).startswith(("POST /api/", "GET /api/health", "GET /api/report")):
             super().log_message(format, *args)
 
 
@@ -113,7 +204,6 @@ def main():
     try:
         server = ThreadingHTTPServer((HOST, PORT), ScreenerHandler)
     except OSError:
-        # Server already running on PORT — just open browser
         print(f"Screener server is already running at {url}")
         if not no_browser:
             webbrowser.open(url)

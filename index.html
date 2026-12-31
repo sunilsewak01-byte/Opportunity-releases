@@ -637,6 +637,161 @@
       min-width: 220px;
     }
 
+    .mol-title-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    .email-icon-btn {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      margin-top: -1px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      background: #f8fafc;
+      color: #1e40af;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .email-icon-btn:hover {
+      background: #dbeafe;
+      border-color: #3b82f6;
+      color: #1d4ed8;
+    }
+
+    /* Email Report Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.55);
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: #ffffff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 1320px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border-bottom: 1px solid #e5e7eb;
+      background: #f8fafc;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .modal-title span {
+      font-weight: 500;
+      font-size: 0.88rem;
+      color: #64748b;
+    }
+
+    .modal-sub {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-blue {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+
+    .btn-blue:hover:not(:disabled) {
+      background: #1e40af;
+    }
+
+    .btn-outlook {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+
+    .btn-outlook:hover:not(:disabled) {
+      background: #115e59;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      font-size: 1.15rem;
+      cursor: pointer;
+      color: #374151;
+    }
+
+    .modal-close:hover {
+      background: #f3f4f6;
+    }
+
+    .modal-status {
+      display: none;
+      padding: 8px 20px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      background: #ecfdf5;
+      color: #14532d;
+      border-bottom: 1px solid #bbf7d0;
+    }
+
+    .modal-status.visible {
+      display: block;
+    }
+
+    .modal-status.err {
+      background: #fef2f2;
+      color: #991b1b;
+      border-bottom-color: #fca5a5;
+    }
+
+    .modal-body {
+      padding: 18px 20px 24px;
+      overflow: auto;
+      background: #ffffff;
+    }
+
     .exclude-tags {
       display: flex;
       flex-wrap: wrap;
@@ -908,10 +1063,30 @@
       </section>
 
       <footer>
-        <span>Click any row to expand company-wise breakdown. Click column headers to sort. Remarks auto-save locally.</span>
+        <span>Click any row to expand company-wise breakdown. Click &#9993; before a molecule to open the Email Report / Outlook draft.</span>
         <span id="filterSummary"></span>
       </footer>
     </main>
+  </div>
+
+  <!-- Email Report Modal -->
+  <div class="modal-backdrop" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="reportModalTitle">Email Report <span>(Summary Card + Mini Report)</span></div>
+          <div class="modal-sub" id="reportModalSub"></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outlook" id="outlookDraftBtn" type="button">&#9993; Draft in Classic Outlook</button>
+          <button class="btn btn-blue" id="copyEmailBtn" type="button">&#128203; Copy for Email</button>
+          <button class="btn btn-blue" id="copyTableBtn" type="button">&#128203; Copy Table</button>
+          <button class="modal-close" id="closeReportModal" type="button" aria-label="Close">&times;</button>
+        </div>
+      </div>
+      <div class="modal-status" id="reportModalStatus"></div>
+      <div class="modal-body" id="reportModalBody"></div>
+    </div>
   </div>
 
   <script src="data.js"></script>
@@ -1381,7 +1556,16 @@
                 />
               </td>
               <td class="mol-name">
-                <div>${escapeHtml(d.molecule)}</div>
+                <div class="mol-title-row">
+                  <button
+                    type="button"
+                    class="email-icon-btn"
+                    data-mol="${escapeHtml(d.molecule)}"
+                    title="Generate Email Report / Classic Outlook Draft for ${escapeHtml(d.molecule)}"
+                    aria-label="Email report for ${escapeHtml(d.molecule)}"
+                  >&#9993;</button>
+                  <div>${escapeHtml(d.molecule)}</div>
+                </div>
                 ${exclHtml}
               </td>
               <td class="num">${fmtNum(d.matValCr)}</td>
@@ -1420,8 +1604,14 @@
       });
     });
 
-    // Toggle accordion when clicking a drug row (ignoring clicks inside remark input)
+    // Handle email report button OR toggle accordion when clicking a drug row
     els.tableBody.addEventListener("click", (e) => {
+      const emailBtn = e.target.closest(".email-icon-btn");
+      if (emailBtn) {
+        e.stopPropagation();
+        openEmailReport(emailBtn.dataset.mol);
+        return;
+      }
       if (e.target.closest(".remark-input") || e.target.closest(".accordion-row")) return;
       const row = e.target.closest("tr.drug-row");
       if (!row) return;
@@ -1432,6 +1622,333 @@
         expandedMols.add(mol);
       }
       render();
+    });
+
+    // ================= EMAIL REPORT MODAL & CLASSIC OUTLOOK DRAFT =================
+    const reportModal = document.getElementById("reportModal");
+    const reportModalSub = document.getElementById("reportModalSub");
+    const reportModalBody = document.getElementById("reportModalBody");
+    const reportModalStatus = document.getElementById("reportModalStatus");
+    const outlookDraftBtn = document.getElementById("outlookDraftBtn");
+    const copyEmailBtn = document.getElementById("copyEmailBtn");
+    const copyTableBtn = document.getElementById("copyTableBtn");
+    const closeReportModal = document.getElementById("closeReportModal");
+
+    let currentReportState = { molecule: "", subject: "", fullHtml: "", tableHtml: "" };
+
+    function setModalStatus(msg, isErr = false) {
+      if (!msg) {
+        reportModalStatus.className = "modal-status";
+        reportModalStatus.textContent = "";
+        return;
+      }
+      reportModalStatus.className = "modal-status visible" + (isErr ? " err" : "");
+      reportModalStatus.textContent = msg;
+    }
+
+    function fmtUnits(u) {
+      return Math.round(Number(u || 0)).toLocaleString("en-IN");
+    }
+
+    function fmtGrCell(g) {
+      if (g === "New") return '<span style="color:#1e3a8a;font-weight:600;">New</span>';
+      if (g === null || g === undefined) return "—";
+      const color = g >= 0 ? "#15803d" : "#b91c1c";
+      const sign = g > 0 ? "+" : "";
+      return `<span style="color:${color};font-weight:600;">${sign}${fmtNum(g, 1)}%</span>`;
+    }
+
+    function titleCaseMol(s) {
+      return String(s || "")
+        .toLowerCase()
+        .replace(/(^|\s|\+)([a-z])/g, (m, p1, p2) => p1 + p2.toUpperCase());
+    }
+
+    function buildEmailReportHtml(rep) {
+      const mLabels = rep.mLabels || ["M-3", "M-2", "M-1", rep.periodLabel || LATEST_LABEL];
+      const pLbl = rep.periodLabel || LATEST_LABEL;
+      const mthYoYStr =
+        rep.latestMonthYoY !== null && rep.latestMonthYoY !== undefined
+          ? `${rep.latestMonthYoY > 0 ? "+" : ""}${fmtNum(rep.latestMonthYoY, 1)}% YoY`
+          : "— YoY";
+      const matGrStr =
+        rep.latestMatGrowth !== null && rep.latestMatGrowth !== undefined
+          ? `${rep.latestMatGrowth > 0 ? "+" : ""}${fmtNum(rep.latestMatGrowth, 1)}% growth`
+          : "— growth";
+
+      const summaryHtml = `
+        <table cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;font-family:Segoe UI,Arial,sans-serif;font-size:13px;margin-bottom:18px;border:1px solid #cbd5e1;">
+          <tr>
+            <td style="width:42%;padding:10px 14px;background:#f1f5f9;color:#0f172a;font-weight:700;border-bottom:1px solid #e2e8f0;border-right:1px solid #e2e8f0;">Monthly Trend</td>
+            <td style="padding:10px 14px;background:#ffffff;color:#0f172a;font-weight:700;border-bottom:1px solid #e2e8f0;">Positive growth in ${rep.positiveMonths}/${rep.totalMonths} months</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;background:#f1f5f9;color:#0f172a;font-weight:700;border-bottom:1px solid #e2e8f0;border-right:1px solid #e2e8f0;">Companies Promoting</td>
+            <td style="padding:10px 14px;background:#ffffff;color:#0f172a;font-weight:700;border-bottom:1px solid #e2e8f0;">${rep.companyCount}</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;background:#f1f5f9;color:#0f172a;font-weight:700;border-bottom:1px solid #e2e8f0;border-right:1px solid #e2e8f0;">Latest Month Value (${escapeHtml(pLbl)})</td>
+            <td style="padding:10px 14px;background:#fffbeb;color:#0f172a;font-weight:700;border-bottom:1px solid #e2e8f0;">&#8377;${fmtNum(rep.latestMonthValCr)} Cr <span style="font-weight:500;color:#475569;">(${mthYoYStr})</span></td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;background:#f1f5f9;color:#0f172a;font-weight:700;border-right:1px solid #e2e8f0;">Latest MAT Value (MAT ${escapeHtml(pLbl)})</td>
+            <td style="padding:10px 14px;background:#f8fafc;color:#0f172a;font-weight:700;">&#8377;${fmtNum(rep.latestMatValCr)} Cr <span style="font-weight:500;color:#475569;">(${matGrStr})</span></td>
+          </tr>
+        </table>
+      `;
+
+      const thBase = "padding:7px 8px;border:1px solid #cbd5e1;font-size:11.5px;font-weight:700;color:#1e293b;text-align:center;";
+      const tdBase = "padding:6px 8px;border:1px solid #e2e8f0;font-size:11.5px;color:#1e293b;";
+      const tdNum = tdBase + "text-align:right;white-space:nowrap;";
+
+      function metricCells(mArr, matArr, isBold = false) {
+        const w = isBold ? "font-weight:700;" : "";
+        let out = "";
+        for (let k = 0; k < 4; k++) {
+          const [u, v, g] = mArr[k];
+          const bg = k === 3 ? "background:#fefce8;" : "";
+          out += `<td style="${tdNum}${w}${bg}">${fmtUnits(u)}</td>`;
+          out += `<td style="${tdNum}${w}${bg}">${fmtNum(v)}</td>`;
+          out += `<td style="${tdNum}${w}${bg}">${fmtGrCell(g)}</td>`;
+        }
+        const [mu, mv, mg] = matArr;
+        out += `<td style="${tdNum}${w}background:#fff7ed;">${fmtUnits(mu)}</td>`;
+        out += `<td style="${tdNum}${w}background:#fff7ed;">${fmtNum(mv)}</td>`;
+        out += `<td style="${tdNum}${w}background:#fff7ed;">${fmtGrCell(mg)}</td>`;
+        return out;
+      }
+
+      let bodyRows = `
+        <tr style="background:#f8fafc;">
+          <td colspan="4" style="${tdBase}font-weight:700;text-align:center;color:#0f172a;">${escapeHtml(rep.molecule)}</td>
+          ${metricCells(rep.totals.m, rep.totals.mat, true)}
+        </tr>
+      `;
+
+      (rep.brands || []).forEach((b) => {
+        bodyRows += `
+          <tr style="background:#f1f5f9;">
+            <td style="${tdBase}font-weight:700;color:#1e3a8a;">${escapeHtml(b.brand)}</td>
+            <td style="${tdBase}color:#475569;">${b.packCount} ${b.packCount === 1 ? "pack" : "packs"}</td>
+            <td style="${tdBase}color:#334155;">${escapeHtml(b.company)}</td>
+            <td style="${tdBase}white-space:nowrap;color:#334155;">${escapeHtml(b.dol || "—")}</td>
+            ${metricCells(b.m, b.mat, true)}
+          </tr>
+        `;
+        (b.packs || []).forEach((p) => {
+          bodyRows += `
+            <tr style="background:#ffffff;">
+              <td style="${tdBase}"></td>
+              <td style="${tdBase}color:#334155;">${escapeHtml(p.pack)}</td>
+              <td style="${tdBase}color:#475569;">${escapeHtml(p.company)}</td>
+              <td style="${tdBase}white-space:nowrap;color:#475569;">${escapeHtml(p.dol || "—")}</td>
+              ${metricCells(p.m, p.mat, false)}
+            </tr>
+          `;
+        });
+      });
+
+      const tableHtml = `
+        <table cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;font-family:Segoe UI,Arial,sans-serif;border:1px solid #cbd5e1;">
+          <thead>
+            <tr>
+              <th rowspan="2" style="${thBase}background:#dbeafe;text-align:left;">BRANDS</th>
+              <th rowspan="2" style="${thBase}background:#dbeafe;text-align:left;">PACKS</th>
+              <th rowspan="2" style="${thBase}background:#dbeafe;text-align:left;">COMPANY</th>
+              <th rowspan="2" style="${thBase}background:#dbeafe;text-align:left;">DOL</th>
+              <th colspan="3" style="${thBase}background:#eff6ff;">${escapeHtml(mLabels[0])}</th>
+              <th colspan="3" style="${thBase}background:#eff6ff;">${escapeHtml(mLabels[1])}</th>
+              <th colspan="3" style="${thBase}background:#eff6ff;">${escapeHtml(mLabels[2])}</th>
+              <th colspan="3" style="${thBase}background:#fef08a;">Month - ${escapeHtml(mLabels[3])}</th>
+              <th colspan="3" style="${thBase}background:#fed7aa;">MAT - ${escapeHtml(pLbl)}</th>
+            </tr>
+            <tr>
+              <th style="${thBase}background:#f8fafc;">Units</th>
+              <th style="${thBase}background:#f8fafc;">Val. (Cr)</th>
+              <th style="${thBase}background:#f8fafc;">Unit Gr %</th>
+              <th style="${thBase}background:#f8fafc;">Units</th>
+              <th style="${thBase}background:#f8fafc;">Val. (Cr)</th>
+              <th style="${thBase}background:#f8fafc;">Unit Gr %</th>
+              <th style="${thBase}background:#f8fafc;">Units</th>
+              <th style="${thBase}background:#f8fafc;">Val. (Cr)</th>
+              <th style="${thBase}background:#f8fafc;">Unit Gr %</th>
+              <th style="${thBase}background:#fef9c3;">Units</th>
+              <th style="${thBase}background:#fef9c3;">Val. (Cr)</th>
+              <th style="${thBase}background:#fef9c3;">Unit Gr %</th>
+              <th style="${thBase}background:#ffedd5;">Units</th>
+              <th style="${thBase}background:#ffedd5;">Val. (Cr)</th>
+              <th style="${thBase}background:#ffedd5;">Unit Gr %</th>
+            </tr>
+          </thead>
+          <tbody>${bodyRows}</tbody>
+        </table>
+        <div style="margin-top:8px;font-family:Segoe UI,Arial,sans-serif;font-size:11px;color:#64748b;">
+          Source: IMS Total, data ${escapeHtml(pLbl)}. Values in &#8377; Cr; unit growth vs the same month / MAT last year.
+        </div>
+      `;
+
+      return {
+        fullHtml: `<div style="font-family:Segoe UI,Arial,sans-serif;">${summaryHtml}${tableHtml}</div>`,
+        tableHtml,
+      };
+    }
+
+    function buildFallbackHtml(d) {
+      const pLbl = LATEST_LABEL;
+      const matGrStr = d.growth !== null ? `${d.growth > 0 ? "+" : ""}${fmtNum(d.growth, 1)}% growth` : "— growth";
+      const summaryHtml = `
+        <table cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;font-family:Segoe UI,Arial,sans-serif;font-size:13px;margin-bottom:16px;border:1px solid #cbd5e1;">
+          <tr>
+            <td style="width:42%;padding:10px 14px;background:#f1f5f9;font-weight:700;border-bottom:1px solid #e2e8f0;border-right:1px solid #e2e8f0;">Companies Promoting</td>
+            <td style="padding:10px 14px;background:#ffffff;font-weight:700;border-bottom:1px solid #e2e8f0;">${d.companyCount}</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;background:#f1f5f9;font-weight:700;border-bottom:1px solid #e2e8f0;border-right:1px solid #e2e8f0;">Latest Month Value (${escapeHtml(pLbl)})</td>
+            <td style="padding:10px 14px;background:#fffbeb;font-weight:700;border-bottom:1px solid #e2e8f0;">&#8377;${fmtNum(d.monthValCr)} Cr</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;background:#f1f5f9;font-weight:700;border-right:1px solid #e2e8f0;">Latest MAT Value (MAT ${escapeHtml(pLbl)})</td>
+            <td style="padding:10px 14px;background:#f8fafc;font-weight:700;">&#8377;${fmtNum(d.matValCr)} Cr (${matGrStr})</td>
+          </tr>
+        </table>
+      `;
+      const thS = "padding:8px 10px;border:1px solid #cbd5e1;background:#14532d;color:#ffffff;font-size:12px;text-align:left;";
+      const tdS = "padding:7px 10px;border:1px solid #e2e8f0;font-size:12px;";
+      const rowsHtml = (d.companyDetails || [])
+        .map(
+          (c) => `
+          <tr>
+            <td style="${tdS}font-weight:700;">${escapeHtml(c.company)}</td>
+            <td style="${tdS}text-align:right;">${c.skuCount}</td>
+            <td style="${tdS}text-align:right;">${fmtNum(c.matValCr)}</td>
+            <td style="${tdS}text-align:right;">${fmtNum(c.sharePct, 1)}%</td>
+            <td style="${tdS}text-align:right;">${fmtNum(c.monthValCr)}</td>
+            <td style="${tdS}text-align:right;">${fmtGrCell(c.growth)}</td>
+            <td style="${tdS}">${formatMonthYear(c.latestDol)}</td>
+          </tr>`
+        )
+        .join("");
+      const tableHtml = `
+        <table cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;font-family:Segoe UI,Arial,sans-serif;border:1px solid #cbd5e1;">
+          <thead>
+            <tr>
+              <th style="${thS}">Company</th>
+              <th style="${thS}text-align:right;">SKUs</th>
+              <th style="${thS}text-align:right;">Latest MAT (Cr)</th>
+              <th style="${thS}text-align:right;">Share %</th>
+              <th style="${thS}text-align:right;">Latest Month (Cr)</th>
+              <th style="${thS}text-align:right;">MAT Growth %</th>
+              <th style="${thS}">First DOL</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div style="margin-top:8px;font-size:11px;color:#64748b;">
+          Tip: Open via 'Launch Screener.bat' for full brand &amp; pack-level 4-month breakdown and direct Classic Outlook draft creation.
+        </div>
+      `;
+      return { fullHtml: `<div>${summaryHtml}${tableHtml}</div>`, tableHtml };
+    }
+
+    async function openEmailReport(molecule) {
+      const drug = ALL_DRUGS.find((d) => d.molecule === molecule);
+      if (!drug) return;
+
+      reportModalSub.textContent = `${titleCaseMol(molecule)} · Month: ${LATEST_LABEL} · MAT: ${LATEST_LABEL}`;
+      setModalStatus("");
+      reportModalBody.innerHTML = '<div style="padding:30px;text-align:center;color:#64748b;">Loading report...</div>';
+      reportModal.classList.add("open");
+
+      const subject = `IMS Market Report — ${titleCaseMol(molecule)} (MAT ${LATEST_LABEL})`;
+
+      if (window.location.protocol !== "file:") {
+        try {
+          const res = await fetch(`/api/report?molecule=${encodeURIComponent(molecule)}`, { cache: "no-store" });
+          if (res.ok) {
+            const rep = await res.json();
+            const built = buildEmailReportHtml(rep);
+            currentReportState = { molecule, subject, fullHtml: built.fullHtml, tableHtml: built.tableHtml };
+            reportModalBody.innerHTML = built.fullHtml;
+            return;
+          }
+        } catch {
+          // Fall back to company-level report below
+        }
+      }
+
+      const fallback = buildFallbackHtml(drug);
+      currentReportState = { molecule, subject, fullHtml: fallback.fullHtml, tableHtml: fallback.tableHtml };
+      reportModalBody.innerHTML = fallback.fullHtml;
+    }
+
+    async function copyRichHtml(htmlStr, label) {
+      try {
+        if (navigator.clipboard && window.ClipboardItem) {
+          const htmlBlob = new Blob([htmlStr], { type: "text/html" });
+          const tmp = document.createElement("div");
+          tmp.innerHTML = htmlStr;
+          const textBlob = new Blob([tmp.innerText], { type: "text/plain" });
+          await navigator.clipboard.write([new ClipboardItem({ "text/html": htmlBlob, "text/plain": textBlob })]);
+        } else {
+          const tmp = document.createElement("div");
+          tmp.style.position = "fixed";
+          tmp.style.left = "-9999px";
+          tmp.innerHTML = htmlStr;
+          document.body.appendChild(tmp);
+          const range = document.createRange();
+          range.selectNodeContents(tmp);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          document.execCommand("copy");
+          sel.removeAllRanges();
+          tmp.remove();
+        }
+        setModalStatus(`${label} copied! Paste (Ctrl+V) directly into Outlook or Gmail.`);
+      } catch (err) {
+        setModalStatus(`Copy failed: ${err.message}`, true);
+      }
+    }
+
+    copyEmailBtn.addEventListener("click", () => copyRichHtml(currentReportState.fullHtml, "Full Email Report"));
+    copyTableBtn.addEventListener("click", () => copyRichHtml(currentReportState.tableHtml, "Report Table"));
+
+    outlookDraftBtn.addEventListener("click", async () => {
+      if (window.location.protocol === "file:") {
+        setModalStatus("To open a Classic Outlook draft directly, launch via 'Launch Screener.bat' (or use Copy for Email).", true);
+        return;
+      }
+      outlookDraftBtn.disabled = true;
+      outlookDraftBtn.textContent = "Opening Outlook...";
+      setModalStatus("Creating draft email in Classic Outlook...");
+      try {
+        const res = await fetch("/api/outlook-draft", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            subject: currentReportState.subject,
+            htmlBody: `<html><body style="font-family:Segoe UI,Arial,sans-serif;">${currentReportState.fullHtml}</body></html>`,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || "Failed to create Outlook draft");
+        setModalStatus("Classic Outlook draft opened!");
+      } catch (err) {
+        setModalStatus(`Could not open Outlook draft: ${err.message}. You can still use 'Copy for Email'.`, true);
+      } finally {
+        outlookDraftBtn.disabled = false;
+        outlookDraftBtn.innerHTML = "&#9993; Draft in Classic Outlook";
+      }
+    });
+
+    closeReportModal.addEventListener("click", () => reportModal.classList.remove("open"));
+    reportModal.addEventListener("click", (e) => {
+      if (e.target === reportModal) reportModal.classList.remove("open");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && reportModal.classList.contains("open")) {
+        reportModal.classList.remove("open");
+      }
     });
 
     // Persist remark edits without re-rendering

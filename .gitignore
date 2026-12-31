@@ -1,0 +1,4 @@
+.report_cache.db
+.report_cache.db.tmp
+__pycache__/
+*.pyc

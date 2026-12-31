@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import sqlite3
 import time
 from collections import defaultdict
 from datetime import datetime
@@ -10,6 +11,7 @@ import openpyxl
 REPO_DIR = os.path.dirname(os.path.abspath(__file__))
 MEASURE_DIR = r"D:\Opportunity Tauri\Sunil\Data\Opportunity\2 Measure"
 EXCLUDE_DIR = r"D:\Opportunity Tauri\Sunil\Data\Opportunity\3 Exclude"
+REPORT_DB_PATH = os.path.join(REPO_DIR, ".report_cache.db")
 
 try:
     from python_calamine import CalamineWorkbook
@@ -45,6 +47,17 @@ def parse_ym(val, max_ym="2099-12"):
     return None
 
 
+def fmt_ym_label(ym):
+    if not ym:
+        return ""
+    try:
+        y, m = ym.split("-")
+        months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+        return f"{months[int(m) - 1]}'{y[-2:]}"
+    except Exception:
+        return ym
+
+
 def parse_period_from_header(hdr_text):
     m = re.search(
         r"(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)'(\d{2})",
@@ -59,6 +72,14 @@ def parse_period_from_header(hdr_text):
     mon = months[m.group(1)]
     yr = 2000 + int(m.group(2))
     return (f"{yr:04d}-{mon:02d}-01", f"{m.group(1).title()}'{m.group(2)}")
+
+
+def calc_unit_gr(cur_u, prev_u):
+    if prev_u > 0:
+        return round(((cur_u - prev_u) / prev_u) * 100.0, 1)
+    if cur_u > 0:
+        return "New"
+    return None
 
 
 def list_excel_files(folder):
@@ -78,7 +99,6 @@ def find_measure_files(measure_dir):
     ni_path = os.path.join(measure_dir, "NI 300.xlsx")
     tracker_path = os.path.join(measure_dir, "Tracker.xlsx")
 
-    # Fallback discovery by sheet name if a file was renamed
     excel_files = list_excel_files(measure_dir)
     for path in excel_files:
         if os.path.exists(ims_path) and os.path.exists(ni_path) and os.path.exists(tracker_path):
@@ -99,12 +119,16 @@ def find_measure_files(measure_dir):
     return ims_path, ni_path, tracker_path
 
 
+def num_val(v):
+    return float(v) if isinstance(v, (int, float)) else 0.0
+
+
 def scan_ims_total(ims_path, progress_cb=None):
     if not os.path.exists(ims_path):
         raise FileNotFoundError(f"IMS Total file not found: {ims_path}")
 
     if progress_cb:
-        progress_cb(f"Scanning {os.path.basename(ims_path)} (full IPM dataset)...")
+        progress_cb(f"Scanning {os.path.basename(ims_path)} (full IPM + brand/pack report cache)...")
 
     if HAS_CALAMINE:
         wb = CalamineWorkbook.from_path(ims_path)
@@ -119,33 +143,56 @@ def scan_ims_total(ims_path, progress_cb=None):
     col_idx = {str(h).strip().upper(): i for i, h in enumerate(headers) if h is not None}
     i_mol = col_idx["MOLECULES"]
     i_comp = col_idx["COMPANY"]
+    i_brand = col_idx.get("BRANDS", col_idx.get("BRD"))
+    i_pack = col_idx.get("PACKS")
     i_pck_lnch = col_idx["PCK-LNCH"]
     i_brd_lnch = col_idx["BRD-LNCH"]
 
-    val_mat_cols = [
-        (i, str(h).strip())
-        for i, h in enumerate(headers)
-        if h and str(h).strip().upper().startswith("VAL MAT ")
-    ]
-    val_mth_cols = [
-        (i, str(h).strip())
-        for i, h in enumerate(headers)
-        if h and str(h).strip().upper().startswith("VAL MTH ")
-    ]
-    val_mat_cols.sort(key=lambda x: parse_period_from_header(x[1])[0])
-    val_mth_cols.sort(key=lambda x: parse_period_from_header(x[1])[0])
+    # Sort all VAL MAT, UNT MAT, VAL MTH, UNT MTH columns chronologically
+    def sorted_period_cols(prefix):
+        cols = [
+            (i, str(h).strip(), *parse_period_from_header(str(h).strip()))
+            for i, h in enumerate(headers)
+            if h and str(h).strip().upper().startswith(prefix)
+        ]
+        cols = [c for c in cols if c[2]]
+        cols.sort(key=lambda x: x[2])
+        return cols
 
-    i_mat_cur, h_mat_cur = val_mat_cols[-1]
-    i_mat_prev, _ = val_mat_cols[-2]
-    i_mth_cur, _ = val_mth_cols[-1]
-    latest_period_iso, _ = parse_period_from_header(h_mat_cur)
+    val_mat_cols = sorted_period_cols("VAL MAT ")
+    unt_mat_cols = sorted_period_cols("UNT MAT ")
+    val_mth_cols = sorted_period_cols("VAL MTH ")
+    unt_mth_cols = sorted_period_cols("UNT MTH ")
+
+    i_mat_cur, _, latest_period_iso, latest_period_lbl = val_mat_cols[-1]
+    i_mat_prev = val_mat_cols[-2][0]
+    i_umat_cur = unt_mat_cols[-1][0]
+    i_umat_prev = unt_mat_cols[-2][0]
+
+    # Last 4 months (M-3, M-2, M-1, M0) and same 4 months last year (M-15, M-14, M-13, M-12)
+    m_cur_val = [c[0] for c in val_mth_cols[-4:]]
+    m_cur_lbl = [c[3] for c in val_mth_cols[-4:]]
+    m_cur_unt = [c[0] for c in unt_mth_cols[-4:]]
+    m_prev_unt = [c[0] for c in unt_mth_cols[-16:-12]] if len(unt_mth_cols) >= 16 else [None] * 4
+    i_mth_prev_val = val_mth_cols[-13][0] if len(val_mth_cols) >= 13 else None
+
+    # Last 25 monthly value columns for 24-month positive MoM trend calculation
+    trend_val_cols = [c[0] for c in val_mth_cols[-25:]]
+
+    report_meta = {
+        "periodDate": latest_period_iso,
+        "periodLabel": latest_period_lbl,
+        "mLabels": m_cur_lbl,  # [M-3, M-2, M-1, Latest]
+    }
 
     mol_agg = defaultdict(
         lambda: {
             "matCur": 0.0,
             "matPrev": 0.0,
             "mthCur": 0.0,
+            "mthPrev": 0.0,
             "firstDol": None,
+            "trendVals": [0.0] * len(trend_val_cols),
             "comps": defaultdict(
                 lambda: {
                     "matCur": 0.0,
@@ -155,6 +202,7 @@ def scan_ims_total(ims_path, progress_cb=None):
                     "firstDol": None,
                 }
             ),
+            "packs": [],
         }
     )
 
@@ -164,9 +212,13 @@ def scan_ims_total(ims_path, progress_cb=None):
             continue
         mol = str(mol).strip()
         comp = str(r[i_comp]).strip() if r[i_comp] else "UNKNOWN"
-        mat_cur = float(r[i_mat_cur]) if isinstance(r[i_mat_cur], (int, float)) else 0.0
-        mat_prev = float(r[i_mat_prev]) if isinstance(r[i_mat_prev], (int, float)) else 0.0
-        mth_cur = float(r[i_mth_cur]) if isinstance(r[i_mth_cur], (int, float)) else 0.0
+        brand = str(r[i_brand]).strip() if (i_brand is not None and r[i_brand]) else ""
+        pack = str(r[i_pack]).strip() if (i_pack is not None and r[i_pack]) else ""
+
+        mat_cur = num_val(r[i_mat_cur])
+        mat_prev = num_val(r[i_mat_prev])
+        mth_cur = num_val(r[m_cur_val[3]])
+        mth_prev = num_val(r[i_mth_prev_val]) if i_mth_prev_val is not None else 0.0
 
         ym_brd = parse_ym(r[i_brd_lnch], latest_period_iso[:7])
         ym_pck = parse_ym(r[i_pck_lnch], latest_period_iso[:7])
@@ -182,6 +234,13 @@ def scan_ims_total(ims_path, progress_cb=None):
         ma["matCur"] += mat_cur
         ma["matPrev"] += mat_prev
         ma["mthCur"] += mth_cur
+        ma["mthPrev"] += mth_prev
+
+        tv = ma["trendVals"]
+        for ti, ci in enumerate(trend_val_cols):
+            v = r[ci]
+            if isinstance(v, (int, float)) and v:
+                tv[ti] += float(v)
 
         ca = ma["comps"][comp]
         ca["matCur"] += mat_cur
@@ -192,10 +251,47 @@ def scan_ims_total(ims_path, progress_cb=None):
             if row_dol and (ca["firstDol"] is None or row_dol < ca["firstDol"]):
                 ca["firstDol"] = row_dol
 
+            # Store pack-level metrics for the Email Report cache
+            u_m = [num_val(r[ci]) * 1000.0 for ci in m_cur_unt]
+            u_m_prev = [num_val(r[ci]) * 1000.0 if ci is not None else 0.0 for ci in m_prev_unt]
+            v_m = [num_val(r[ci]) for ci in m_cur_val]
+            u_mat = num_val(r[i_umat_cur]) * 1000.0
+            u_mat_prev = num_val(r[i_umat_prev]) * 1000.0
+            ma["packs"].append(
+                (
+                    brand,
+                    pack,
+                    comp,
+                    ym_pck or ym_brd,
+                    ym_brd or ym_pck,
+                    u_m,
+                    u_m_prev,
+                    v_m,
+                    u_mat,
+                    u_mat_prev,
+                    mat_cur,
+                )
+            )
+
     if not HAS_CALAMINE:
         wb.close()
 
+    if progress_cb:
+        progress_cb("Building SQLite Email Report cache...")
+
+    # Write SQLite report cache atomically
+    tmp_db = REPORT_DB_PATH + ".tmp"
+    if os.path.exists(tmp_db):
+        os.remove(tmp_db)
+    conn = sqlite3.connect(tmp_db)
+    cur = conn.cursor()
+    cur.execute("CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT)")
+    cur.execute("CREATE TABLE mol_reports (molecule TEXT PRIMARY KEY, payload TEXT)")
+    cur.execute("INSERT INTO meta (k, v) VALUES (?, ?)", ("report_meta", json.dumps(report_meta)))
+
     data = []
+    report_batch = []
+
     for mol, ma in mol_agg.items():
         if ma["matCur"] <= 0:
             continue
@@ -206,6 +302,19 @@ def scan_ims_total(ims_path, progress_cb=None):
             if ma["matPrev"] > 0
             else None
         )
+        mth_yoy = (
+            round(((ma["mthCur"] - ma["mthPrev"]) / ma["mthPrev"]) * 100.0, 1)
+            if ma["mthPrev"] > 0
+            else None
+        )
+
+        # Positive MoM growth count over last 24 months
+        tv = ma["trendVals"]
+        pos_months = 0
+        total_months = max(0, len(tv) - 1)
+        for idx in range(1, len(tv)):
+            if tv[idx] > tv[idx - 1]:
+                pos_months += 1
 
         details = []
         for c_name, ca in ma["comps"].items():
@@ -241,6 +350,109 @@ def scan_ims_total(ims_path, progress_cb=None):
                 "companyDetails": details,
             }
         )
+
+        # Build brand + pack report payload
+        brands_map = defaultdict(
+            lambda: {
+                "company": "",
+                "dol": None,
+                "u_m": [0.0, 0.0, 0.0, 0.0],
+                "u_m_prev": [0.0, 0.0, 0.0, 0.0],
+                "v_m": [0.0, 0.0, 0.0, 0.0],
+                "u_mat": 0.0,
+                "u_mat_prev": 0.0,
+                "v_mat": 0.0,
+                "packs": [],
+            }
+        )
+        tot_u_m = [0.0, 0.0, 0.0, 0.0]
+        tot_u_m_prev = [0.0, 0.0, 0.0, 0.0]
+        tot_v_m = [0.0, 0.0, 0.0, 0.0]
+        tot_u_mat = 0.0
+        tot_u_mat_prev = 0.0
+        tot_v_mat = 0.0
+
+        for (brand, pack, comp, p_dol, b_dol, u_m, u_m_prev, v_m, u_mat, u_mat_prev, v_mat) in ma["packs"]:
+            bkey = (brand or pack, comp)
+            bm = brands_map[bkey]
+            bm["company"] = comp
+            if b_dol and (bm["dol"] is None or b_dol < bm["dol"]):
+                bm["dol"] = b_dol
+            for k in range(4):
+                bm["u_m"][k] += u_m[k]
+                bm["u_m_prev"][k] += u_m_prev[k]
+                bm["v_m"][k] += v_m[k]
+                tot_u_m[k] += u_m[k]
+                tot_u_m_prev[k] += u_m_prev[k]
+                tot_v_m[k] += v_m[k]
+            bm["u_mat"] += u_mat
+            bm["u_mat_prev"] += u_mat_prev
+            bm["v_mat"] += v_mat
+            tot_u_mat += u_mat
+            tot_u_mat_prev += u_mat_prev
+            tot_v_mat += v_mat
+
+            bm["packs"].append(
+                {
+                    "pack": pack,
+                    "company": comp,
+                    "dol": fmt_ym_label(p_dol),
+                    "m": [[round(u_m[k]), round(v_m[k], 2), calc_unit_gr(u_m[k], u_m_prev[k])] for k in range(4)],
+                    "mat": [round(u_mat), round(v_mat, 2), calc_unit_gr(u_mat, u_mat_prev)],
+                    "_sort": v_mat,
+                }
+            )
+
+        brands_list = []
+        for (bname, _), bm in brands_map.items():
+            bm["packs"].sort(key=lambda x: -x["_sort"])
+            for p in bm["packs"]:
+                p.pop("_sort", None)
+            brands_list.append(
+                {
+                    "brand": bname,
+                    "company": bm["company"],
+                    "dol": fmt_ym_label(bm["dol"]),
+                    "packCount": len(bm["packs"]),
+                    "m": [
+                        [round(bm["u_m"][k]), round(bm["v_m"][k], 2), calc_unit_gr(bm["u_m"][k], bm["u_m_prev"][k])]
+                        for k in range(4)
+                    ],
+                    "mat": [round(bm["u_mat"]), round(bm["v_mat"], 2), calc_unit_gr(bm["u_mat"], bm["u_mat_prev"])],
+                    "packs": bm["packs"],
+                    "_sort": bm["v_mat"],
+                }
+            )
+        brands_list.sort(key=lambda x: -x["_sort"])
+        for b in brands_list:
+            b.pop("_sort", None)
+
+        rep_obj = {
+            "molecule": mol,
+            "periodLabel": latest_period_lbl,
+            "mLabels": m_cur_lbl,
+            "positiveMonths": pos_months,
+            "totalMonths": total_months,
+            "companyCount": len(details),
+            "latestMonthValCr": mth_cr,
+            "latestMonthYoY": mth_yoy,
+            "latestMatValCr": mat_cr,
+            "latestMatGrowth": gr,
+            "totals": {
+                "m": [
+                    [round(tot_u_m[k]), round(tot_v_m[k], 2), calc_unit_gr(tot_u_m[k], tot_u_m_prev[k])]
+                    for k in range(4)
+                ],
+                "mat": [round(tot_u_mat), round(tot_v_mat, 2), calc_unit_gr(tot_u_mat, tot_u_mat_prev)],
+            },
+            "brands": brands_list,
+        }
+        report_batch.append((mol, json.dumps(rep_obj, separators=(",", ":"))))
+
+    cur.executemany("INSERT INTO mol_reports (molecule, payload) VALUES (?, ?)", report_batch)
+    conn.commit()
+    conn.close()
+    os.replace(tmp_db, REPORT_DB_PATH)
 
     data.sort(key=lambda x: (-x["matValCr"], x["molecule"]))
     return latest_period_iso, data
@@ -308,7 +520,10 @@ HEADER_KEYWORDS = (
     "DRUG",
     "API",
 )
-SKIP_SHEETS = {"SUMMARY", "FIND PIF", "FIND BRAND", "NAMES", "BACKUP NAMES", "PIVOT", "NPD-TRACKER", "DEVELOPMENT COST AND DCGI REGIS"}
+SKIP_SHEETS = {
+    "SUMMARY", "FIND PIF", "FIND BRAND", "NAMES", "BACKUP NAMES",
+    "PIVOT", "NPD-TRACKER", "DEVELOPMENT COST AND DCGI REGIS",
+}
 
 
 def extract_exclude_records_from_file(path):
@@ -316,7 +531,6 @@ def extract_exclude_records_from_file(path):
     records = []
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
 
-    # Specialized handling for multi-row grouped files
     if fname == "Ajanta.xlsx" and "Product Parsing Master" in wb.sheetnames:
         ws = wb["Product Parsing Master"]
         by_pid = defaultdict(list)
@@ -349,7 +563,6 @@ def extract_exclude_records_from_file(path):
         wb.close()
         return list(dict.fromkeys(records))
 
-    # Generic auto-detection across all sheets (works for existing AND any newly added Excel files!)
     for sname in wb.sheetnames:
         if sname.strip().upper() in SKIP_SHEETS:
             continue
@@ -358,7 +571,6 @@ def extract_exclude_records_from_file(path):
         if not rows:
             continue
 
-        # Search first 10 rows for header row containing molecule/composition/generic/ingredient columns
         header_row_idx = None
         target_cols = []
         for r_idx, r in enumerate(rows[:10]):
@@ -382,7 +594,6 @@ def extract_exclude_records_from_file(path):
                         if t and len(t) >= 3:
                             records.append(t)
         else:
-            # Fallback for headerless sheets (e.g. PIF.xlsm Sheet1): scan string cells
             for r in rows:
                 for val in r:
                     if isinstance(val, str):
