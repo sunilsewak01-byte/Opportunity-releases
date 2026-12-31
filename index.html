@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SEC Opportunity Analyser — Drug Screener (Latest MAT)</title>
+  <title>SEC Opportunity Analyser — Drug Screener</title>
   <style>
     :root {
       --dark-green: #14532d;
       --dark-green-hover: #166534;
+      --sidebar-bg: #0f3d21;
       --accent-green: #15803d;
       --soft-green: #f0fdf4;
       --border: #d1d5db;
@@ -15,6 +16,7 @@
       --muted: #4b5563;
       --bg: #f8fafc;
       --card: #ffffff;
+      --sidebar-width: 220px;
     }
 
     * { box-sizing: border-box; }
@@ -27,10 +29,147 @@
       line-height: 1.45;
     }
 
-    .container {
-      max-width: 1480px;
-      margin: 0 auto;
-      padding: 16px 20px 32px;
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      flex-shrink: 0;
+      background: var(--sidebar-bg);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 12px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      border-right: 1px solid #052e16;
+    }
+
+    .sidebar-brand {
+      padding: 4px 10px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      margin-bottom: 14px;
+    }
+
+    .sidebar-brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+    }
+
+    .sidebar-brand-sub {
+      font-size: 0.72rem;
+      color: #bbf7d0;
+      margin-top: 2px;
+    }
+
+    .nav-section-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #86efac;
+      padding: 0 10px 6px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: #e5e7eb;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .nav-btn.active {
+      background: #ffffff;
+      color: var(--dark-green);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+
+    .nav-count {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #dcfce7;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nav-btn.active .nav-count {
+      background: #dcfce7;
+      color: var(--dark-green);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 12px 10px 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.72rem;
+      color: #a7f3d0;
+      line-height: 1.4;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 16px 22px 32px;
+    }
+
+    @media (max-width: 900px) {
+      .app-shell {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        padding: 12px 14px;
+      }
+      .sidebar-brand {
+        padding: 0 0 10px;
+        margin-bottom: 10px;
+      }
+      .nav-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .nav-btn {
+        width: auto;
+        flex: 1;
+        min-width: 110px;
+      }
+      .sidebar-footer {
+        display: none;
+      }
     }
 
     header {
@@ -51,7 +190,7 @@
 
     .subtitle {
       margin: 2px 0 0;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: var(--muted);
     }
 
@@ -98,14 +237,14 @@
 
     .filters-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(140px, 1fr)) minmax(150px, auto);
+      grid-template-columns: repeat(5, minmax(130px, 1fr)) minmax(145px, auto);
       gap: 10px;
       align-items: end;
     }
 
-    @media (max-width: 1120px) {
+    @media (max-width: 1260px) {
       .filters-grid {
-        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       }
     }
 
@@ -407,8 +546,8 @@
     }
 
     .remark-cell {
-      min-width: 190px;
-      max-width: 260px;
+      min-width: 185px;
+      max-width: 250px;
     }
 
     .remark-input {
@@ -436,7 +575,7 @@
     .mol-name {
       font-weight: 600;
       color: #111827;
-      min-width: 220px;
+      min-width: 210px;
     }
 
     .dol-cell {
@@ -465,7 +604,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
-      min-width: 220px;
+      min-width: 210px;
     }
 
     .pill {
@@ -530,134 +669,163 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Drug Opportunity Screener</h1>
-        <p class="subtitle" id="subtitleText">Source: IMS Total &bull; Full IPM Universe &bull; All Values in Crores (Cr)</p>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Page Navigation">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-title">Opportunity Screener</div>
+        <div class="sidebar-brand-sub" id="sidebarPeriod">IMS Total Dataset</div>
       </div>
-      <div class="header-actions">
-        <button class="btn" id="resetBtn" type="button">Reset Defaults</button>
-        <button class="btn btn-primary" id="exportBtn" type="button">Export CSV</button>
-      </div>
-    </header>
 
-    <section class="controls-card" aria-label="Filter Controls">
-      <div class="filters-grid">
-        <div class="filter-group">
-          <label for="matVal">Latest MAT (Cr)</label>
-          <div class="input-combo">
-            <select id="matOp" aria-label="MAT comparison operator">
-              <option value=">" selected>&gt;</option>
-              <option value=">=">&ge;</option>
-              <option value="<">&lt;</option>
-              <option value="<=">&le;</option>
-            </select>
-            <input type="number" id="matVal" value="100" step="5" />
+      <div class="nav-section-label">Pages</div>
+      <nav class="nav-list">
+        <button class="nav-btn active" data-page="ims" type="button">
+          <span>IMS Total</span>
+          <span class="nav-count" id="navCountIms">0</span>
+        </button>
+        <button class="nav-btn" data-page="ni" type="button">
+          <span>NI</span>
+          <span class="nav-count" id="navCountNi">0</span>
+        </button>
+        <button class="nav-btn" data-page="tracker" type="button">
+          <span>Tracker</span>
+          <span class="nav-count" id="navCountTracker">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        All values &amp; company counts are sourced from <strong>IMS Total</strong>. NI and Tracker filter to their respective molecule lists.
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header>
+        <div>
+          <h1 id="pageTitle">IMS Total — Drug Opportunity Screener</h1>
+          <p class="subtitle" id="subtitleText">Source: IMS Total &bull; All Values in Crores (Cr)</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn" id="resetBtn" type="button">Reset Defaults</button>
+          <button class="btn btn-primary" id="exportBtn" type="button">Export CSV</button>
+        </div>
+      </header>
+
+      <section class="controls-card" aria-label="Filter Controls">
+        <div class="filters-grid">
+          <div class="filter-group">
+            <label for="matVal">Latest MAT (Cr)</label>
+            <div class="input-combo">
+              <select id="matOp" aria-label="MAT comparison operator">
+                <option value=">" selected>&gt;</option>
+                <option value=">=">&ge;</option>
+                <option value="<">&lt;</option>
+                <option value="<=">&le;</option>
+              </select>
+              <input type="number" id="matVal" value="100" step="5" />
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label for="monthVal">Latest Month (Cr)</label>
+            <div class="input-combo">
+              <select id="monthOp" aria-label="Month comparison operator">
+                <option value=">=" selected>&ge;</option>
+                <option value=">">&gt;</option>
+                <option value="<">&lt;</option>
+                <option value="<=">&le;</option>
+              </select>
+              <input type="number" id="monthVal" value="0" step="1" />
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label for="growthVal">Growth (%)</label>
+            <div class="input-combo">
+              <select id="growthOp" aria-label="Growth comparison operator">
+                <option value=">" selected>&gt;</option>
+                <option value=">=">&ge;</option>
+                <option value="<">&lt;</option>
+                <option value="<=">&le;</option>
+              </select>
+              <input type="number" id="growthVal" value="15" step="1" />
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label for="compVal">Number of Companies</label>
+            <div class="input-combo">
+              <select id="compOp" aria-label="Companies comparison operator">
+                <option value="<" selected>&lt;</option>
+                <option value="<=">&le;</option>
+                <option value=">">&gt;</option>
+                <option value=">=">&ge;</option>
+                <option value="=">=</option>
+              </select>
+              <input type="number" id="compVal" value="6" min="0" step="1" />
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label for="dolVal">First DOL (Launch)</label>
+            <div class="input-combo">
+              <select id="dolOp" aria-label="First DOL comparison operator">
+                <option value=">=" selected>&ge;</option>
+                <option value=">">&gt;</option>
+                <option value="<=">&le;</option>
+                <option value="<">&lt;</option>
+                <option value="=">=</option>
+              </select>
+              <input type="month" id="dolVal" value="" aria-label="First DOL month and year" />
+            </div>
+          </div>
+
+          <div class="matching-box" aria-label="Matching Drugs Count">
+            <div class="matching-label">Matching Drugs</div>
+            <div class="matching-value" id="statCount">0</div>
           </div>
         </div>
 
-        <div class="filter-group">
-          <label for="monthVal">Latest Month (Cr)</label>
-          <div class="input-combo">
-            <select id="monthOp" aria-label="Month comparison operator">
-              <option value=">=" selected>&ge;</option>
-              <option value=">">&gt;</option>
-              <option value="<">&lt;</option>
-              <option value="<=">&le;</option>
-            </select>
-            <input type="number" id="monthVal" value="0" step="1" />
+        <div class="secondary-bar">
+          <div class="search-wrap">
+            <input type="text" id="searchInput" placeholder="Search molecule, company, or remark..." />
           </div>
+          <label class="checkbox-label">
+            <input type="checkbox" id="includeNaGrowth" />
+            Include newly launched drugs (N/A growth)
+          </label>
         </div>
+      </section>
 
-        <div class="filter-group">
-          <label for="growthVal">Growth (%)</label>
-          <div class="input-combo">
-            <select id="growthOp" aria-label="Growth comparison operator">
-              <option value=">" selected>&gt;</option>
-              <option value=">=">&ge;</option>
-              <option value="<">&lt;</option>
-              <option value="<=">&le;</option>
-            </select>
-            <input type="number" id="growthVal" value="15" step="1" />
-          </div>
+      <section class="table-card">
+        <div class="table-scroll">
+          <table id="drugTable">
+            <thead>
+              <tr>
+                <th class="num" data-key="rank">#</th>
+                <th data-key="remark">Remark <span class="sort-icon"></span></th>
+                <th data-key="molecule">Molecule <span class="sort-icon"></span></th>
+                <th class="num" data-key="matValCr">Latest MAT (Cr) <span class="sort-icon"></span></th>
+                <th class="num" data-key="monthValCr">Latest Month (Cr) <span class="sort-icon"></span></th>
+                <th class="num" data-key="growth">MAT Growth (%) <span class="sort-icon"></span></th>
+                <th class="num" data-key="companyCount"># Companies <span class="sort-icon"></span></th>
+                <th data-key="latestDol">First DOL <span class="sort-icon"></span></th>
+                <th data-key="companies">Companies Promoting</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
         </div>
-
-        <div class="filter-group">
-          <label for="compVal">Number of Companies</label>
-          <div class="input-combo">
-            <select id="compOp" aria-label="Companies comparison operator">
-              <option value="<" selected>&lt;</option>
-              <option value="<=">&le;</option>
-              <option value=">">&gt;</option>
-              <option value=">=">&ge;</option>
-              <option value="=">=</option>
-            </select>
-            <input type="number" id="compVal" value="6" min="0" step="1" />
-          </div>
+        <div class="load-more-bar" id="loadMoreBar">
+          <span id="loadMoreText"></span>
+          <button class="btn" id="loadMoreBtn" type="button">Show 200 More</button>
+          <button class="btn" id="showAllBtn" type="button">Show All</button>
         </div>
+      </section>
 
-        <div class="filter-group">
-          <label for="dolVal">First DOL (Launch)</label>
-          <div class="input-combo">
-            <select id="dolOp" aria-label="Latest DOL comparison operator">
-              <option value=">=" selected>&ge;</option>
-              <option value=">">&gt;</option>
-              <option value="<=">&le;</option>
-              <option value="<">&lt;</option>
-              <option value="=">=</option>
-            </select>
-            <input type="month" id="dolVal" value="" aria-label="Latest DOL month and year" />
-          </div>
-        </div>
-
-        <div class="matching-box" aria-label="Matching Drugs Count">
-          <div class="matching-label">Matching Drugs</div>
-          <div class="matching-value" id="statCount">0</div>
-        </div>
-      </div>
-
-      <div class="secondary-bar">
-        <div class="search-wrap">
-          <input type="text" id="searchInput" placeholder="Search molecule, company, or remark..." />
-        </div>
-        <label class="checkbox-label">
-          <input type="checkbox" id="includeNaGrowth" />
-          Include newly launched drugs (N/A growth)
-        </label>
-      </div>
-    </section>
-
-    <section class="table-card">
-      <div class="table-scroll">
-        <table id="drugTable">
-          <thead>
-            <tr>
-              <th class="num" data-key="rank">#</th>
-              <th data-key="remark">Remark <span class="sort-icon"></span></th>
-              <th data-key="molecule">Molecule <span class="sort-icon"></span></th>
-              <th class="num" data-key="matValCr">Latest MAT (Cr) <span class="sort-icon"></span></th>
-              <th class="num" data-key="monthValCr">Latest Month (Cr) <span class="sort-icon"></span></th>
-              <th class="num" data-key="growth">MAT Growth (%) <span class="sort-icon"></span></th>
-              <th class="num" data-key="companyCount"># Companies <span class="sort-icon"></span></th>
-              <th data-key="latestDol">First DOL <span class="sort-icon"></span></th>
-              <th data-key="companies">Companies Promoting</th>
-            </tr>
-          </thead>
-          <tbody id="tableBody"></tbody>
-        </table>
-      </div>
-      <div class="load-more-bar" id="loadMoreBar">
-        <span id="loadMoreText"></span>
-        <button class="btn" id="loadMoreBtn" type="button">Show 200 More</button>
-        <button class="btn" id="showAllBtn" type="button">Show All</button>
-      </div>
-    </section>
-
-    <footer>
-      <span>Click any row to expand company-wise breakdown. Click column headers to sort. Remarks auto-save locally.</span>
-      <span id="filterSummary"></span>
-    </footer>
+      <footer>
+        <span>Click any row to expand company-wise breakdown. Click column headers to sort. Remarks auto-save locally.</span>
+        <span id="filterSummary"></span>
+      </footer>
+    </main>
   </div>
 
   <script src="data.js"></script>
@@ -667,7 +835,7 @@
     const LATEST_PERIOD_ISO = DATASET.periodDate || "";
 
     // Hydrate compact rows into objects once on load
-    const DRUG_DATA = (DATASET.rows || []).map((r) => {
+    const ALL_DRUGS = (DATASET.rows || []).map((r) => {
       const details = (r[5] || []).map((c) => ({
         company: COMP_DICT[c[0]] || "UNKNOWN",
         skuCount: c[1],
@@ -678,6 +846,7 @@
         latestDol: c[6],
       }));
       const companies = details.map((c) => c.company);
+      const flags = r[6] || 0;
       return {
         molecule: r[0],
         matValCr: r[1],
@@ -687,8 +856,36 @@
         companyCount: details.length,
         companies,
         companyDetails: details,
+        inNi: (flags & 1) !== 0,
+        inTracker: (flags & 2) !== 0,
       };
     });
+
+    const PAGE_UNIVERSES = {
+      ims: ALL_DRUGS,
+      ni: ALL_DRUGS.filter((d) => d.inNi),
+      tracker: ALL_DRUGS.filter((d) => d.inTracker),
+    };
+
+    const PAGE_META = {
+      ims: {
+        title: "IMS Total — Drug Opportunity Screener",
+        desc: "Full IPM Universe",
+        csvPrefix: "ims_total",
+      },
+      ni: {
+        title: "NI — Drug Opportunity Screener",
+        desc: "Molecules from NI 300 (Sheet: NI Top 300 Brands) with IMS Total market data",
+        csvPrefix: "ni_molecules",
+      },
+      tracker: {
+        title: "Tracker — Drug Opportunity Screener",
+        desc: "Molecules from Tracker (Sheet: IMS_Master) with IMS Total market data",
+        csvPrefix: "tracker_molecules",
+      },
+    };
+
+    let activePage = "ims";
 
     const REMARKS_STORAGE_KEY = "sec_drug_screener_remarks_v1";
 
@@ -725,7 +922,12 @@
     let sortState = { key: "matValCr", dir: "desc" };
 
     const els = {
+      pageTitle: document.getElementById("pageTitle"),
       subtitleText: document.getElementById("subtitleText"),
+      sidebarPeriod: document.getElementById("sidebarPeriod"),
+      navCountIms: document.getElementById("navCountIms"),
+      navCountNi: document.getElementById("navCountNi"),
+      navCountTracker: document.getElementById("navCountTracker"),
       matOp: document.getElementById("matOp"),
       matVal: document.getElementById("matVal"),
       monthOp: document.getElementById("monthOp"),
@@ -749,8 +951,18 @@
       showAllBtn: document.getElementById("showAllBtn"),
     };
 
-    els.subtitleText.textContent =
-      `Source: IMS Total (Latest Period: ${LATEST_LABEL}) • Full IPM Universe (${DRUG_DATA.length.toLocaleString("en-IN")} Molecules) • All Values in Crores (Cr) • Growth = Value Growth MAT`;
+    els.sidebarPeriod.textContent = `Latest Period: ${LATEST_LABEL}`;
+    els.navCountIms.textContent = PAGE_UNIVERSES.ims.length.toLocaleString("en-IN");
+    els.navCountNi.textContent = PAGE_UNIVERSES.ni.length.toLocaleString("en-IN");
+    els.navCountTracker.textContent = PAGE_UNIVERSES.tracker.length.toLocaleString("en-IN");
+
+    function updatePageHeader() {
+      const meta = PAGE_META[activePage];
+      const universe = PAGE_UNIVERSES[activePage];
+      els.pageTitle.textContent = meta.title;
+      els.subtitleText.textContent =
+        `${meta.desc} (${universe.length.toLocaleString("en-IN")} Molecules) • Latest Period: ${LATEST_LABEL} • All Values in Crores (Cr) • Growth = Value Growth MAT`;
+    }
 
     function compare(value, op, threshold) {
       if (Number.isNaN(threshold)) return true;
@@ -793,6 +1005,7 @@
     }
 
     function getFilteredData() {
+      const universe = PAGE_UNIVERSES[activePage] || [];
       const matT = parseFloat(els.matVal.value);
       const monthT = parseFloat(els.monthVal.value);
       const growthT = parseFloat(els.growthVal.value);
@@ -801,7 +1014,7 @@
       const query = els.searchInput.value.trim().toLowerCase();
       const includeNa = els.includeNaGrowth.checked;
 
-      const filtered = DRUG_DATA.filter((d) => {
+      const filtered = universe.filter((d) => {
         if (!compare(d.matValCr, els.matOp.value, matT)) return false;
         if (!compare(d.monthValCr, els.monthOp.value, monthT)) return false;
         if (!compare(d.companyCount, els.compOp.value, compT)) return false;
@@ -911,9 +1124,11 @@
     }
 
     function render() {
+      updatePageHeader();
+      const universe = PAGE_UNIVERSES[activePage] || [];
       const rows = getFilteredData();
 
-      els.statCount.textContent = `${rows.length.toLocaleString("en-IN")} of ${DRUG_DATA.length.toLocaleString("en-IN")}`;
+      els.statCount.textContent = `${rows.length.toLocaleString("en-IN")} of ${universe.length.toLocaleString("en-IN")}`;
 
       const dolDesc = els.dolVal.value ? `${els.dolOp.value} ${formatMonthYear(els.dolVal.value)}` : "Any";
       els.filterSummary.textContent =
@@ -935,7 +1150,7 @@
 
       if (!rows.length) {
         els.tableBody.innerHTML =
-          `<tr><td colspan="9" class="empty-state">No drugs match the current filter criteria. Try adjusting MAT, Month, Growth, Companies, or Latest DOL above.</td></tr>`;
+          `<tr><td colspan="9" class="empty-state">No drugs match the current filter criteria. Try adjusting MAT, Month, Growth, Companies, or First DOL above.</td></tr>`;
         els.loadMoreBar.classList.remove("visible");
         return;
       }
@@ -987,6 +1202,21 @@
       }
     }
 
+    // Sidebar page switching
+    document.querySelectorAll(".nav-btn[data-page]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = btn.dataset.page;
+        if (next === activePage) return;
+        activePage = next;
+        document.querySelectorAll(".nav-btn[data-page]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.page === activePage);
+        });
+        visibleLimit = 200;
+        expandedMols.clear();
+        render();
+      });
+    });
+
     // Toggle accordion when clicking a drug row (ignoring clicks inside remark input)
     els.tableBody.addEventListener("click", (e) => {
       if (e.target.closest(".remark-input") || e.target.closest(".accordion-row")) return;
@@ -1001,7 +1231,7 @@
       render();
     });
 
-    // Persist remark edits without re-rendering (keeps cursor focus smooth)
+    // Persist remark edits without re-rendering
     els.tableBody.addEventListener("input", (e) => {
       if (!e.target.classList.contains("remark-input")) return;
       const mol = e.target.dataset.mol;
@@ -1092,7 +1322,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `drug_opportunity_screener_${LATEST_PERIOD_ISO || "latest"}.csv`;
+      a.download = `${PAGE_META[activePage].csvPrefix}_${LATEST_PERIOD_ISO || "latest"}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     });
