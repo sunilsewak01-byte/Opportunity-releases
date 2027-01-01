@@ -19,6 +19,7 @@ REPORT_DB_PATH = os.path.join(REPO_DIR, ".report_cache.db")
 PATENTS_JS_PATH = os.path.join(REPO_DIR, "patents.js")
 SEC_APPS_JS_PATH = os.path.join(REPO_DIR, "sec_apps.js")
 SEC_MOM_JS_PATH = os.path.join(REPO_DIR, "sec_mom.js")
+SEARCH_JS_PATH = os.path.join(REPO_DIR, "search.js")
 MOM_CACHE_PATH = os.path.join(REPO_DIR, ".mom_pdf_cache.json")
 
 try:
@@ -713,6 +714,112 @@ def match_exclude_files(ims_data, exclude_dir, progress_cb=None, pct_start=76, p
     return file_display_names, mol_to_file_ids
 
 
+def _search_cell_text(value):
+    if value is None:
+        return ""
+    if isinstance(value, datetime):
+        return value.isoformat(sep=" ")
+    return str(value).strip()
+
+
+def scan_search_workbook(path, source_group):
+    """Return compact source-faithful sheet tables from one Excel workbook."""
+    try:
+        wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    except Exception:
+        return []
+
+    tables = []
+    fname = os.path.basename(path)
+    for sname in wb.sheetnames:
+        ws = wb[sname]
+        row_iter = ws.iter_rows(values_only=True)
+        sample = []
+        header_candidates = []
+        header_keywords = (
+            "MOLECULE", "DRUG", "PRODUCT", "PIF", "PATENT", "APPLICANT", "DESCRIPTION",
+            "REMARK", "BRAND", "GENERIC", "COMPANY", "FIRM", "STATUS", "DATE", "EMAIL",
+            "IBH", "CH", "INDICATION", "SR NO", "SERIAL", "DOSAGE", "CATEGORY",
+        )
+        for idx, row in enumerate(row_iter):
+            vals = list(row)
+            sample.append(vals)
+            nonempty = sum(1 for v in vals if v is not None and str(v).strip())
+            if nonempty >= 2:
+                row_text = " ".join(norm_text(v) for v in vals if v is not None)
+                keyword_score = sum(1 for word in header_keywords if word in row_text)
+                header_candidates.append((nonempty + keyword_score * 5, idx, vals))
+            if idx >= 29:
+                break
+
+        if header_candidates:
+            _, header_idx, headers = max(header_candidates, key=lambda item: (item[0], -item[1]))
+        else:
+            header_idx = -1
+            headers = []
+        max_cols = max([len(headers)] + [len(r) for r in sample]) if sample else len(headers)
+        clean_headers = []
+        seen_headers = defaultdict(int)
+        for col_idx in range(max_cols):
+            label = _search_cell_text(headers[col_idx]) if col_idx < len(headers) else ""
+            if not label:
+                label = f"Column {col_idx + 1}"
+            seen_headers[label] += 1
+            if seen_headers[label] > 1:
+                label = f"{label} ({seen_headers[label]})"
+            clean_headers.append(label)
+
+        table = {
+            "sourceGroup": source_group,
+            "file": fname,
+            "sheet": sname,
+            "headers": clean_headers,
+            "rows": [],
+        }
+        for row_idx, row in enumerate(ws.iter_rows(values_only=True), 1):
+            if row_idx - 1 == header_idx:
+                continue
+            vals = list(row)
+            if not any(v is not None and str(v).strip() for v in vals):
+                continue
+            width = max(len(table["headers"]), len(vals))
+            while len(table["headers"]) < width:
+                table["headers"].append(f"Column {len(table['headers']) + 1}")
+            sparse_values = []
+            for col_idx in range(width):
+                value = _search_cell_text(vals[col_idx]) if col_idx < len(vals) else ""
+                if value:
+                    sparse_values.append([col_idx, value])
+            if not sparse_values:
+                continue
+            table["rows"].append({"row": row_idx, "values": sparse_values})
+        if table["rows"]:
+            tables.append(table)
+    wb.close()
+    return tables
+
+
+def write_search_index(progress_cb=None):
+    tables = []
+    for source_group, folder in (("Known", EXCLUDE_DIR), ("Patent", PATENT_DIR)):
+        files = list_excel_files(folder)
+        for idx, path in enumerate(files, 1):
+            _emit(progress_cb, f"Indexing {source_group} ({idx}/{len(files)}): {os.path.basename(path)}...", None)
+            tables.extend(scan_search_workbook(path, source_group))
+
+    payload = {
+        "syncedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "tables": tables,
+    }
+    tmp_path = SEARCH_JS_PATH + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        f.write("window.SEARCH_DATASET=")
+        json.dump(payload, f, separators=(",", ":"), ensure_ascii=False)
+        f.write(";\n")
+    os.replace(tmp_path, SEARCH_JS_PATH)
+    return sum(len(t["rows"]) for t in tables)
+
+
 def sync_known_products_only(progress_cb=None):
     t0 = time.time()
     data_js_path = os.path.join(REPO_DIR, "data.js")
@@ -760,6 +867,8 @@ def sync_known_products_only(progress_cb=None):
         f.write(";\n")
     os.replace(tmp_path, data_js_path)
 
+    search_row_count = write_search_index(progress_cb=progress_cb)
+
     elapsed = round(time.time() - t0, 1)
     _emit(progress_cb, "Known Products sync complete.", 100)
     return {
@@ -770,6 +879,7 @@ def sync_known_products_only(progress_cb=None):
         "excludeFileCount": len(excl_files),
         "excludeFiles": excl_files,
         "excludeMatchedMolecules": excl_count,
+        "searchRowCount": search_row_count,
     }
 
 
@@ -809,6 +919,7 @@ def run_sync(progress_cb=None, scope="all"):
     if scope == "patents":
         _emit(progress_cb, "Scanning Patent files...", 15)
         patent_count = write_patents_js()
+        search_row_count = write_search_index(progress_cb=progress_cb)
         elapsed = round(time.time() - t0, 1)
         _emit(progress_cb, "Patents sync complete.", 100)
         return {
@@ -816,6 +927,7 @@ def run_sync(progress_cb=None, scope="all"):
             "syncedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "elapsedSec": elapsed,
             "patentCount": patent_count,
+            "searchRowCount": search_row_count,
         }
 
     ims_path, ni_path, tracker_path = find_measure_files(MEASURE_DIR)
@@ -903,6 +1015,8 @@ def run_sync(progress_cb=None, scope="all"):
         f.write(";\n")
     os.replace(tmp_path, data_js_path)
 
+    search_row_count = write_search_index(progress_cb=progress_cb)
+
     elapsed = round(time.time() - t0, 1)
     summary = {
         "scope": scope,
@@ -915,6 +1029,7 @@ def run_sync(progress_cb=None, scope="all"):
         "excludeFileCount": len(excl_files),
         "excludeFiles": excl_files,
         "excludeMatchedMolecules": excl_count,
+        "searchRowCount": search_row_count,
     }
     if patent_count is not None:
         summary["patentCount"] = patent_count

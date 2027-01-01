@@ -1538,6 +1538,53 @@
       display: flex;
     }
 
+    .search-page { display: grid; gap: 14px; }
+    .search-top-card, .search-detail-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06); }
+    .search-top-card { padding: 16px; }
+    .search-input-row { display: flex; gap: 10px; }
+    .search-input-row input { flex: 1; min-width: 0; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; font-size: 1rem; color: var(--text); background: #fff; }
+    .search-input-row input:focus { outline: 2px solid #86efac; border-color: var(--accent-green); }
+    .search-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .search-category-card { min-width: 0; min-height: 112px; padding: 14px; border: 1px solid #d5dce5; border-radius: 10px; background: #fff; color: var(--text); text-align: left; font: inherit; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+    .search-category-card:hover { border-color: #86c99a; transform: translateY(-1px); }
+    .search-category-card.active { border: 2px solid var(--accent-green); padding: 13px; box-shadow: 0 0 0 3px #dcfce7; }
+    .search-category-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .search-category-name { font-size: 1rem; font-weight: 700; color: var(--dark-green); }
+    .search-category-count { min-width: 30px; padding: 3px 8px; border-radius: 999px; background: #eef2f7; color: #334155; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .search-category-card.active .search-category-count { background: #dcfce7; color: var(--dark-green); }
+    .search-category-sources { display: block; margin-top: 12px; color: #64748b; font-size: .78rem; line-height: 1.35; overflow-wrap: anywhere; }
+    .search-detail-card { overflow: hidden; }
+    .search-detail-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #e2e8f0; }
+    .search-detail-title { font-size: 1.05rem; font-weight: 700; color: var(--dark-green); }
+    .search-detail-count { color: #64748b; font-size: .82rem; }
+    .search-result { padding: 15px 16px; border-bottom: 1px solid #e8edf2; }
+    .search-result:last-child { border-bottom: 0; }
+    .search-result-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 14px; margin-bottom: 9px; }
+    .search-result-source { color: #334155; font-weight: 700; }
+    .search-result-location { color: #64748b; font-size: .8rem; }
+    .search-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #e2e8f0; border-radius: 7px; overflow: hidden; }
+    .search-field { display: grid; grid-template-columns: minmax(110px, 30%) minmax(0, 1fr); border-bottom: 1px solid #e8edf2; }
+    .search-field:nth-child(odd) { border-right: 1px solid #e8edf2; }
+    .search-field-name { padding: 8px 10px; background: #f8fafc; color: #475569; font-size: .78rem; font-weight: 700; overflow-wrap: anywhere; }
+    .search-field-value { min-width: 0; padding: 8px 10px; color: #1e293b; font-size: .83rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .search-highlight-pif { display: inline-block; padding: 1px 6px; border: 1px solid #f3c65b; border-radius: 5px; background: #fff5cf; color: #8a4b08; font-weight: 800; }
+    .search-highlight-date { display: inline-block; padding: 1px 6px; border: 1px solid #86c99a; border-radius: 5px; background: #eaf8ee; color: #14532d; font-weight: 700; white-space: nowrap; }
+    .search-lens-col { width: 38px; min-width: 38px; text-align: center !important; padding-left: 4px !important; padding-right: 4px !important; }
+    .search-lens-btn { display: inline-grid; width: 27px; height: 27px; place-items: center; padding: 0; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #14532d; cursor: pointer; vertical-align: middle; }
+    .search-lens-btn:hover, .search-lens-btn:focus-visible { background: #eaf8ee; border-color: #15803d; outline: 2px solid #bbf7d0; }
+    .search-lens-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+    .search-return-highlight { outline: 2px solid #72c78e; outline-offset: -2px; background-color: #f0fdf4 !important; }
+    .search-market-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+    .search-market-metric { padding: 10px; border: 1px solid #e2e8f0; border-radius: 7px; background: #f8fafc; }
+    .search-market-metric.highlight { background: #fffbeb; border-color: #f2df9e; }
+    .search-market-label { color: #64748b; font-size: .72rem; font-weight: 700; text-transform: uppercase; }
+    .search-market-value { margin-top: 3px; color: #1e293b; font-weight: 700; }
+    .search-market-growth { color: #15803d; font-size: .82rem; font-weight: 600; }
+    .search-empty { padding: 30px 16px; color: #64748b; text-align: center; }
+    .search-more { padding: 12px; text-align: center; border-top: 1px solid #e8edf2; }
+    @media (max-width: 1050px) { .search-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 620px) { .search-cards, .search-market-summary, .search-fields { grid-template-columns: 1fr; } .search-field:nth-child(odd) { border-right: 0; } .search-input-row { flex-direction: column; } }
+
     footer {
       margin-top: 12px;
       font-size: 0.8rem;
@@ -1559,6 +1606,9 @@
 
       <div class="nav-section-label">Pages</div>
       <nav class="nav-list">
+        <button class="nav-btn" data-page="search" type="button">
+          <span>Search</span>
+        </button>
         <button class="nav-btn active" data-page="ims" type="button">
           <span>IMS Total</span>
           <span class="nav-count" id="navCountIms">0</span>
@@ -1645,6 +1695,44 @@
         <div class="sync-progress-wrap" id="syncProgressWrap">
           <div class="sync-progress-fill" id="syncProgressFill"></div>
         </div>
+      </div>
+
+      <div id="searchView" class="hidden">
+        <section class="search-page">
+          <div class="search-top-card">
+            <div class="search-input-row">
+              <button class="btn hidden" id="searchBackBtn" type="button">&#8592; Back</button>
+              <input type="search" id="globalSearchInput" placeholder="Search" aria-label="Search all sources" autocomplete="off" />
+              <button class="btn btn-primary" id="globalSearchClear" type="button">Clear</button>
+            </div>
+          </div>
+          <div class="search-cards" role="group" aria-label="Search source categories">
+            <button class="search-category-card" data-search-category="market" type="button">
+              <span class="search-category-head"><span class="search-category-name">Market</span><span class="search-category-count" id="searchMarketCount">0</span></span>
+              <span class="search-category-sources" id="searchMarketSources"></span>
+            </button>
+            <button class="search-category-card" data-search-category="patent" type="button">
+              <span class="search-category-head"><span class="search-category-name">Patent</span><span class="search-category-count" id="searchPatentCount">0</span></span>
+              <span class="search-category-sources" id="searchPatentSources"></span>
+            </button>
+            <button class="search-category-card" data-search-category="sec" type="button">
+              <span class="search-category-head"><span class="search-category-name">SEC</span><span class="search-category-count" id="searchSecCount">0</span></span>
+              <span class="search-category-sources" id="searchSecSources"></span>
+            </button>
+            <button class="search-category-card" data-search-category="known" type="button">
+              <span class="search-category-head"><span class="search-category-name">Known</span><span class="search-category-count" id="searchKnownCount">0</span></span>
+              <span class="search-category-sources" id="searchKnownSources"></span>
+            </button>
+          </div>
+          <section class="search-detail-card">
+            <div class="search-detail-header">
+              <span class="search-detail-title" id="searchDetailTitle">Market</span>
+              <span class="search-detail-count" id="searchDetailCount"></span>
+            </div>
+            <div id="searchDetailList" class="search-detail-list"></div>
+            <div class="search-more hidden" id="searchMoreWrap"><button class="btn" id="searchMoreBtn" type="button">Show more</button></div>
+          </section>
+        </section>
       </div>
 
       <div id="imsView">
@@ -1740,6 +1828,7 @@
             <thead>
               <tr>
                 <th class="num" data-key="rank">#</th>
+                <th class="search-lens-col" aria-label="Search"></th>
                 <th data-key="remark">Remark <span class="sort-icon"></span></th>
                 <th data-key="molecule">Molecule <span class="sort-icon"></span></th>
                 <th class="num" data-key="matValCr">Latest MAT (Cr) <span class="sort-icon"></span></th>
@@ -1815,15 +1904,17 @@
             <table id="patentsTable">
               <colgroup>
                 <col style="width: 4%;" />
-                <col style="width: 14%;" />
-                <col style="width: 25%;" />
-                <col style="width: 29%;" />
+                <col style="width: 3%;" />
+                <col style="width: 13%;" />
+                <col style="width: 24%;" />
+                <col style="width: 28%;" />
                 <col style="width: 14%;" />
                 <col style="width: 14%;" />
               </colgroup>
               <thead>
                 <tr>
                   <th class="num">#</th>
+                  <th class="search-lens-col" aria-label="Search"></th>
                   <th data-pat-key="remark">Remark <span class="sort-icon"></span></th>
                   <th data-pat-key="molecule">Molecule <span class="sort-icon"></span></th>
                   <th data-pat-key="indication">Indication <span class="sort-icon"></span></th>
@@ -1886,16 +1977,18 @@
             <table id="secAppsTable">
               <colgroup>
                 <col style="width: 4%;" />
-                <col style="width: 13%;" />
-                <col style="width: 27%;" />
+                <col style="width: 3%;" />
+                <col style="width: 12%;" />
+                <col style="width: 26%;" />
                 <col style="width: 15%;" />
-                <col style="width: 19%;" />
+                <col style="width: 18%;" />
                 <col style="width: 11%;" />
                 <col style="width: 11%;" />
               </colgroup>
               <thead>
                 <tr>
                   <th class="num">#</th>
+                  <th class="search-lens-col" aria-label="Search"></th>
                   <th data-sec-key="remark">Remark <span class="sort-icon"></span></th>
                   <th data-sec-key="molecule">Molecule <span class="sort-icon"></span></th>
                   <th data-sec-key="types">Types <span class="sort-icon"></span></th>
@@ -2000,6 +2093,7 @@
   <script src="patents.js"></script>
   <script src="sec_apps.js"></script>
   <script src="sec_mom.js"></script>
+  <script src="search.js"></script>
   <script>
     let LATEST_PERIOD_ISO = "";
     let LATEST_LABEL = "Latest";
@@ -2071,6 +2165,11 @@
         title: "Tracker — Drug Opportunity Screener",
         desc: "Molecules from Tracker (Sheet: IMS_Master) with IMS Total market data",
         csvPrefix: "tracker_molecules",
+      },
+      search: {
+        title: "Search",
+        desc: "",
+        csvPrefix: "search_results",
       },
       patents: {
         title: "Patents — Indian Patent Landscape",
@@ -2243,11 +2342,13 @@
     async function reloadScopeScripts(scope) {
       if (scope === "ims" || scope === "known_products") {
         await reloadScript("data.js");
+        try { await reloadScript("search.js"); } catch {}
         hydrateDataset(window.IMS_DATASET);
         return;
       }
       if (scope === "patents") {
         await reloadScript("patents.js");
+        try { await reloadScript("search.js"); } catch {}
         hydratePatents(window.PATENTS_DATASET);
         return;
       }
@@ -2265,6 +2366,7 @@
       try { await reloadScript("patents.js"); } catch {}
       try { await reloadScript("sec_apps.js"); } catch {}
       try { await reloadScript("sec_mom.js"); } catch {}
+      try { await reloadScript("search.js"); } catch {}
       hydrateDataset(window.IMS_DATASET);
       hydratePatents(window.PATENTS_DATASET);
       hydrateSecApps(window.SEC_APPS_DATASET);
@@ -2289,6 +2391,7 @@
       if (activePage === "sec_mom") return "sec_mom";
       if (activePage === "sec_apps") return "sec_apps";
       if (activePage === "patents") return "patents";
+      if (activePage === "search") return "all";
       return "ims";
     }
 
@@ -2443,6 +2546,14 @@
       const meta = PAGE_META[activePage];
       els.pageTitle.textContent = meta.title;
       updateSyncControls();
+      els.subtitleText.classList.toggle("hidden", activePage === "search");
+      els.resetBtn.classList.toggle("hidden", activePage === "search");
+      els.exportBtn.classList.toggle("hidden", activePage === "search");
+      document.querySelector("main footer").classList.toggle("hidden", activePage === "search");
+      if (activePage === "search") {
+        els.subtitleText.textContent = "";
+        return;
+      }
       if (activePage === "patents") {
         els.subtitleText.textContent =
           `${meta.desc} (${PATENT_ROWS.length.toLocaleString("en-IN")} Records)`;
@@ -2569,7 +2680,7 @@
       if (!details.length) {
         return `
           <tr class="accordion-row">
-            <td colspan="9">
+            <td colspan="10">
               <div class="accordion-wrap">No individual company data available.</div>
             </td>
           </tr>
@@ -2600,7 +2711,7 @@
 
       return `
         <tr class="accordion-row">
-          <td colspan="9">
+          <td colspan="10">
             <div class="accordion-wrap">
               <div class="accordion-title">Company-wise Breakdown — ${escapeHtml(d.molecule)} (${details.length} ${details.length === 1 ? "Company" : "Companies"})</div>
               <table class="sub-table">
@@ -2625,13 +2736,19 @@
 
     function render() {
       updatePageHeader();
+      const isSearch = activePage === "search";
       const isPatents = activePage === "patents";
       const isSecApps = activePage === "sec_apps";
       const isSecMom = activePage === "sec_mom";
-      els.imsView.classList.toggle("hidden", isPatents || isSecApps || isSecMom);
+      document.getElementById("searchView").classList.toggle("hidden", !isSearch);
+      els.imsView.classList.toggle("hidden", isSearch || isPatents || isSecApps || isSecMom);
       els.patentsView.classList.toggle("hidden", !isPatents);
       els.secAppsView.classList.toggle("hidden", !isSecApps);
       els.secMomView.classList.toggle("hidden", !isSecMom);
+      if (isSearch) {
+        renderSearchPage();
+        return;
+      }
       if (isPatents) {
         renderPatents();
         return;
@@ -2669,7 +2786,7 @@
 
       if (!rows.length) {
         els.tableBody.innerHTML =
-          `<tr><td colspan="9" class="empty-state">No drugs match the current filter criteria. Try adjusting MAT, Month, Growth, Companies, or First DOL above.</td></tr>`;
+          `<tr><td colspan="10" class="empty-state">No drugs match the current filter criteria. Try adjusting MAT, Month, Growth, Companies, or First DOL above.</td></tr>`;
         els.loadMoreBar.classList.remove("visible");
         return;
       }
@@ -2693,8 +2810,9 @@
             : "";
 
           const mainRow = `
-            <tr class="drug-row${isExpanded ? " expanded" : ""}" data-mol="${escapeHtml(d.molecule)}" aria-expanded="${isExpanded}">
+            <tr class="drug-row${isExpanded ? " expanded" : ""}" data-mol="${escapeHtml(d.molecule)}" data-row-kind="drug" data-row-value="${escapeHtml(d.molecule)}" aria-expanded="${isExpanded}">
               <td class="num rank-cell"><span class="chevron">▸</span>${idx + 1}</td>
+              <td class="search-lens-col">${searchLensButton(d.molecule)}</td>
               <td class="remark-cell">
                 <input
                   type="text"
@@ -2739,11 +2857,340 @@
       }
     }
 
+    const searchCategories = {
+      market: { title: "Market", countId: "searchMarketCount", sourcesId: "searchMarketSources" },
+      patent: { title: "Patent", countId: "searchPatentCount", sourcesId: "searchPatentSources" },
+      sec: { title: "SEC", countId: "searchSecCount", sourcesId: "searchSecSources" },
+      known: { title: "Known", countId: "searchKnownCount", sourcesId: "searchKnownSources" },
+    };
+    let searchCategory = "market";
+    let searchVisibleLimit = 100;
+    let searchDebounceTimer = null;
+    let searchReturnState = null;
+
+    function searchLensButton(molecule) {
+      return `<button type="button" class="search-lens-btn" data-search-molecule="${escapeHtml(molecule)}" title="Search all sources for ${escapeHtml(molecule)}" aria-label="Search all sources for ${escapeHtml(molecule)}"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"></circle><path d="M12.5 12.5L17 17"></path></svg></button>`;
+    }
+
+    const searchReturnViews = {
+      ims: "imsView",
+      ni: "imsView",
+      tracker: "imsView",
+      patents: "patentsView",
+      sec_apps: "secAppsView",
+      sec_mom: "secMomView",
+    };
+
+    function setActivePage(next) {
+      activePage = next;
+      document.querySelectorAll(".nav-btn[data-page]").forEach((b) => b.classList.toggle("active", b.dataset.page === activePage));
+      render();
+    }
+
+    function openSearchFromRow(button) {
+      const row = button.closest("tr[data-row-kind][data-row-value]");
+      if (!row) return;
+      const view = document.getElementById(searchReturnViews[activePage]);
+      const scrollBox = view && view.querySelector(".table-scroll");
+      searchReturnState = {
+        page: activePage,
+        rowKind: row.dataset.rowKind,
+        rowValue: row.dataset.rowValue,
+        scrollTop: scrollBox ? scrollBox.scrollTop : 0,
+      };
+      document.getElementById("globalSearchInput").value = button.dataset.searchMolecule || "";
+      searchCategory = "market";
+      searchVisibleLimit = 100;
+      selectedSyncScope = null;
+      setActivePage("search");
+    }
+
+    function returnToSearchOrigin() {
+      const state = searchReturnState;
+      if (!state) return;
+      searchReturnState = null;
+      setActivePage(state.page);
+      requestAnimationFrame(() => {
+        const view = document.getElementById(searchReturnViews[state.page]);
+        if (!view) return;
+        const row = Array.from(view.querySelectorAll("tr[data-row-kind][data-row-value]"))
+          .find((candidate) => candidate.dataset.rowKind === state.rowKind && candidate.dataset.rowValue === state.rowValue);
+        const scrollBox = view.querySelector(".table-scroll");
+        if (scrollBox) scrollBox.scrollTop = state.scrollTop;
+        if (!row) return;
+        row.scrollIntoView({ block: "center", inline: "nearest" });
+        row.classList.add("search-return-highlight");
+        setTimeout(() => row.classList.remove("search-return-highlight"), 1800);
+      });
+    }
+
+    document.getElementById("searchBackBtn").addEventListener("click", returnToSearchOrigin);
+    document.addEventListener("click", (e) => {
+      const button = e.target.closest(".search-lens-btn");
+      if (!button) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openSearchFromRow(button);
+    }, true);
+
+    function searchFold(value) {
+      return String(value == null ? "" : value)
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+
+    function searchMatches(query, values) {
+      if (!query) return false;
+      const q = searchFold(query);
+      const hay = searchFold(values.map((v) => typeof v === "string" ? v : JSON.stringify(v || "")).join(" "));
+      return hay.includes(q) || q.split(/\s+/).every((term) => hay.includes(term));
+    }
+
+    function searchCellValue(value) {
+      if (value === null || value === undefined || value === "") return "—";
+      if (typeof value === "object") return JSON.stringify(value);
+      return String(value);
+    }
+
+    function parseSearchDate(value) {
+      const s = String(value == null ? "" : value).trim();
+      if (!s) return null;
+      let m = s.match(/^\s*(19\d{2}|20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\s*$/);
+      if (m) return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const monthMap = { jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6, aug: 7, august: 7, sep: 8, sept: 8, september: 8, oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11 };
+      const baseYear = Number((LATEST_PERIOD_ISO || "").slice(0, 4)) || new Date().getFullYear();
+      m = s.match(/^\s*(\d{1,2})[\s./-]+(\d{1,2})[\s./-]+(\d{2,4})\s*$/);
+      if (m) {
+        let year = Number(m[3]);
+        if (year < 100) year += year < 50 ? 2000 : 1900;
+        return Date.UTC(year, Number(m[2]) - 1, Number(m[1]));
+      }
+      m = s.match(/^\s*(\d{1,2})[\s./-]+([A-Za-z]{3,9})(?:[\s,./-]+(\d{2,4}))?\s*$/);
+      if (m && monthMap[m[2].toLowerCase()] !== undefined) {
+        let year = m[3] ? Number(m[3]) : baseYear;
+        if (year < 100) year += year < 50 ? 2000 : 1900;
+        return Date.UTC(year, monthMap[m[2].toLowerCase()], Number(m[1]));
+      }
+      m = s.match(/^\s*([A-Za-z]{3,9})[\s./-]+(\d{1,2})(?:[\s,./-]+(\d{2,4}))?\s*$/);
+      if (m && monthMap[m[1].toLowerCase()] !== undefined) {
+        let year = m[3] ? Number(m[3]) : baseYear;
+        if (year < 100) year += year < 50 ? 2000 : 1900;
+        return Date.UTC(year, monthMap[m[1].toLowerCase()], Number(m[2]));
+      }
+      m = s.match(/^\s*([A-Za-z]{3,9})[\s/'-]+(\d{2,4})\s*$/);
+      if (m && monthMap[m[1].toLowerCase()] !== undefined) {
+        let year = Number(m[2]);
+        if (year < 100) year += year < 50 ? 2000 : 1900;
+        return Date.UTC(year, monthMap[m[1].toLowerCase()], 1);
+      }
+      return null;
+    }
+
+    function searchFieldsHtml(fields, highlightKnown = false) {
+      return `<div class="search-fields">${fields.map((f) => `
+        ${(() => {
+          const value = searchCellValue(f.value);
+          const dateStamp = parseSearchDate(value);
+          const isPifField = /\bpif\b/i.test(f.name) && /no\.?|number|id/i.test(f.name);
+          const isDate = highlightKnown && !isPifField && dateStamp !== null;
+          const isPif = highlightKnown && isPifField;
+          const dateText = dateStamp === null ? value : `${String(new Date(dateStamp).getUTCDate()).padStart(2, "0")} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][new Date(dateStamp).getUTCMonth()]} ${new Date(dateStamp).getUTCFullYear()}`;
+          const valueHtml = isDate ? `<span class="search-highlight-date">${escapeHtml(dateText)}</span>` : isPif ? `<span class="search-highlight-pif">${escapeHtml(value)}</span>` : escapeHtml(value);
+          return `<div class="search-field"><div class="search-field-name">${escapeHtml(f.name)}</div><div class="search-field-value">${valueHtml}</div></div>`;
+        })()}
+      `).join("")}</div>`;
+    }
+
+    let searchIndexCacheDataset = null;
+    let searchIndexCacheRows = [];
+    function getSearchIndexRows() {
+      const dataset = window.SEARCH_DATASET || {};
+      if (dataset === searchIndexCacheDataset) return searchIndexCacheRows;
+      searchIndexCacheDataset = dataset;
+      searchIndexCacheRows = (dataset.tables || []).flatMap((table) => (table.rows || []).map((row) => {
+        const fields = (row.values || []).map(([idx, value]) => ({
+          name: table.headers[idx] || `Column ${Number(idx) + 1}`,
+          value,
+        }));
+        return {
+          sourceGroup: table.sourceGroup,
+          file: table.file,
+          sheet: table.sheet,
+          row: row.row,
+          fields,
+          searchText: fields.map((field) => `${field.name}: ${field.value}`).join(" "),
+        };
+      }));
+      return searchIndexCacheRows;
+    }
+
+    function getSearchResults(query) {
+      const out = { market: [], patent: [], sec: [], known: [] };
+      if (!query) return out;
+
+      ALL_DRUGS.forEach((d) => {
+        if (!searchMatches(query, [d.molecule, d.companies, d.companyDetails])) return;
+        const sources = ["IMS Total.xlsx"];
+        if (d.inNi) sources.push("NI 300.xlsx");
+        if (d.inTracker) sources.push("Tracker.xlsx");
+        out.market.push({ molecule: d.molecule, sources, drug: d });
+      });
+
+      const sourceRows = getSearchIndexRows();
+      sourceRows.forEach((r) => {
+        if (!searchMatches(query, [r.searchText, r.file, r.sheet, r.fields])) return;
+        if (r.sourceGroup === "Patent") out.patent.push(r);
+        if (r.sourceGroup === "Known") out.known.push(r);
+      });
+      out.known.sort((a, b) => {
+        const latest = (record) => Math.max(-Infinity, ...(record.fields || []).map((field) => parseSearchDate(field.value)).filter((stamp) => stamp !== null));
+        const delta = latest(b) - latest(a);
+        return delta || String(a.file).localeCompare(String(b.file)) || String(a.sheet).localeCompare(String(b.sheet)) || Number(a.row) - Number(b.row);
+      });
+
+      SEC_APP_ROWS.forEach((s) => {
+        const moleculeHit = searchMatches(query, [s.molecule]);
+        const apps = s.apps || [];
+        const found = apps.filter((a) => searchMatches(query, [s.molecule, a.type, a.applicant, a.submitted, a.approved, a.source]));
+        (moleculeHit ? apps : found).forEach((a) => out.sec.push({
+          type: "SEC Application",
+          source: a.source || "SEC Applications",
+          molecule: s.molecule,
+          fields: [
+            { name: "Molecule", value: s.molecule },
+            { name: "Application Type", value: a.type },
+            { name: "Applicant", value: a.applicant },
+            { name: "Submitted", value: a.submitted },
+            { name: "Approved", value: a.approved },
+            { name: "Source", value: a.source },
+          ],
+        }));
+      });
+
+      SEC_MOM_ROWS.forEach((m) => {
+        if (!searchMatches(query, [m.molecule, m.drug, m.firm, m.recommendation, m.sec, m.division, m.source])) return;
+        out.sec.push({
+          type: "SEC MOM",
+          source: m.source || "SEC MOM",
+          molecule: m.molecule,
+          fields: [
+            { name: "Molecule", value: m.molecule },
+            { name: "Drug", value: m.drug },
+            { name: "Firm", value: m.firm },
+            { name: "Recommendation", value: m.recommendation },
+            { name: "SEC", value: m.sec },
+            { name: "Division", value: m.division },
+            { name: "Meeting Date", value: m.date },
+            { name: "Source", value: m.source },
+          ],
+        });
+      });
+      return out;
+    }
+
+    function searchSourceSummary(items, category) {
+      const names = new Set();
+      items.forEach((item) => {
+        if (category === "market") (item.sources || []).forEach((s) => names.add(s));
+        else names.add(item.file || item.source || "");
+      });
+      const list = Array.from(names).filter(Boolean).sort((a, b) => a.localeCompare(b));
+      if (!list.length) return "";
+      const shown = list.slice(0, 3);
+      return shown.join(" · ") + (list.length > shown.length ? ` · +${list.length - shown.length}` : "");
+    }
+
+    function renderMarketSearchResult(item) {
+      const d = item.drug;
+      const growth = d.growth === null || d.growth === undefined ? "—" : `${d.growth > 0 ? "+" : ""}${fmtNum(d.growth, 1)}%`;
+      const sources = item.sources.map((s) => `<span class="exclude-tag">${escapeHtml(s)}</span>`).join(" ");
+      return `<article class="search-result">
+        <div class="search-result-top"><span class="search-result-source">${escapeHtml(item.molecule)}</span><span class="search-result-location">${sources}</span></div>
+        <div class="search-market-summary">
+          <div class="search-market-metric"><div class="search-market-label">Companies Promoting</div><div class="search-market-value">${d.companyCount.toLocaleString("en-IN")}</div></div>
+          <div class="search-market-metric highlight"><div class="search-market-label">Latest Month · ${escapeHtml(LATEST_LABEL)}</div><div class="search-market-value">₹${fmtNum(d.monthValCr)} Cr</div></div>
+          <div class="search-market-metric"><div class="search-market-label">Latest MAT · ${escapeHtml(LATEST_LABEL)}</div><div class="search-market-value">₹${fmtNum(d.matValCr)} Cr <span class="search-market-growth">(${growth})</span></div></div>
+        </div>
+        <button type="button" class="btn btn-blue" data-search-market-report="${escapeHtml(item.molecule)}">&#9993; Open Market Report</button>
+      </article>`;
+    }
+
+    function renderSearchRecord(item, category) {
+      if (category === "market") return renderMarketSearchResult(item);
+      if (category === "sec") {
+        return `<article class="search-result"><div class="search-result-top"><span class="search-result-source">${escapeHtml(item.type)} · ${escapeHtml(item.molecule)}</span><span class="search-result-location">${escapeHtml(item.source)}</span></div>${searchFieldsHtml(item.fields)}</article>`;
+      }
+      const fields = item.fields || [];
+      const file = item.file || "";
+      return `<article class="search-result"><div class="search-result-top"><span class="search-result-source">${escapeHtml(file)}</span><span class="search-result-location">${escapeHtml(item.sheet || "")} · Row ${escapeHtml(item.row || "")}</span></div>${searchFieldsHtml(fields, category === "known")}</article>`;
+    }
+
+    function renderSearchPage() {
+      const query = document.getElementById("globalSearchInput").value.trim();
+      document.getElementById("searchBackBtn").classList.toggle("hidden", !searchReturnState);
+      const results = getSearchResults(query);
+      if (query && !results[searchCategory].length) {
+        const firstWithResults = ["market", "patent", "sec", "known"].find((category) => results[category].length);
+        if (firstWithResults) searchCategory = firstWithResults;
+      }
+      Object.entries(searchCategories).forEach(([category, meta]) => {
+        const items = results[category];
+        document.getElementById(meta.countId).textContent = items.length.toLocaleString("en-IN");
+        document.getElementById(meta.sourcesId).textContent = searchSourceSummary(items, category);
+      });
+      document.querySelectorAll(".search-category-card").forEach((card) => card.classList.toggle("active", card.dataset.searchCategory === searchCategory));
+      const meta = searchCategories[searchCategory];
+      const items = results[searchCategory];
+      document.getElementById("searchDetailTitle").textContent = meta.title;
+      document.getElementById("searchDetailCount").textContent = query ? `${items.length.toLocaleString("en-IN")} records` : "";
+      const list = document.getElementById("searchDetailList");
+      if (!query || !items.length) {
+        list.innerHTML = query ? '<div class="search-empty">No results</div>' : "";
+        document.getElementById("searchMoreWrap").classList.add("hidden");
+        return;
+      }
+      const visible = items.slice(0, searchVisibleLimit);
+      list.innerHTML = visible.map((item) => renderSearchRecord(item, searchCategory)).join("");
+      const moreWrap = document.getElementById("searchMoreWrap");
+      moreWrap.classList.toggle("hidden", items.length <= searchVisibleLimit);
+    }
+
+    document.getElementById("globalSearchInput").addEventListener("input", () => {
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+      searchVisibleLimit = 100;
+      searchDebounceTimer = setTimeout(renderSearchPage, 120);
+    });
+    document.getElementById("globalSearchClear").addEventListener("click", () => {
+      document.getElementById("globalSearchInput").value = "";
+      searchVisibleLimit = 100;
+      renderSearchPage();
+      document.getElementById("globalSearchInput").focus();
+    });
+    document.querySelectorAll(".search-category-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        searchCategory = card.dataset.searchCategory;
+        searchVisibleLimit = 100;
+        renderSearchPage();
+      });
+    });
+    document.getElementById("searchMoreBtn").addEventListener("click", () => {
+      searchVisibleLimit += 100;
+      renderSearchPage();
+    });
+    document.getElementById("searchDetailList").addEventListener("click", (e) => {
+      const reportBtn = e.target.closest("[data-search-market-report]");
+      if (reportBtn) openEmailReport(reportBtn.dataset.searchMarketReport);
+    });
+
     // Sidebar page switching
     document.querySelectorAll(".nav-btn[data-page]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const next = btn.dataset.page;
         if (next === activePage) return;
+        if (next !== "search") searchReturnState = null;
         activePage = next;
         selectedSyncScope = null;
         document.querySelectorAll(".nav-btn[data-page]").forEach((b) => {
@@ -3402,7 +3849,7 @@
 
       if (!rows.length) {
         els.patentsTableBody.innerHTML =
-          `<tr><td colspan="6" class="empty-state">No patent records match the current filters.</td></tr>`;
+          `<tr><td colspan="7" class="empty-state">No patent records match the current filters.</td></tr>`;
         return;
       }
 
@@ -3421,8 +3868,9 @@
             : `<div class="pat-ind-text">${escapeHtml(indText)}</div>`;
 
           return `
-            <tr>
+            <tr class="patent-row" data-row-kind="patent" data-row-value="${escapeHtml(rKey)}">
               <td class="num">${idx + 1}</td>
+              <td class="search-lens-col">${searchLensButton(p.molecule)}</td>
               <td class="pat-remark-cell">
                 <input
                   type="text"
@@ -3582,7 +4030,7 @@
 
       return `
         <tr class="accordion-row">
-          <td colspan="7">
+          <td colspan="8">
             <div class="accordion-wrap">
               <div class="accordion-title">Individual Applications — ${escapeHtml(s.molecule)} (${apps.length} ${apps.length === 1 ? "Application" : "Applications"})</div>
               <table class="sub-table">
@@ -3616,7 +4064,7 @@
 
       if (!rows.length) {
         els.secAppsTableBody.innerHTML =
-          `<tr><td colspan="7" class="empty-state">No SEC applications match the current filters.</td></tr>`;
+          `<tr><td colspan="8" class="empty-state">No SEC applications match the current filters.</td></tr>`;
         els.secLoadMoreBar.classList.remove("visible");
         return;
       }
@@ -3644,8 +4092,9 @@
           const showNorm = s.normKey && s.normKey !== s.molecule.toLowerCase();
 
           const mainRow = `
-            <tr class="sec-row${isExp ? " expanded" : ""}" data-nkey="${escapeHtml(s.normKey)}">
+            <tr class="sec-row${isExp ? " expanded" : ""}" data-nkey="${escapeHtml(s.normKey)}" data-row-kind="sec-app" data-row-value="${escapeHtml(s.normKey)}">
               <td class="num rank-cell"><span class="chevron">▸</span>${idx + 1}</td>
+              <td class="search-lens-col">${searchLensButton(s.molecule)}</td>
               <td class="pat-remark-cell">
                 <input
                   type="text"
@@ -3964,7 +4413,7 @@
 
       return `
         <tr class="accordion-row">
-          <td colspan="7">
+          <td colspan="8">
             <div class="accordion-wrap">
               <div class="mom-acc-header">
                 <div class="accordion-title">
@@ -3995,17 +4444,19 @@
     function renderSecMomHeader() {
       if (momViewMode === "grouped") {
         els.secMomColGroup.innerHTML = `
-          <col style="width: 5%;" />
-          <col style="width: 12%;" />
-          <col style="width: 24%;" />
+          <col style="width: 4%;" />
+          <col style="width: 3%;" />
+          <col style="width: 11%;" />
+          <col style="width: 23%;" />
           <col style="width: 12%;" />
           <col style="width: 14%;" />
-          <col style="width: 17%;" />
+          <col style="width: 16%;" />
           <col style="width: 16%;" />
         `;
         els.secMomTableHead.innerHTML = `
           <tr>
             <th class="num">#</th>
+            <th class="search-lens-col" aria-label="Search"></th>
             <th data-mom-gkey="remark">Remark <span class="sort-icon"></span></th>
             <th data-mom-gkey="molecule">Molecule <span class="sort-icon"></span></th>
             <th data-mom-gkey="latestDate">Latest Date <span class="sort-icon"></span></th>
@@ -4025,16 +4476,18 @@
       } else {
         els.secMomColGroup.innerHTML = `
           <col style="width: 4%;" />
-          <col style="width: 11%;" />
-          <col style="width: 16%;" />
+          <col style="width: 3%;" />
+          <col style="width: 10%;" />
+          <col style="width: 15%;" />
           <col style="width: 11%;" />
           <col style="width: 14%;" />
           <col style="width: 14%;" />
-          <col style="width: 30%;" />
+          <col style="width: 29%;" />
         `;
         els.secMomTableHead.innerHTML = `
           <tr>
             <th class="num">#</th>
+            <th class="search-lens-col" aria-label="Search"></th>
             <th data-mom-key="remark">Remark <span class="sort-icon"></span></th>
             <th data-mom-key="molecule">Molecule <span class="sort-icon"></span></th>
             <th data-mom-key="date">Date <span class="sort-icon"></span></th>
@@ -4070,7 +4523,7 @@
 
         if (!groups.length) {
           els.secMomTableBody.innerHTML =
-            `<tr><td colspan="7" class="empty-state">No SEC MOM molecules match the current filters.</td></tr>`;
+            `<tr><td colspan="8" class="empty-state">No SEC MOM molecules match the current filters.</td></tr>`;
           els.momLoadMoreBar.classList.remove("visible");
           return;
         }
@@ -4099,8 +4552,9 @@
               : `<span style="color:#94a3b8;">Click to view history</span>`;
 
             const mainRow = `
-              <tr class="mom-mol-row${isExp ? " expanded" : ""}" data-molkey="${escapeHtml(g.molKey)}">
+              <tr class="mom-mol-row${isExp ? " expanded" : ""}" data-molkey="${escapeHtml(g.molKey)}" data-row-kind="sec-mom-group" data-row-value="${escapeHtml(g.molKey)}">
                 <td class="num rank-cell"><span class="chevron">▸</span>${idx + 1}</td>
+                <td class="search-lens-col">${searchLensButton(g.molecule)}</td>
                 <td class="pat-remark-cell">
                   <input
                     type="text"
@@ -4143,7 +4597,7 @@
 
       if (!rows.length) {
         els.secMomTableBody.innerHTML =
-          `<tr><td colspan="7" class="empty-state">No SEC MOM records match the current filters.</td></tr>`;
+          `<tr><td colspan="8" class="empty-state">No SEC MOM records match the current filters.</td></tr>`;
         els.momLoadMoreBar.classList.remove("visible");
         return;
       }
@@ -4157,8 +4611,9 @@
             : "—";
 
           return `
-            <tr>
+            <tr class="mom-flat-row" data-row-kind="sec-mom-flat" data-row-value="${escapeHtml(m.rKey)}">
               <td class="num">${idx + 1}</td>
+              <td class="search-lens-col">${searchLensButton(m.molecule)}</td>
               <td class="pat-remark-cell">
                 <input
                   type="text"
